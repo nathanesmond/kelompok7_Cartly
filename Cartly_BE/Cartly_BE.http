@@ -1,0 +1,6 @@
+@Cartly_BE_HostAddress = http://localhost:5124
+
+GET {{Cartly_BE_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
