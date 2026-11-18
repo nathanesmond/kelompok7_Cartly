@@ -55,8 +55,8 @@ Thumbs.db
 *.sln.docstates
 
 # .NET build output
-**/bin/
-**/obj/
+bin/
+obj/
 
 # Build configurations
 [Dd]ebug/
