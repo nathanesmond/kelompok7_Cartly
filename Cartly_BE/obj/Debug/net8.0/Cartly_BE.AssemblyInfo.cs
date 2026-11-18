@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Cartly_BE")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9cf35e9cc684bf394b7b1e9300466b7b4cd77376")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+95b35bf9ff65f28d3aab56aa3b4675d3f8f74d6a")]
 [assembly: System.Reflection.AssemblyProductAttribute("Cartly_BE")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Cartly_BE")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
