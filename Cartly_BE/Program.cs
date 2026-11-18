@@ -1,3 +1,6 @@
+using Cartly_BE.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -6,6 +9,9 @@ builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+var connStr = builder.Configuration.GetConnectionString("Cartly");
+builder.Services.AddDbContext<CartlyDbContext>(opt => opt.UseNpgsql(connStr));
 
 var app = builder.Build();
 
