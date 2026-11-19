@@ -22,6 +22,7 @@ namespace Cartly_BE.Services
         {
             _cartRepository = cartRepository;
             _cartItemRepository = cartItemRepository;
+            _productRepository = productRepository;
             _context = context;
         }
 
@@ -59,7 +60,7 @@ namespace Cartly_BE.Services
 
         public async Task<CartResponse> AddItemAsync(long userId, AddCartItemRequest request)
         {
-            if (request.quantity > 0)
+            if (request.quantity <= 0)
             {
                 throw new Exception("Quantity must be greater than zero.");
             }
@@ -92,8 +93,16 @@ namespace Cartly_BE.Services
             {
                 newQuantity += cartItem.quantity;
             }
-
-
+            else
+            {
+                cartItem = new CartItem
+                {
+                    cartId = cart.cartId,
+                    productId = request.productId,
+                    quantity = newQuantity
+                };
+                await _context.CartItems.AddAsync(cartItem);
+            }
             await _context.SaveChangesAsync();
 
             return await GetCartAsync(userId);
