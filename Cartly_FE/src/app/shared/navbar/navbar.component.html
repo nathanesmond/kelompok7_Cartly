@@ -1,23 +1,35 @@
 <nav class="navbar navbar-expand-lg bg-white border-bottom py-3">
     <div class="container">
-        <a class="navbar-brand fw-bold fs-4" routerLink="/">Cartly.</a>
 
-        <div class="d-flex align-items-center gap-3 gap-lg-4">
-            <a routerLink="/" routerLinkActive="fw-bold text-dark" [routerLinkActiveOptions]="{exact:true}"
-                class="text-decoration-none text-secondary">
-                Home</a>
+        <!-- Logo -->
+        <a class="navbar-brand fw-bold fs-4 text-cartly" routerLink="/">
+            Cartly.
+        </a>
 
-            <a routerLink="/products" routerLinkActive="fw-bold text-dark" class="text-decoration-none text-secondary">
-                Products</a>
+        <!-- Navigation -->
+        <div class="d-flex align-items-center gap-4">
 
-            <a routerLink="/cart" routerLinkActive="fw-bold text-dark" class="text-decoration-none text-secondary">
-                Cart</a>
+            <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+                class="nav-link fw-semibold">
+                Home
+            </a>
 
-            <a routerLink="/profile" routerLinkActive="fw-bold text-dark" class="text-decoration-none text-secondary">
-                Profile</a>
+            <a routerLink="/products" routerLinkActive="active" class="nav-link fw-semibold">
+                Shop
+            </a>
 
-            <a routerLink="/seller" routerLinkActive="fw-bold text-dark" class="text-decoration-none text-secondary">
-                Sell</a>
+            <a routerLink="/cart" routerLinkActive="active" class="nav-link fw-semibold">
+                Cart
+            </a>
+
+            <a routerLink="/profile" routerLinkActive="active" class="nav-link fw-semibold">
+                Profile
+            </a>
+
+            <a routerLink="/seller" class="btn btn-outline-primary rounded-3 px-3 fw-semibold">
+                Sell
+            </a>
+
         </div>
     </div>
 </nav>

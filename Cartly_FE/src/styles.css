@@ -1,11 +1,37 @@
-@import "bootstrap/dist/css/bootstrap.min.css";
-
 :root {
-    --cartly-bg: #faf9f5;
-    --cartly-text: #242424;
+    --cartly-primary: #d4420a;
+    --cartly-primary-hover: #b83709;
 }
 
-body {
-    background-color: var(--cartly-bg);
-    color: var(--cartly-text);
+/* Brand text */
+.text-cartly,
+.text-cartly:hover {
+    color: var(--cartly-primary) !important;
+}
+
+/* Primary button */
+.btn-primary {
+    --bs-btn-bg: var(--cartly-primary);
+    --bs-btn-border-color: var(--cartly-primary);
+    --bs-btn-hover-bg: var(--cartly-primary-hover);
+    --bs-btn-hover-border-color: var(--cartly-primary-hover);
+    --bs-btn-active-bg: var(--cartly-primary-hover);
+    --bs-btn-active-border-color: var(--cartly-primary-hover);
+    --bs-btn-color: #fff;
+    --bs-btn-hover-color: #fff;
+}
+
+/* Outline primary button */
+.btn-outline-primary {
+    --bs-btn-color: var(--cartly-primary);
+    --bs-btn-border-color: var(--cartly-primary);
+    --bs-btn-hover-bg: var(--cartly-primary);
+    --bs-btn-hover-border-color: var(--cartly-primary);
+    --bs-btn-hover-color: #fff;
+}
+
+/* Navbar colors */
+.navbar {
+    --bs-navbar-hover-color: var(--cartly-primary);
+    --bs-navbar-active-color: var(--cartly-primary);
 }
