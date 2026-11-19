@@ -42,7 +42,7 @@ namespace Cartly_BE.Services
                 phone = request.phone,
                 address = request.address,
                 birthDate = request.birthDate,
-                createdBy = DateTime.UtcNow
+                createdAt = DateTime.UtcNow
             };
 
             await _userRepository.AddAsync(newUser);

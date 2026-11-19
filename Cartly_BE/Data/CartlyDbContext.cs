@@ -103,7 +103,5 @@ namespace Cartly_BE.Data
                 .HasColumnType("timestamp without time zone");
         }
 
-
-
     }
 }

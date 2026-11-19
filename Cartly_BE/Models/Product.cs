@@ -10,14 +10,14 @@ namespace Cartly_BE.Models
         public long categoryId { get; set; }
         public Category? Category { get; set; }
 
-        public string name { get; set; }
+        public string name { get; set; } = string.Empty;
         public decimal price { get; set; }
         public int weight { get; set; }
-        public string description { get; set; }
+        public string description { get; set; } = string.Empty;
         public int stock { get; set; }
         public bool status { get; set; }
         public string image { get; set; } = string.Empty;
-        public DateTime createdAt { get; set; } = DateTime.Now;
+        public DateTime createdAt { get; set; } = DateTime.Now;     
 
         public ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
         public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
