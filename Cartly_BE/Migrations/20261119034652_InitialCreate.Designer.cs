@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Cartly_BE.Migrations
 {
     [DbContext(typeof(CartlyDbContext))]
-    [Migration("20261119032729_InitialCreate")]
+    [Migration("20261119034652_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />

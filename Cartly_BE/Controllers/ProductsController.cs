@@ -1,4 +1,5 @@
-﻿using Cartly_BE.Models;
+﻿using Cartly_BE.DTOs;
+using Cartly_BE.Models;
 using Cartly_BE.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -52,5 +53,31 @@ namespace Cartly_BE.Controllers
             return Ok(products);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> CreateProduct([FromBody]ProductCreateRequest request)
+        {
+            var product = await _productService.CreateAsync(request);
+
+            return CreatedAtAction(nameof(GetAllProductById), new{id = product.productId},product);
+        }
+
+        [HttpPut("{id:long}")]
+        public async Task<IActionResult> UpdateProduct(long id, [FromBody] ProductUpdateRequest request)
+        {
+            var updatedProduct = await _productService.Update(id, request);
+
+            return Ok(updatedProduct);
+        }
+
+        [HttpDelete("{id:long}")]
+        public async Task<IActionResult> UnlistProduct(long id)
+        {
+            await _productService.Unlist(id);
+
+            return Ok(new
+            {
+                message = "Product Successfully Unlisted"
+            });
+        }
     }
 }

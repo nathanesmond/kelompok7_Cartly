@@ -21,5 +21,11 @@ namespace Cartly_BE.Repositories
         void Delete(T entity);
 
         Task<int> SaveChangesAsync();
+
+        Task BeginTransactionAsync();
+        Task CommitTransactionAsync();
+        Task RollbackTransactionAsync();
+
+
     }
 }

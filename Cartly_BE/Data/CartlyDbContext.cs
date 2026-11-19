@@ -98,9 +98,7 @@ namespace Cartly_BE.Data
                 .HasForeignKey(p => p.orderId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity<User>()
-                .Property(u => u.birthDate)
-                .HasColumnType("timestamp without time zone");
+          
         }
 
     }
