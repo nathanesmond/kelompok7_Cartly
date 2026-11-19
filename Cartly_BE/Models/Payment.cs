@@ -12,7 +12,7 @@ namespace Cartly_BE.Models
 
         public string paymentMethod { get; set; } = string.Empty;
         public decimal amount { get; set;}
-        public DateTime paymentDate { get; set; }
+        public DateTime? paymentDate { get; set; }
         public PaymentStatus status { get; set; } = PaymentStatus.PENDING;
         public DateTime createdAt { get; set; }
     }

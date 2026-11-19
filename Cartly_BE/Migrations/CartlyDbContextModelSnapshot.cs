@@ -181,7 +181,7 @@ namespace Cartly_BE.Migrations
                     b.Property<long>("orderId")
                         .HasColumnType("bigint");
 
-                    b.Property<DateTime>("paymentDate")
+                    b.Property<DateTime?>("paymentDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("paymentMethod")
@@ -250,6 +250,12 @@ namespace Cartly_BE.Migrations
                         .HasColumnType("bigint");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("userId"));
+
+                    b.Property<int>("MembershipTier")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("YearlySpending")
+                        .HasColumnType("numeric");
 
                     b.Property<string>("address")
                         .IsRequired()

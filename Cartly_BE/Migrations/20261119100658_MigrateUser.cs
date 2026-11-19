@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Cartly_BE.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class MigrateUser : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -38,7 +38,9 @@ namespace Cartly_BE.Migrations
                     phone = table.Column<string>(type: "text", nullable: false),
                     address = table.Column<string>(type: "text", nullable: false),
                     birthDate = table.Column<DateTime>(type: "date", nullable: false),
-                    createdAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    createdAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    MembershipTier = table.Column<int>(type: "integer", nullable: false),
+                    YearlySpending = table.Column<decimal>(type: "numeric", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -184,7 +186,7 @@ namespace Cartly_BE.Migrations
                     orderId = table.Column<long>(type: "bigint", nullable: false),
                     paymentMethod = table.Column<string>(type: "text", nullable: false),
                     amount = table.Column<decimal>(type: "numeric", nullable: false),
-                    paymentDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    paymentDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     status = table.Column<int>(type: "integer", nullable: false),
                     createdAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
