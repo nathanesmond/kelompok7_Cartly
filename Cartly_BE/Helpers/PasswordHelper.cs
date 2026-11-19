@@ -1,5 +1,4 @@
-﻿using System.Security.Cryptography;
-using System.Text;
+﻿using BCrypt.Net;
 
 namespace Cartly_BE.Helpers
 {
@@ -7,16 +6,12 @@ namespace Cartly_BE.Helpers
     {
         public static string Hash(string password)
         {
-            using var sha = SHA256.Create();
-            var bytes = Encoding.UTF8.GetBytes(password);
-            var hash = sha.ComputeHash(bytes);
-            return Convert.ToBase64String(hash);
+            return BCrypt.Net.BCrypt.HashPassword(password, workFactor: 12);
         }
 
         public static bool Verify(string password, string hashedPassword)
         {
-            string hashOfInput = Hash(password);
-            return hashOfInput == hashedPassword;
+            return BCrypt.Net.BCrypt.Verify(password, hashedPassword);
         }
     }
 }
