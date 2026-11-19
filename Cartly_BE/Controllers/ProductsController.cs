@@ -1,6 +1,7 @@
 ﻿using Cartly_BE.DTOs;
 using Cartly_BE.Models;
 using Cartly_BE.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cartly_BE.Controllers
@@ -53,6 +54,7 @@ namespace Cartly_BE.Controllers
             return Ok(products);
         }
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> CreateProduct([FromBody]ProductCreateRequest request)
         {
@@ -61,6 +63,7 @@ namespace Cartly_BE.Controllers
             return CreatedAtAction(nameof(GetAllProductById), new{id = product.productId},product);
         }
 
+        [Authorize]
         [HttpPut("{id:long}")]
         public async Task<IActionResult> UpdateProduct(long id, [FromBody] ProductUpdateRequest request)
         {
@@ -69,6 +72,7 @@ namespace Cartly_BE.Controllers
             return Ok(updatedProduct);
         }
 
+        [Authorize]
         [HttpDelete("{id:long}")]
         public async Task<IActionResult> UnlistProduct(long id)
         {
