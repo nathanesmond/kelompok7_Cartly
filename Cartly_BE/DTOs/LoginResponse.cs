@@ -12,8 +12,8 @@ namespace Cartly_BE.DTOs
     public class UserSummary
     {
         public long userId { get; set; }
-        public string name { get; set; }
-        public string email { get; set; }
+        public string name { get; set; } = string.Empty;
+        public string email { get; set; } = string.Empty;
     }
 }
 

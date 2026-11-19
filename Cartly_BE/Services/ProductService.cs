@@ -1,24 +1,33 @@
 ﻿using Cartly_BE.DTOs;
 using Cartly_BE.Models;
 using Cartly_BE.Repositories;
+using Cartly_BE.Exceptions;
+
 using Microsoft.EntityFrameworkCore;
 
 namespace Cartly_BE.Services
 {
     public class ProductService : IProductService
     {
-        private readonly IRepository<Product> _product;
+        private readonly IRepository<Product> _productRepository;
+        private readonly IRepository<Category> _categoryRepository;
+        private readonly ILogger<ProductService> _logger;
 
-        public ProductService(IRepository<Product> product)
+        public ProductService(
+            IRepository<Product> productRepository,
+            IRepository<Category> categoryRepository,
+            ILogger<ProductService> logger)
         {
-            _product = product;
+            _productRepository = productRepository;
+            _categoryRepository = categoryRepository;
+            _logger = logger;
         }
 
         public async Task<List<ProductResponse>> getAllAsync()
         {
-            var products = await _product.GetAllAsync();
+            var products = await _productRepository.GetAllAsync();
 
-            return products.Select(p => new ProductResponse
+            return products.Where(p => p.status==true).Select(p => new ProductResponse
             {
                 productId = p.productId,
                 categoryId = p.categoryId,
@@ -35,9 +44,9 @@ namespace Cartly_BE.Services
 
         public async Task<List<ProductResponse>> GetByCategoryAsync(long categoryId)
         {
-            var products = await _product.GetAllByConditionAsync(p =>  p.categoryId == categoryId);
+            var products = await _productRepository.GetAllByConditionAsync(p =>  p.categoryId == categoryId);
 
-            return products.Select(p => new ProductResponse
+            return products.Where(p => p.status == true).Select(p => new ProductResponse
             {
                 productId = p.productId,
                 categoryId = p.categoryId,
@@ -54,11 +63,11 @@ namespace Cartly_BE.Services
 
         public async Task<List<ProductResponse>> SearchAsync(string keyword)
         {
-            var products = await _product.GetAllByConditionAsync(p =>
+            var products = await _productRepository.GetAllByConditionAsync(p =>
                 EF.Functions.ILike(p.name, $"%{keyword.Trim()}%")
             );
 
-            return products.Select(p => new ProductResponse{
+            return products.Where(p => p.status == true).Select(p => new ProductResponse{
                 productId = p.productId,
                 categoryId = p.categoryId,
                 name = p.name,
@@ -74,10 +83,10 @@ namespace Cartly_BE.Services
 
         public async Task<ProductResponse> GetByIdAsync(long id)
         {
-            var products = await _product.GetByIdAsync(id);
+            var products = await _productRepository.GetByIdAsync(id);
 
-            if (products == null) {
-                return null;
+            if (products == null ) {
+                throw new NotFoundException("Item Not Found");
             }
 
             return new ProductResponse
@@ -92,6 +101,132 @@ namespace Cartly_BE.Services
                 status = products.status,
                 image = products.image,
                 createdAt = products.createdAt,
+            };
+        }
+
+        public async Task<ProductResponse> CreateAsync(ProductCreateRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.name))
+            {
+                throw new BadRequestException("Product name cannot be empty");
+            }
+
+            if (string.IsNullOrWhiteSpace(request.description))
+            {
+                throw new BadRequestException("Product description cannot be empty");
+            }
+
+            await _productRepository.BeginTransactionAsync();
+            try
+            {
+
+                bool categoryExists = await _categoryRepository.AnyAsync(c => c.categoryId == request.categoryId);
+                if (!categoryExists)
+                {
+                    throw new NotFoundException("Category Not Found");
+                }
+
+                Product product = new Product
+                {
+                    categoryId = request.categoryId,
+                    name = request.name.Trim(),
+                    description = request.description.Trim(),
+                    price = request.price,
+                    weight = request.weight,
+                    stock = request.stock,
+
+                    image = request.image?.Trim() ?? string.Empty,
+                    status = true,
+                    createdAt = DateTime.UtcNow
+                };
+
+                await _productRepository.AddAsync(product);
+                await _productRepository.SaveChangesAsync();
+                await _productRepository.CommitTransactionAsync();
+
+                _logger.LogInformation(
+                        "Product Created Successfully: {ProductId}",
+                        product.productId
+                    );
+                return toResponse(product);
+            }
+            catch (Exception ex)
+            {
+                await _productRepository.RollbackTransactionAsync();
+
+                _logger.LogError(ex, "Failed to create Product: {ProductName}", request.name);
+
+                throw;
+            }
+            
+        }   
+
+        public async Task<ProductUpdateRequest> Update (long id, ProductUpdateRequest request)
+        {
+            var product = await _productRepository.GetByIdAsync(id);
+
+            if(product == null)
+            {
+                throw new NotFoundException("Item Not Found");
+            }
+
+            product.name = request.name;
+            product.price = request.price;
+            product.weight = request.weight;
+            product.description = request.description;
+            product.stock = request.stock;
+            product.status = request.status;
+            product.image = request.image;
+            await _productRepository.SaveChangesAsync();
+            return toUpdateResponse(product);
+        }
+
+        public async Task Unlist(long id)
+        {
+            var product = await _productRepository.GetByIdAsync(id);
+
+            if (product == null)
+            {
+                throw new NotFoundException("Item Not Found");
+            }
+
+            if(product.status == false)
+            {
+                throw new ConflictException("Product is already Unlisted");
+            }
+
+            product.status = false;
+
+            await _productRepository.SaveChangesAsync();
+        }
+
+        public ProductUpdateRequest toUpdateResponse(Product product)
+        {
+            return new ProductUpdateRequest
+            {
+                name = product.name,
+                price = product.price,
+                weight = product.weight,
+                description = product.description,
+                stock = product.stock,
+                status = product.status,
+                image = product.image,
+            };
+        }
+
+        public ProductResponse toResponse(Product product)
+        {
+            return new ProductResponse
+            {
+                productId = product.productId,
+                categoryId = product.categoryId,
+                name = product.name,
+                description = product.description,
+                price = product.price,
+                stock = product.stock,
+                status = product.status,
+                image = product.image,
+                createdAt = product.createdAt
             };
         }
     }

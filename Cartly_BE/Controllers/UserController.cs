@@ -54,7 +54,10 @@ namespace Cartly_BE.Controllers
         public async Task<IActionResult> DeleteUser(long id)
         {
             await _userService.Delete(id);
-            return NoContent();
+            return Ok(new
+            {
+                message = "User Successfully Deleted"
+            });
         }
     }
 }

@@ -255,7 +255,7 @@ namespace Cartly_BE.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateOnly>("birthDate")
+                    b.Property<DateTime>("birthDate")
                         .HasColumnType("date");
 
                     b.Property<DateTime>("createdAt")

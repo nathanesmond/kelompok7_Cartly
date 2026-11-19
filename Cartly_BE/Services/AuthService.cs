@@ -57,24 +57,28 @@ namespace Cartly_BE.Services
 
         public async Task<LoginResponse?> LoginAsync(LoginRequest request)
         {
-            List<User> users = await _userRepository.GetAllAsync();
-            User? user = users.FirstOrDefault(u => u.email == request.email);
-
-            if (user == null || user.password != PasswordHelper.Hash(request.password))
-            {
+            if (string.IsNullOrWhiteSpace(request.email) || string.IsNullOrWhiteSpace(request.password))
                 return null;
-            }
+
+            // Memakai fungsi GetAsync dikarenkan GetAllAsync kurang efisien karena mengambil semua user
+            var user = await _userRepository.GetAsync(u => u.email == request.email);
+            if (user == null)
+                return null;
+
+            bool isPasswordValid = PasswordHelper.Verify(request.password, user.password);
+            if (!isPasswordValid)
+                return null;
 
             Claim[] claims = new[]
             {
-                new Claim("userId", user.userId.ToString()),
-                new Claim("email", user.email)
-            };
+        new Claim("userId", user.userId.ToString()),
+        new Claim("email", user.email)
+    };
 
-            SymmetricSecurityKey key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
-            SigningCredentials creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-            JwtSecurityToken token = new JwtSecurityToken(
+            var token = new JwtSecurityToken(
                 issuer: _config["Jwt:Issuer"],
                 audience: _config["Jwt:Audience"],
                 claims: claims,
@@ -93,7 +97,6 @@ namespace Cartly_BE.Services
                 }
             };
         }
-
 
     }
 }

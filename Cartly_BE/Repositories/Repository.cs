@@ -1,6 +1,7 @@
 ﻿
 using Cartly_BE.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using System;
 using System.Linq.Expressions;
 
@@ -11,6 +12,7 @@ namespace Cartly_BE.Repositories
     {
         private readonly CartlyDbContext _context;
         private readonly DbSet<T> _dbSet;
+        private IDbContextTransaction? _transaction;
 
         public Repository(CartlyDbContext context)
         {
@@ -59,6 +61,46 @@ namespace Cartly_BE.Repositories
         public async Task<int> SaveChangesAsync()
         {
             return await _context.SaveChangesAsync();
+        }
+
+        public async Task BeginTransactionAsync()
+        {
+            if (_transaction != null)
+            {
+                throw new InvalidOperationException(
+                    "A transaction is already active"
+                );
+            }
+
+            _transaction = await _context.Database.BeginTransactionAsync();
+        }
+
+        public async Task CommitTransactionAsync()
+        {
+            if (_transaction != null)
+            {
+                await _transaction.CommitAsync();
+                await _transaction.DisposeAsync();
+                _transaction = null;
+            }
+            else
+            {
+                throw new InvalidOperationException("No active transaction to commit.");
+            }
+        }
+
+        public async Task RollbackTransactionAsync()
+        {
+            if (_transaction != null)
+            {
+                await _transaction.CommitAsync();
+                await _transaction.DisposeAsync();
+                _transaction = null;
+            }
+        }
+        public async Task<T?> GetAsync(Expression<Func<T, bool>> predicate)
+        {
+            return await _dbSet.AsNoTracking().FirstOrDefaultAsync(predicate);
         }
     }
 }

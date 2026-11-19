@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Cartly_BE.Migrations
 {
     [DbContext(typeof(CartlyDbContext))]
-    [Migration("20261119032729_InitialCreate")]
+    [Migration("20261119060619_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -258,7 +258,7 @@ namespace Cartly_BE.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateOnly>("birthDate")
+                    b.Property<DateTime>("birthDate")
                         .HasColumnType("date");
 
                     b.Property<DateTime>("createdAt")
