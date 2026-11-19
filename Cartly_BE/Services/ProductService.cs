@@ -128,6 +128,7 @@ namespace Cartly_BE.Services
 
                 Product product = new Product
                 {
+                    categoryId = request.categoryId,
                     name = request.name.Trim(),
                     description = request.description.Trim(),
                     price = request.price,

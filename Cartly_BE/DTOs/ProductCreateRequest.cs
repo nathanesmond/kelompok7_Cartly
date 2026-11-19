@@ -15,7 +15,7 @@ namespace Cartly_BE.DTOs
         public string description { get; set; } = string.Empty;
 
         [Required]
-        [Range(typeof(decimal), "0.01", "99999999.99")]
+        [Range(typeof(decimal), "0.01", "99999999.99", ParseLimitsInInvariantCulture = true)]
         public decimal price { get; set; }
 
         [Required]
