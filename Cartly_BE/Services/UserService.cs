@@ -1,7 +1,7 @@
 ﻿using Cartly_BE.Repositories;
 using Cartly_BE.DTOs;
 using Cartly_BE.Models;
-
+using Cartly_BE.Exceptions;
 namespace Cartly_BE.Services
 {
     public class UserService : IUserService
@@ -20,15 +20,7 @@ namespace Cartly_BE.Services
         public async Task<List<UserResponse>> GetAllAsync()
         {
             var users = await _userRepository.GetAllAsync();
-            return users.Select(u => new UserResponse
-            {
-                userId = u.userId,
-                name = u.name,
-                email = u.email,
-                address = u.address,
-                phone = u.phone,
-                birthDate = u.birthDate,
-            }).ToList();
+            return users.Select(toResponse).ToList();
         }
 
         public async Task<UserResponse?> GetByIdAsync(long id)
@@ -36,8 +28,71 @@ namespace Cartly_BE.Services
             var user = await _userRepository.GetByIdAsync(id);
 
             if (user == null)
-                return null;
+            {
+                throw new NotFoundException("User Not Found");
+            }
+                
 
+            return toResponse(user);
+
+        }
+
+        public async Task<UserUpdateRequest?> Update(long id, UserUpdateRequest request)
+        {
+            var user = await _userRepository.GetByIdAsync(id);
+            if(user == null)
+            {
+                throw new NotFoundException("User Not Found");
+            }
+
+            string email = request.email.Trim();
+
+            bool emailExist = await _userRepository.AnyAsync(
+                u => u.email == email && u.userId != id
+            );
+
+
+            if (emailExist)
+            {
+                throw new ConflictException("Email already Exists");
+            }
+
+            user.name = request.name.Trim();
+            user.email = request.email;
+            user.address = request.address.Trim();
+            user.phone = request.phone.Trim();
+            user.birthDate = request.birthDate;
+            
+            await _userRepository.SaveChangesAsync();
+            
+            return toUpdateResponse(user);
+        }
+
+        public async Task Delete(long id)
+        {
+            var user = await _userRepository.GetByIdAsync(id);
+            if (user == null)
+            {
+                throw new NotFoundException("User Not Found");
+            }
+
+            bool hasCart = await _cartRepository.AnyAsync(
+                c => c.cartId == id);
+
+            bool hasOrder = await _orderRepository.AnyAsync(
+                o => o.orderId == id);
+
+            if(hasCart || hasOrder)
+            {
+                throw new ConflictException(" Cannot delete user because they have existing Cart or Order");
+            }
+
+            _userRepository.Delete(user);
+            await _userRepository.SaveChangesAsync();
+        }
+
+        public UserResponse toResponse(User user)
+        {
             return new UserResponse
             {
                 userId = user.userId,
@@ -47,12 +102,20 @@ namespace Cartly_BE.Services
                 phone = user.phone,
                 birthDate = user.birthDate,
             };
-
         }
 
-        //public Task<UserResponse?> Update(long id, UserUpdateRequest request)
+        public UserUpdateRequest toUpdateResponse(User user)
+        {
+            return new UserUpdateRequest
+            {
+                name = user.name,
+                email = user.email,
+                address = user.address,
+                phone = user.phone,
+                birthDate = user.birthDate,
+            };
+        }
         
-        //}
 
         
     }

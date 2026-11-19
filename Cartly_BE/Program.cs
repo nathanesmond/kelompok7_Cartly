@@ -1,4 +1,5 @@
 using Cartly_BE.Data;
+using Cartly_BE.Middleware;
 using Cartly_BE.Repositories;
 using Cartly_BE.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -47,6 +48,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+app.UseMiddleware<GlobalExceptionMiddleware>();  
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

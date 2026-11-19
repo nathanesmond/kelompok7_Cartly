@@ -14,7 +14,7 @@
 
         public string address { get; set; } = string.Empty;
 
-        public DateTime birthDate { get; set; }
+        public DateOnly birthDate { get; set; }
 
         public DateTime createdAt { get; set; }
 

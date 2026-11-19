@@ -255,8 +255,8 @@ namespace Cartly_BE.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("birthDate")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateOnly>("birthDate")
+                        .HasColumnType("date");
 
                     b.Property<DateTime>("createdAt")
                         .HasColumnType("timestamp with time zone");
