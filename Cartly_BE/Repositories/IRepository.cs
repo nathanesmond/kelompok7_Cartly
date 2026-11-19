@@ -22,6 +22,11 @@ namespace Cartly_BE.Repositories
 
         Task<int> SaveChangesAsync();
 
+        Task BeginTransactionAsync();
+        Task CommitTransactionAsync();
+        Task RollbackTransactionAsync();
+
+
         Task<T?> GetAsync(Expression<Func<T, bool>> predicate);
     }
 }
