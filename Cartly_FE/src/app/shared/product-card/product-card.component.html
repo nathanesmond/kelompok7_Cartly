@@ -1,0 +1,27 @@
+<div class="card border-0 rounded-0 h-100 bg-transparent">
+
+    <a [routerLink]="['/products', product.productId]">
+        <img [src]="product.image || '/images/placeholder.jpg'" [alt]="product.name"
+            class="card-img-top rounded-0 product-image">
+    </a>
+
+    <div class="card-body px-0 d-flex flex-column">
+
+        <h5 class="card-title fs-6 fw-semibold mb-2">
+            {{ product.name }}
+        </h5>
+
+        <p class="text-secondary small mb-3">
+            {{ product.description }}
+        </p>
+
+        <p class="fw-semibold mt-auto mb-3">
+            {{ product.price | currency:'IDR':'symbol':'1.0-0' }}
+        </p>
+
+        <a [routerLink]="['/products', product.productId]" class="btn btn-outline-dark rounded-0 w-100">
+            View Product
+        </a>
+
+    </div>
+</div>
