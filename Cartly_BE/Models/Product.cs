@@ -17,7 +17,7 @@ namespace Cartly_BE.Models
         public int stock { get; set; }
         public bool status { get; set; }
         public string image { get; set; } = string.Empty;
-        public DateTime createdAt { get; set; } = DateTime.Now;
+        public DateTime createdAt { get; set; } = DateTime.Now;     
 
         public ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
         public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
