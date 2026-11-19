@@ -60,5 +60,10 @@ namespace Cartly_BE.Repositories
         {
             return await _context.SaveChangesAsync();
         }
+
+        public async Task<T?> GetAsync(Expression<Func<T, bool>> predicate)
+        {
+            return await _dbSet.AsNoTracking().FirstOrDefaultAsync(predicate);
+        }
     }
 }

@@ -12,5 +12,11 @@ namespace Cartly_BE.Helpers
             var hash = sha.ComputeHash(bytes);
             return Convert.ToBase64String(hash);
         }
+
+        public static bool Verify(string password, string hashedPassword)
+        {
+            string hashOfInput = Hash(password);
+            return hashOfInput == hashedPassword;
+        }
     }
 }
