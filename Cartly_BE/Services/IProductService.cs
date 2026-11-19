@@ -5,7 +5,7 @@ namespace Cartly_BE.Services
     public interface IProductService
     {
         Task<List<ProductResponse>> getAllAsync();
-        //Task<ProductResponse> GetByIdAsync(long id);
+        Task<ProductResponse> GetByIdAsync(long id);
 
     }
 }
