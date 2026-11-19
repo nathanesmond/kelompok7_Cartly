@@ -18,6 +18,9 @@
 
         public DateTime createdAt { get; set; }
 
+        public MembershipTier MembershipTier { get; set; } = MembershipTier.BRONZE;
+        public decimal YearlySpending { get; set; } = 0;
+
         public ICollection<Cart> Carts { get; set; } = new List<Cart>();
         public ICollection<Order> Orders { get; set; } = new List<Order>();
 
