@@ -37,7 +37,7 @@ namespace Cartly_BE.Migrations
                     password = table.Column<string>(type: "text", nullable: false),
                     phone = table.Column<string>(type: "text", nullable: false),
                     address = table.Column<string>(type: "text", nullable: false),
-                    birthDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    birthDate = table.Column<DateOnly>(type: "date", nullable: false),
                     createdAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>

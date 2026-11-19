@@ -17,7 +17,7 @@ namespace Cartly_BE.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllCategories()
+        public async Task<IActionResult> GetAllUsers()
         {
             var categories =
                 await _userService.GetAllAsync();
@@ -26,7 +26,7 @@ namespace Cartly_BE.Controllers
         }
 
         [HttpGet("{id:long}")]
-        public async Task<IActionResult> GetCategoryById(long id)
+        public async Task<IActionResult> GetUserById(long id)
         {
             var category =
                 await _userService.GetByIdAsync(id);
@@ -40,6 +40,21 @@ namespace Cartly_BE.Controllers
             }
 
             return Ok(category);
+        }
+
+        [HttpPut("{id:long}")]
+        public async Task<IActionResult> UpdateUser(long id, [FromBody] UserUpdateRequest request)
+        {
+            var updatedUser = await _userService.Update(id, request);
+
+            return Ok(updatedUser);
+        }
+
+        [HttpDelete("{id:long}")]
+        public async Task<IActionResult> DeleteUser(long id)
+        {
+            await _userService.Delete(id);
+            return NoContent();
         }
     }
 }
