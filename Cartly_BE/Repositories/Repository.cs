@@ -25,6 +25,11 @@ namespace Cartly_BE.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<T>> GetAllByConditionAsync(Expression<Func<T, bool>> predicate)
+        {
+            return await _dbSet.AsNoTracking().Where(predicate).ToListAsync();
+        }
+
         public async Task<T?> GetByIdAsync(long id)
         {
             return await _dbSet.FindAsync(id);
