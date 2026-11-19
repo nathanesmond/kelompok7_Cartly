@@ -17,6 +17,7 @@ builder.Services.AddDbContext<CartlyDbContext>(opt => opt.UseNpgsql(connStr));
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 // Add services to the container.
 builder.Services.AddControllers();

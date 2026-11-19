@@ -258,7 +258,7 @@ namespace Cartly_BE.Migrations
                     b.Property<DateTime>("birthDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("createdBy")
+                    b.Property<DateTime>("createdAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("email")

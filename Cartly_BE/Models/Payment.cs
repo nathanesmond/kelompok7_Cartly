@@ -10,7 +10,7 @@ namespace Cartly_BE.Models
         public long orderId { get; set; }
         public Order? Order { get; set; }
 
-        public string paymentMethod { get; set; }
+        public string paymentMethod { get; set; } = string.Empty;
         public decimal amount { get; set;}
         public DateTime paymentDate { get; set; }
         public PaymentStatus status { get; set; } = PaymentStatus.PENDING;
