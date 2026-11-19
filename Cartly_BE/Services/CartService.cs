@@ -1,0 +1,147 @@
+﻿using Cartly_BE.Data;
+using Cartly_BE.DTOs;
+using Cartly_BE.Models;
+using Cartly_BE.Repositories;
+using Microsoft.EntityFrameworkCore;
+
+namespace Cartly_BE.Services
+{
+    public class CartService : ICartService
+    {
+        private readonly IRepository<Cart> _cartRepository;
+        private readonly IRepository<CartItem> _cartItemRepository;
+        private readonly IRepository<Product> _productRepository;
+        private readonly CartlyDbContext _context;
+
+        public CartService(
+            IRepository<Cart> cartRepository,
+            IRepository<CartItem> cartItemRepository, 
+            IRepository<Product> productRepository, 
+            CartlyDbContext context
+        )
+        {
+            _cartRepository = cartRepository;
+            _cartItemRepository = cartItemRepository;
+            _context = context;
+        }
+
+        public async Task<CartResponse> GetCartAsync(long userId)
+        {
+            var cart = await _context.Carts
+                .Include(c => c.CartItems)
+                .ThenInclude(ci => ci.Product)
+                .FirstOrDefaultAsync(c => c.userId == userId);
+
+            if ( cart == null )
+            {
+                return new CartResponse();
+            }
+
+            var items = cart.CartItems.Select(ci => new CartItemResponse
+            {
+               cartItemId = ci.cartItemId,
+               productId = ci.productId,
+               productName = ci.Product!.name,
+               price = ci.Product.price,
+               image = ci.Product.image,
+               quantity = ci.quantity,
+               subtotal = ci.Product.price * ci.quantity,
+            }).ToList();
+
+            return new CartResponse
+            {
+                cartId = cart.cartId,
+                items = items,
+                totalItems = items.Sum(i => i.quantity),
+                totalPrice = items.Sum(i => i.subtotal),
+            };
+        }
+
+        public async Task<CartResponse> AddItemAsync(long userId, AddCartItemRequest request)
+        {
+            if (request.quantity > 0)
+            {
+                throw new Exception("Quantity must be greater than zero.");
+            }
+
+            var product = await _productRepository.GetByIdAsync(request.productId);
+
+            if ( product == null || !product.status) {
+                throw new Exception("Product not found or Unavailable");
+            }
+
+            var cart = await _context.Carts.FirstOrDefaultAsync(c => c.userId == userId);
+
+            if (cart == null)
+            {
+                cart = new Cart{userId = userId};
+
+                await _context.Carts.AddAsync(cart);
+                await _context.SaveChangesAsync();
+            }
+
+            var cartItem = await _context.CartItems
+                .FirstOrDefaultAsync(ci => 
+                    ci.cartId == cart.cartId 
+                    && ci.productId == request.productId
+                );
+
+            int newQuantity = request.quantity;
+
+            if(cartItem != null)
+            {
+                newQuantity += cartItem.quantity;
+            }
+
+
+            await _context.SaveChangesAsync();
+
+            return await GetCartAsync(userId);
+        }
+
+        public async Task<CartResponse> UpdateQuantityAsync(long userId, long cartItemId, UpdateCartItemRequest request)
+        {
+            if (request.quantity <= 0)
+            {
+                throw new Exception("Quantity must be greater than zero.");
+            }
+
+            var cartItem = await _context.CartItems
+                .Include(ci => ci.Cart)
+                .Include(ci => ci.Product)
+                .FirstOrDefaultAsync(ci => ci.cartItemId == cartItemId);
+
+            if (cartItem == null || cartItem.Cart!.userId != userId)
+            {
+                throw new Exception("Cart item not found.");
+            }
+
+            if (request.quantity > cartItem.Product!.stock)
+            {
+                throw new Exception("Insufficient product stock.");
+            }
+
+            cartItem.quantity = request.quantity;
+
+            await _context.SaveChangesAsync();
+
+            return await GetCartAsync(userId);
+        }
+
+        public async Task<bool> RemoveItemAsync(long userId, long cartItemId)
+        {
+            var cartItem = await _context.CartItems
+                .Include(ci => ci.Cart)
+                .FirstOrDefaultAsync(ci => ci.cartItemId == cartItemId && ci.Cart.userId == userId);
+
+            if (cartItem == null)
+            {
+                throw new KeyNotFoundException("Cart item not found.");
+            }
+                
+            _context.CartItems.Remove(cartItem);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+    }
+}
