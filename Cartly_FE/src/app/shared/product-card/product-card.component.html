@@ -1,17 +1,25 @@
-<div class="card border-0 rounded-0 h-100 bg-transparent">
+<div class="card border-0 bg-transparent h-100">
 
+    <!-- Product Image -->
     <a [routerLink]="['/products', product.productId]">
-        <img [src]="product.image || '/images/placeholder.jpg'" [alt]="product.name"
-            class="card-img-top rounded-0 product-image">
+
+        <div class="ratio ratio-1x1 rounded-3 overflow-hidden">
+
+            <img [src]="product.image || '/images/placeholder.jpg'" [alt]="product.name"
+                class="w-100 h-100 object-fit-cover">
+
+        </div>
+
     </a>
 
+    <!-- Product Details -->
     <div class="card-body px-0 d-flex flex-column">
 
-        <h5 class="card-title fs-6 fw-semibold mb-2">
+        <h5 class="fs-6 fw-semibold mb-2">
             {{ product.name }}
         </h5>
 
-        <p class="text-secondary small mb-3">
+        <p class="small text-secondary mb-2">
             {{ product.description }}
         </p>
 
@@ -19,9 +27,10 @@
             {{ product.price | currency:'IDR':'symbol':'1.0-0' }}
         </p>
 
-        <a [routerLink]="['/products', product.productId]" class="btn btn-outline-dark rounded-0 w-100">
+        <a [routerLink]="['/products', product.productId]" class="btn btn-outline-primary w-100 rounded-3">
             View Product
         </a>
 
     </div>
+
 </div>

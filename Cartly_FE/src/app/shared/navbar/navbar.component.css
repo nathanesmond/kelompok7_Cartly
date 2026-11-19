@@ -1,0 +1,15 @@
+/* Navbar links */
+.navbar .nav-link {
+    color: #555;
+    transition: color 0.2s ease-in-out;
+}
+
+/* Change color when hovering */
+.navbar .nav-link:hover {
+    color: var(--cartly-primary);
+}
+
+/* Highlight current active page */
+.navbar .nav-link.active {
+    color: var(--cartly-primary);
+}
