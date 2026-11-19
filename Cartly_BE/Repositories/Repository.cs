@@ -97,6 +97,9 @@ namespace Cartly_BE.Repositories
                 await _transaction.DisposeAsync();
                 _transaction = null;
             }
+        public async Task<T?> GetAsync(Expression<Func<T, bool>> predicate)
+        {
+            return await _dbSet.AsNoTracking().FirstOrDefaultAsync(predicate);
         }
     }
 }

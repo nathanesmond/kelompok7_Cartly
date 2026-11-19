@@ -27,5 +27,6 @@ namespace Cartly_BE.Repositories
         Task RollbackTransactionAsync();
 
 
+        Task<T?> GetAsync(Expression<Func<T, bool>> predicate);
     }
 }

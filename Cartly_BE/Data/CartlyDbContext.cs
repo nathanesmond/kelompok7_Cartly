@@ -1,5 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Cartly_BE.Models;
+﻿using Cartly_BE.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using System.ComponentModel;
 
 namespace Cartly_BE.Data
 {
@@ -97,8 +99,20 @@ namespace Cartly_BE.Data
                 .WithMany(o => o.Payments)
                 .HasForeignKey(p => p.orderId)
                 .OnDelete(DeleteBehavior.Restrict);
+        }
+        protected override void ConfigureConventions(ModelConfigurationBuilder builder)
+        {
+            builder.Properties<DateOnly>()
+                .HaveConversion<DateOnlyConverter>()
+                .HaveColumnType("date");
+        }
 
-          
+        public class DateOnlyConverter : ValueConverter<DateOnly, DateTime>
+        {
+            public DateOnlyConverter() : base(
+                d => d.ToDateTime(TimeOnly.MinValue),
+                dt => DateOnly.FromDateTime(dt))
+            { }
         }
 
     }

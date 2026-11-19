@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Cartly_BE.Migrations
 {
     [DbContext(typeof(CartlyDbContext))]
-    [Migration("20261119022501_updatebaru")]
-    partial class updatebaru
+    [Migration("20261119043813_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -259,7 +259,7 @@ namespace Cartly_BE.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime>("birthDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("date");
 
                     b.Property<DateTime>("createdAt")
                         .HasColumnType("timestamp with time zone");
