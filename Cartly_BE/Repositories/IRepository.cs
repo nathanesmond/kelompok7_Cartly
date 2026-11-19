@@ -11,6 +11,9 @@ namespace Cartly_BE.Repositories
         Task<bool> AnyAsync(
             Expression<Func<T, bool>> predicate);
 
+        Task<List<T>> GetAllByConditionAsync(
+            Expression<Func<T, bool>> predicate);
+
         Task AddAsync(T entity);
 
         void Update(T entity);
