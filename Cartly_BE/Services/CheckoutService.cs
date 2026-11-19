@@ -1,0 +1,99 @@
+﻿using Cartly_BE.Data;
+using Cartly_BE.DTOs;
+using Cartly_BE.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace Cartly_BE.Services
+{
+    public class CheckoutService : IChekcoutService
+    {
+        private readonly CartlyDbContext _context;
+        private readonly MembershipService _membershipService;
+
+        public CheckoutService(
+            CartlyDbContext context,
+            MembershipService membershipService)
+        {
+            _context = context;
+            _membershipService = membershipService;
+        }
+
+        public async Task<CheckoutItemResponse> CheckoutAsync(long userId, CheckoutRequest request)
+        {
+            var cart = await _context.Carts.Include(ci => ci.CartItems).ThenInclude(ci => ci.Product).FirstOrDefaultAsync(c => c.userId == userId);
+
+            if (cart == null || !cart.CartItems.Any())
+            {
+                throw new Exception("Cart is empty.");
+            }
+
+            foreach (var item in cart.CartItems)
+            {
+                if (item.Product == null || !item.Product.status)
+                {
+                    throw new Exception($"Product with ID {item.productId} is unavailable");
+                } 
+
+                if (item.quantity > item.Product.stock)
+                {
+                    throw new Exception($"Insufficient stock for product {item.Product.name}.");
+                }
+            }
+            decimal subTotal = cart.CartItems.Sum(item => item.Product!.price * item.quantity);
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.userId == userId);
+
+            if (user == null)
+            {
+                throw new Exception("User not found.");
+            }
+
+            var membershipTier = user.MembershipTier;
+            decimal discountRate = _membershipService.GetDiscount(membershipTier);
+            decimal discount = Math.Min(subTotal * discountRate, 150000m);
+            decimal totalAmount = subTotal - discount;
+
+            var order = new Order
+            {
+                userId = userId,
+                orderNumber = Random.Shared.Next(100000, 999999),
+                orderDate = DateTime.Now,
+                subTotal = subTotal,
+                discount = discount,
+                totalAmount = totalAmount,
+                status = OrderStatus.AWAITING_PAYMENT,
+            };
+
+            _context.Orders.Add(order);
+            await _context.SaveChangesAsync();
+
+            var orderItems = cart.CartItems.Select(item => new OrderItem
+            {
+                orderId = order.orderId,
+                productId = item.productId,
+                productName = item.Product!.name,
+                price = item.Product.price,
+                quantity = item.quantity,
+                subTotal = item.Product.price * item.quantity,
+                createdAt = DateTime.Now
+            }).ToList();
+
+            _context.OrderItems.AddRange(orderItems);
+            await _context.SaveChangesAsync();
+
+            var payment = new Payment
+            {
+                orderId = order.orderId,
+                paymentMethod = request.paymentMethod,
+                amount = totalAmount,
+                paymentDate = null,
+                status = PaymentStatus.PENDING,
+                createdAt = DateTime.Now
+            };
+
+            _context.Payments.Add(payment);
+            await _context.SaveChangesAsync();
+
+            return new CheckoutItemResponse();
+        }
+    }
+}
