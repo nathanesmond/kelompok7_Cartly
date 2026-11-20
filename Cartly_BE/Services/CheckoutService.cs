@@ -21,6 +21,18 @@ namespace Cartly_BE.Services
 
         public async Task<CheckoutResponse> CheckoutAsync(long userId, CheckoutRequest request)
         {
+            var allowedPaymentsMethods = new[]
+            {
+                "CASH",
+                "TRANSFER",
+                "E_WALLET"
+            };
+
+            if(string.IsNullOrWhiteSpace(request.paymentMethod) || !allowedPaymentsMethods.Contains(request.paymentMethod.Trim().ToUpperInvariant()))
+            {
+                throw new BadRequestException("Invalid payment method.");
+            }
+
             var hasPendingPayment = await _context.Payments
                 .AnyAsync(p =>
                     p.Order != null && 

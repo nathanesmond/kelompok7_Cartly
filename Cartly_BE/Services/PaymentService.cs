@@ -12,7 +12,7 @@ namespace Cartly_BE.Services
 
         private void ValidatePaymentOwnership(Payment payment, long userId)
         {
-            if (payment == null || payment.Order.userId == userId)
+            if (payment == null || payment.Order.userId != userId)
             {
                 throw new NotFoundException("Payment not found.");
             }
@@ -133,7 +133,7 @@ namespace Cartly_BE.Services
                     .Include(p => p.Order)
                     .FirstOrDefaultAsync(p => p.paymentId == paymentId);
 
-                if(payment != null)
+                if(payment == null)
                 {
                     throw new NotFoundException("Payment Not Fond");
                 }
