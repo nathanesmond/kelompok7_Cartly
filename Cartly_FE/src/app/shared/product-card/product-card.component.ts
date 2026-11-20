@@ -12,4 +12,26 @@ import { Product } from '../../models/product.model';
 })
 export class ProductCardComponent {
   @Input({ required: true }) product!: Product;
+
+
+  private readonly apiUrl = 'https://localhost:7140';
+
+  imageUrl(image: string): string {
+    if (!image) {
+      return 'assets/images/placeholder.png';
+    }
+
+    // Already an absolute URL
+    if (image.startsWith('http://') || image.startsWith('https://')) {
+      return image;
+    }
+
+    // Uploaded image from ASP.NET Core
+    if (image.startsWith('/uploads/')) {
+      return `${this.apiUrl}${image}`;
+    }
+
+    // Local Angular image
+    return image;
+  }
 }

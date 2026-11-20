@@ -91,12 +91,7 @@ namespace Cartly_BE.Controllers
                 await file.CopyToAsync(stream);
             }
 
-            Console.WriteLine("========== IMAGE UPLOAD DEBUG ==========");
-            Console.WriteLine($"Upload directory: {uploadsFolder}");
-            Console.WriteLine($"Saved file path: {filePath}");
-            Console.WriteLine($"Uploads folder exists: {Directory.Exists(uploadsFolder)}");
-            Console.WriteLine($"Image file exists: {System.IO.File.Exists(filePath)}");
-            Console.WriteLine("========================================");
+       
 
             return Ok(new
             {
@@ -154,6 +149,28 @@ namespace Cartly_BE.Controllers
 
             return Ok(products);
         }
+
+
+
+        [Authorize]
+        [HttpGet("mine/{id:long}")]
+        public async Task<IActionResult> GetMyProductById(long id)
+        {
+            var userId = GetAuthenticatedUserId();
+
+            if (userId == null)
+            {
+                return Unauthorized();
+            }
+
+            var product = await _productService.GetMyProductByIdAsync(
+                id,
+                userId.Value
+            );
+
+            return Ok(product);
+        }
+
 
         [HttpGet("search")]
         public async Task<IActionResult> Search([FromQuery] string keyword)
