@@ -100,6 +100,7 @@ namespace Cartly_BE.Services
                 email = user.email,
                 address = user.address,
                 phone = user.phone,
+                totalPurchased = user.totalPurchased,
                 birthDate = user.birthDate,
             };
         }

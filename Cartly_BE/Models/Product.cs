@@ -10,6 +10,10 @@ namespace Cartly_BE.Models
         public long categoryId { get; set; }
         public Category? Category { get; set; }
 
+        [ForeignKey(nameof(User))]
+        public long userId { get; set; }
+        public User? User { get; set; }
+
         public string name { get; set; } = string.Empty;
         public decimal price { get; set; }
         public int weight { get; set; }
