@@ -207,3 +207,25 @@ input[type="date"].form-control.is-invalid {
 input[type="date"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
 }
+
+.form-check-input:checked {
+    background-color: var(--cartly-primary);
+    border-color: var(--cartly-primary);
+}
+
+.form-check-input:focus {
+    box-shadow: 0 0 0 .25rem rgba(212, 66, 10, .25);
+    border-color: var(--cartly-primary);
+}
+
+.form-range::-webkit-slider-thumb {
+    background: var(--cartly-primary);
+}
+
+.form-range::-moz-range-thumb {
+    background: var(--cartly-primary);
+}
+
+.form-range:focus::-webkit-slider-thumb {
+    box-shadow: 0 0 0 .25rem rgba(212, 66, 10, .25);
+}

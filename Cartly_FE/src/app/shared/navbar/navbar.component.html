@@ -1,12 +1,10 @@
 <nav class="navbar navbar-expand-lg bg-white border-bottom fixed-top shadow-sm z-3 py-3">
     <div class="container">
 
-        <!-- Logo -->
         <a class="navbar-brand fw-bold fs-4 text-cartly" routerLink="/">
             Cartly.
         </a>
 
-        <!-- Navigation -->
         <div class="d-flex align-items-center gap-4">
 
             <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
@@ -15,7 +13,7 @@
             </a>
 
             <a routerLink="/products" routerLinkActive="active" class="nav-link fw-semibold">
-                Shop
+                Product
             </a>
 
             <a routerLink="/cart" routerLinkActive="active" class="nav-link fw-semibold">
@@ -30,9 +28,8 @@
                 Sell
             </a>
 
-            @if (!(auth.user$ | async)) {
-            <a routerLink="/login" class="btn btn-primary rounded-3 px-3 fw-semibold">Login</a>
-            }
+            <a *ngIf="!(auth.user$ | async)" routerLink="/login"
+                class="btn btn-primary rounded-3 px-3 fw-semibold">Login</a>
 
         </div>
     </div>
