@@ -5,6 +5,8 @@ using Cartly_BE.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.Extensions.FileProviders;
+
 using Serilog;
 using System.Text;
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
@@ -31,7 +33,7 @@ builder.Services.AddScoped<MembershipService>();
 builder.Services.AddControllers();
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddEndpointsApiExplorer(); 
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -63,6 +65,98 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+string webRoot = Path.Combine(
+    app.Environment.ContentRootPath,
+    "wwwroot"
+);
+
+// Make sure the directory exists
+Directory.CreateDirectory(webRoot);
+
+
+// DEBUG: Check requests for uploaded images
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/uploads"))
+    {
+        string relativePath = context.Request.Path.Value!
+            .TrimStart('/')
+            .Replace('/', Path.DirectorySeparatorChar);
+
+        string physicalPath = Path.GetFullPath(
+            Path.Combine(webRoot, relativePath)
+        );
+
+        Console.WriteLine("========== IMAGE REQUEST DEBUG ==========");
+        Console.WriteLine($"Requested URL: {context.Request.Path}");
+        Console.WriteLine($"Physical path: {physicalPath}");
+        Console.WriteLine($"File exists: {System.IO.File.Exists(physicalPath)}");
+
+        await next();
+
+        Console.WriteLine($"Response status: {context.Response.StatusCode}");
+        Console.WriteLine("=========================================");
+    }
+    else
+    {
+        await next();
+    }
+});
+
+// Serve images from wwwroot
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(webRoot),
+    RequestPath = ""
+});
+// Serve files from wwwroot
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(webRoot),
+    RequestPath = ""
+});
+
+
+
+// =================================
+// DEBUG LOGGING
+// =================================
+
+// Check actual directories
+app.Logger.LogInformation(
+    "Content Root: {Path}",
+    app.Environment.ContentRootPath
+);
+
+app.Logger.LogInformation(
+    "Web Root: {Path}",
+    webRoot
+);
+
+// Check whether the uploads directory exists
+string uploadsFolder = Path.Combine(
+    webRoot,
+    "uploads",
+    "products"
+);
+
+app.Logger.LogInformation(
+    "Uploads folder exists: {Exists}",
+    Directory.Exists(uploadsFolder)
+);
+
+// List uploaded files
+if (Directory.Exists(uploadsFolder))
+{
+    foreach (var file in Directory.GetFiles(uploadsFolder))
+    {
+        app.Logger.LogInformation(
+            "Found uploaded file: {File}",
+            Path.GetFileName(file)
+        );
+    }
+}
+
 app.UseMiddleware<GlobalExceptionMiddleware>();  
 
 // Configure the HTTP request pipeline.
@@ -76,7 +170,6 @@ app.UseHttpsRedirection();
 app.UseCors("AllowAngular");
 app.UseAuthentication();
 app.UseAuthorization();
-
 app.MapControllers();
 
 app.Run();

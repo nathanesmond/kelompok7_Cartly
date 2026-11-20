@@ -141,123 +141,150 @@ namespace Cartly_BE.Services
         }
 
 
-        public async Task<ProductResponse> CreateAsync(ProductCreateRequest request, long userId)
+        public async Task<List<ProductResponse>> GetMyProductsAsync(long userId)
         {
-            if (string.IsNullOrWhiteSpace(request.name))
-            {
-                throw new BadRequestException("Product name cannot be empty");
-            }
-
-            if (string.IsNullOrWhiteSpace(request.description))
-            {
-                throw new BadRequestException("Product description cannot be empty");
-            }
-
-            await _productRepository.BeginTransactionAsync();
-
-            try
-            {
-                bool categoryExists = await _categoryRepository.AnyAsync(
-                    c => c.categoryId == request.categoryId
-                );
-
-                if (!categoryExists)
+            return await _productRepository
+                .GetQueryable()
+                .AsNoTracking()
+                .Where(p => p.userId == userId)
+                .OrderByDescending(p => p.createdAt)
+                .ThenByDescending(p => p.productId)
+                .Select(p => new ProductResponse
                 {
-                    throw new NotFoundException("Category Not Found");
+                    productId = p.productId,
+                    userId = p.userId,
+                    categoryId = p.categoryId,
+                    name = p.name,
+                    description = p.description,
+                    price = p.price,
+                    weight = p.weight,
+                    stock = p.stock,
+                    image = p.image,
+                    status = p.status,
+                    createdAt = p.createdAt
+                })
+                .ToListAsync();
+        }
+
+
+
+        public async Task<ProductResponse> CreateAsync(ProductCreateRequest request, long userId)
+            {
+                if (string.IsNullOrWhiteSpace(request.name))
+                {
+                    throw new BadRequestException("Product name cannot be empty");
                 }
 
-                Product product = new Product
+                if (string.IsNullOrWhiteSpace(request.description))
                 {
-                    userId = userId,
+                    throw new BadRequestException("Product description cannot be empty");
+                }
 
-                    categoryId = request.categoryId,
-                    name = request.name.Trim(),
-                    description = request.description.Trim(),
-                    price = request.price,
-                    weight = request.weight,
-                    stock = request.stock,
-                    image = request.image?.Trim() ?? string.Empty,
-                    status = true,
-                    createdAt = DateTime.UtcNow
-                };
+                await _productRepository.BeginTransactionAsync();
 
-                await _productRepository.AddAsync(product);
+                try
+                {
+                    bool categoryExists = await _categoryRepository.AnyAsync(
+                        c => c.categoryId == request.categoryId
+                    );
+
+                    if (!categoryExists)
+                    {
+                        throw new NotFoundException("Category Not Found");
+                    }
+
+                    Product product = new Product
+                    {
+                        userId = userId,
+
+                        categoryId = request.categoryId,
+                        name = request.name.Trim(),
+                        description = request.description.Trim(),
+                        price = request.price,
+                        weight = request.weight,
+                        stock = request.stock,
+                        image = request.image?.Trim() ?? string.Empty,
+                        status = true,
+                        createdAt = DateTime.UtcNow
+                    };
+
+                    await _productRepository.AddAsync(product);
+                    await _productRepository.SaveChangesAsync();
+                    await _productRepository.CommitTransactionAsync();
+
+                    _logger.LogInformation(
+                        "Product Created Successfully: {ProductId}",
+                        product.productId
+                    );
+
+                    return toResponse(product);
+                }
+                catch (Exception ex)
+                {
+                    await _productRepository.RollbackTransactionAsync();
+
+                    _logger.LogError(
+                        ex,
+                        "Failed to create Product: {ProductName}",
+                        request.name
+                    );
+
+                    throw;
+                }
+            }
+
+
+            public async Task<ProductUpdateRequest> Update (long id, ProductUpdateRequest request, long userId)
+            {
+                var product = await _productRepository.GetByIdAsync(id);
+
+                if(product == null)
+                {
+                    throw new NotFoundException("Item Not Found");
+                }
+                if (product.userId != userId)
+                {
+                    throw new ForbiddenException(
+                        "You cannot modify another user's product"
+                    );
+                }
+
+                product.name = request.name;
+                product.price = request.price;
+                product.weight = request.weight;
+                product.description = request.description;
+                product.stock = request.stock;
+                product.status = request.status;
+                product.image = request.image;
                 await _productRepository.SaveChangesAsync();
-                await _productRepository.CommitTransactionAsync();
-
-                _logger.LogInformation(
-                    "Product Created Successfully: {ProductId}",
-                    product.productId
-                );
-
-                return toResponse(product);
+                return toUpdateResponse(product);
             }
-            catch (Exception ex)
+
+            public async Task Unlist(long id, long userId)
             {
-                await _productRepository.RollbackTransactionAsync();
+                var product = await _productRepository.GetByIdAsync(id);
 
-                _logger.LogError(
-                    ex,
-                    "Failed to create Product: {ProductName}",
-                    request.name
-                );
+                if (product == null)
+                {
+                    throw new NotFoundException("Product Not Found");
+                }
 
-                throw;
+                if (product.userId != userId)
+                {
+                    throw new ForbiddenException(
+                        "You cannot modify another user's product"
+                    );
+                }
+
+                if (product.status == false)
+                {
+                    throw new ConflictException("Product is already Unlisted");
+                }
+
+                product.status = false;
+
+                await _productRepository.SaveChangesAsync();
             }
-        }
-
-
-        public async Task<ProductUpdateRequest> Update (long id, ProductUpdateRequest request, long userId)
-        {
-            var product = await _productRepository.GetByIdAsync(id);
-
-            if(product == null)
-            {
-                throw new NotFoundException("Item Not Found");
-            }
-            if (product.userId != userId)
-            {
-                throw new ForbiddenException(
-                    "You cannot modify another user's product"
-                );
-            }
-
-            product.name = request.name;
-            product.price = request.price;
-            product.weight = request.weight;
-            product.description = request.description;
-            product.stock = request.stock;
-            product.status = request.status;
-            product.image = request.image;
-            await _productRepository.SaveChangesAsync();
-            return toUpdateResponse(product);
-        }
-
-        public async Task Unlist(long id, long userId)
-        {
-            var product = await _productRepository.GetByIdAsync(id);
-
-            if (product == null)
-            {
-                throw new NotFoundException("Product Not Found");
-            }
-
-            if (product.userId != userId)
-            {
-                throw new ForbiddenException(
-                    "You cannot modify another user's product"
-                );
-            }
-
-            if (product.status == false)
-            {
-                throw new ConflictException("Product is already Unlisted");
-            }
-
-            product.status = false;
-
-            await _productRepository.SaveChangesAsync();
-        }
 
         public ProductUpdateRequest toUpdateResponse(Product product)
         {
