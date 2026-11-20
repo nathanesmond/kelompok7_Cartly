@@ -13,6 +13,7 @@ import { OrdersComponent } from './pages/profile/orders/orders.component';
 import { LoginComponent } from './pages/login/login.component';
 import { RegisterComponent } from './pages/register/register.component';
 import { authGuard } from './auth/auth.guard';
+import { guestGuard } from './auth/guest.guard';
 
 export const routes: Routes = [
     {
@@ -20,16 +21,18 @@ export const routes: Routes = [
         redirectTo: "home", pathMatch: "full"
     },
     {
-        path: 'home',
+        path: "home",
         component: HomeComponent,
     },
     {
         path: "login",
-        component: LoginComponent
+        component: LoginComponent,
+        canActivate: [guestGuard]
     },
     {
         path: "register",
-        component: RegisterComponent
+        component: RegisterComponent,
+        canActivate: [guestGuard]
     },
     {
         path: "products",
