@@ -8,15 +8,30 @@ import { ProfileComponent } from './pages/profile/profile.component';
 import { EditProfileComponent } from './pages/edit-profile/edit-profile.component';
 import { SellerDashboardComponent } from './pages/seller-dashboard/seller-dashboard.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
+import { LoginComponent } from './pages/login/login.component';
+import { RegisterComponent } from './pages/register/register.component';
+import { authGuard } from './auth/auth.guard';
 
 export const routes: Routes = [
     {
         path: "",
-        component: HomeComponent
+        redirectTo: "login", pathMatch: "full"
+    },
+    { 
+        path: 'home', 
+        component: HomeComponent, 
+    },
+    {
+        path: "login",
+        component: LoginComponent
+    },
+    {
+        path: "register",
+        component: RegisterComponent
     },
     {
         path: "products",
-        component: ProductsComponent
+        component: ProductsComponent,
     },
     {
         path: "products/:id",
@@ -24,15 +39,18 @@ export const routes: Routes = [
     },
     {
         path: "cart",
-        component: CartComponent
+        component: CartComponent,
+        canActivate: [authGuard] 
     },
     {
         path: "checkout",
-        component: CheckoutComponent
+        component: CheckoutComponent,
+        canActivate: [authGuard] 
     },
     {
         path: "profile",
-        component: ProfileComponent
+        component: ProfileComponent,
+        canActivate: [authGuard] 
     },
     {
         path: "profile/edit",
@@ -40,7 +58,8 @@ export const routes: Routes = [
     },
     {
         path: "seller",
-        component: SellerDashboardComponent
+        component: SellerDashboardComponent,
+        canActivate: [authGuard] 
     },
     {
         path: '**',

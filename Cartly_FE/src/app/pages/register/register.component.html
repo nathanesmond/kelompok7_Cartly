@@ -1,0 +1,125 @@
+<section class="auth-split">
+
+    <div class="auth-visual">
+        <img src="/images/hero/Cartly-Background.jpg" alt="Cartly" />
+        <div class="auth-visual-overlay"></div>
+        <div class="auth-visual-text">
+            <p class="fw-semibold small text-uppercase mb-2">Join Cartly</p>
+            <h1 class="display-3 fw-bold mb-3">Cartly</h1>
+            <p class="fs-5 mb-0">Thousands of quality products from trusted sellers. Create your account and start
+                shopping.</p>
+        </div>
+    </div>
+
+    <div class="auth-panel">
+        <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form" style="max-width: 540px;">
+
+            <h2 class="fw-bold mb-1">Create account</h2>
+            <p class="text-secondary mb-4">It only takes a minute.</p>
+
+            @if (errorMsg) { <div class="alert alert-danger rounded-3 py-2">{{ errorMsg }}</div> }
+            @if (successMsg) { <div class="alert alert-success rounded-3 py-2">{{ successMsg }}</div> }
+
+            <div class="row gx-3">
+
+                <div class="col-12 mb-2">
+                    <label class="form-label fw-semibold">Full name</label>
+                    <input type="text" formControlName="name" class="form-control rounded-3"
+                        [class.is-invalid]="f.name.touched && f.name.invalid" />
+                    <div class="field-error">
+                        @if (f.name.touched && f.name.errors?.['required']) { Name is required. }
+                        @else if (f.name.touched && f.name.errors?.['pattern']) { Letters only. }
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6 mb-2">
+                    <label class="form-label fw-semibold">Email</label>
+                    <input type="email" formControlName="email" class="form-control rounded-3"
+                        [class.is-invalid]="f.email.touched && f.email.invalid" autocomplete="off" />
+                    <div class="field-error">
+                        @if (f.email.touched && f.email.errors?.['required']) { Email is required. }
+                        @else if (f.email.touched && f.email.errors?.['email']) { Enter a valid email. }
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6 mb-2">
+                    <label class="form-label fw-semibold">Phone</label>
+                    <input type="tel" formControlName="phone" class="form-control rounded-3"
+                        [class.is-invalid]="f.phone.touched && f.phone.invalid" placeholder="ex: 081234567890" />
+                    <div class="field-error">
+                        @if (f.phone.touched && f.phone.errors?.['required']) { Phone is required. }
+                        @else if (f.phone.touched && f.phone.errors?.['pattern']) { Must be 10-15 digits. }
+                    </div>
+                </div>
+
+                <div class="col-12 mb-2">
+                    <label class="form-label fw-semibold">Password</label>
+                    <div class="password-wrap">
+                        <input [type]="showPassword ? 'text' : 'password'" formControlName="password"
+                            class="form-control rounded-3" [class.is-invalid]="f.password.touched && f.password.invalid"
+                            autocomplete="new-password" />
+                        <button type="button" class="toggle-eye" (click)="showPassword = !showPassword"
+                            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                            <img [src]="showPassword ? '/images/hero/eye.png' : '/images/hero/eye-off.png'" alt="" />
+                        </button>
+                    </div>
+                    <div class="field-error">
+                        @if (f.password.touched && f.password.errors?.['required']) { Password is required. }
+                        @else if (f.password.touched && f.password.errors?.['strongPassword']) {
+                        8+ characters with uppercase, lowercase, number and symbol (&#64;$!%*?&amp;).
+                        }
+                    </div>
+                </div>
+
+                <div class="col-12 mb-2">
+                    <label class="form-label fw-semibold">Confirm password</label>
+                    <div class="password-wrap">
+                        <input [type]="showConfirm ? 'text' : 'password'" formControlName="confirmPassword"
+                            class="form-control rounded-3"
+                            [class.is-invalid]="f.confirmPassword.touched && (f.confirmPassword.invalid || form.errors?.['passwordsMismatch'])"
+                            autocomplete="new-password" />
+                        <button type="button" class="toggle-eye" (click)="showConfirm = !showConfirm"
+                            [attr.aria-label]="showConfirm ? 'Hide password' : 'Show password'">
+                            <img [src]="showConfirm ? '/images/hero/eye.png' : '/images/hero/eye-off.png'" alt="" />
+                        </button>
+                    </div>
+                    <div class="field-error">
+                        @if (f.confirmPassword.touched && f.confirmPassword.errors?.['required']) { Please confirm your
+                        password. }
+                        @else if (f.confirmPassword.touched && form.errors?.['passwordsMismatch']) { Passwords do not
+                        match. }
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-7 mb-2">
+                    <label class="form-label fw-semibold">Address</label>
+                    <input type="text" formControlName="address" class="form-control rounded-3"
+                        [class.is-invalid]="f.address.touched && f.address.invalid" />
+                    <div class="field-error">
+                        @if (f.address.touched && f.address.invalid) { Address must have at least 3 words. }
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-5 mb-2">
+                    <label class="form-label fw-semibold">Birth date</label>
+                    <input type="date" formControlName="birthDate" class="form-control rounded-3"
+                        [class.is-invalid]="f.birthDate.touched && f.birthDate.invalid" />
+                    <div class="field-error">
+                        @if (f.birthDate.touched && f.birthDate.errors?.['required']) { Birth date is required. }
+                        @else if (f.birthDate.touched && f.birthDate.errors?.['minAge']) { Must be at least 13. }
+                    </div>
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 rounded-3 mt-2" [disabled]="loading">
+                {{ loading ? 'Creating account...' : 'Sign up' }}
+            </button>
+
+            <p class="text-secondary small text-center mt-3 mb-0">
+                Already have an account? <a routerLink="/login" class="text-cartly fw-semibold">Login</a>
+            </p>
+        </form>
+    </div>
+
+</section>

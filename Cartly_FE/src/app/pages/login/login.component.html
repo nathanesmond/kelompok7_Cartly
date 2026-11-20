@@ -1,0 +1,60 @@
+<section class="auth-split">
+
+    <div class="auth-visual">
+        <img src="/images/hero/Cartly-Background.jpg" alt="Cartly" />
+        <div class="auth-visual-overlay"></div>
+        <div class="auth-visual-text">
+            <p class="fw-semibold small text-uppercase mb-2">Welcome back</p>
+            <h1 class="display-3 fw-bold mb-3">Cartly</h1>
+            <p class="fs-5 mb-0">Everything you need, delivered fast.</p>
+        </div>
+    </div>
+
+    <div class="auth-panel">
+        <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+
+            <h2 class="fw-bold mb-1">Login</h2>
+            <p class="text-secondary mb-4">Sign in to continue shopping.</p>
+
+            @if (errorMsg) {
+            <div class="alert alert-danger rounded-3 py-2">{{ errorMsg }}</div>
+            }
+
+            <div class="mb-2">
+                <label class="form-label fw-semibold">Email</label>
+                <input type="email" formControlName="email" class="form-control rounded-3 py-2"
+                    [class.is-invalid]="email.touched && email.invalid" placeholder=""
+                    autocomplete="off" />
+                <div class="field-error">
+                    @if (email.touched && email.errors?.['required']) { Email is required. }
+                    @else if (email.touched && email.errors?.['email']) { Enter a valid email address. }
+                </div>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label fw-semibold">Password</label>
+                <div class="password-wrap">
+                    <input [type]="showPassword ? 'text' : 'password'" formControlName="password"
+                        class="form-control rounded-3 py-2" [class.is-invalid]="password.touched && password.invalid"
+                        autocomplete="new-password" />
+                    <button type="button" class="toggle-eye" (click)="showPassword = !showPassword"
+                        [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                        <img [src]="showPassword ? '/images/hero/eye.png' : '/images/hero/eye-off.png'" alt="" />
+                    </button>
+                </div>
+                <div class="field-error">
+                    @if (password.touched && password.errors?.['required']) { Password is required. }
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 rounded-3 mt-2" [disabled]="loading">
+                {{ loading ? 'Signing in...' : 'Login' }}
+            </button>
+
+            <p class="text-secondary small text-center mt-3 mb-0">
+                Don't have an account? <a routerLink="/register" class="text-cartly fw-semibold">Sign up</a>
+            </p>
+        </form>
+    </div>
+
+</section>
