@@ -17,11 +17,11 @@ import { authGuard } from './auth/auth.guard';
 export const routes: Routes = [
     {
         path: "",
-        redirectTo: "login", pathMatch: "full"
+        redirectTo: "home", pathMatch: "full"
     },
-    { 
-        path: 'home', 
-        component: HomeComponent, 
+    {
+        path: 'home',
+        component: HomeComponent,
     },
     {
         path: "login",
@@ -42,17 +42,18 @@ export const routes: Routes = [
     {
         path: "cart",
         component: CartComponent,
-        canActivate: [authGuard] 
+        canActivate: [authGuard]
     },
     {
         path: "checkout",
         component: CheckoutComponent,
-        canActivate: [authGuard] 
+        canActivate: [authGuard]
     },
 
     {
         path: 'profile',
         component: ProfileComponent,
+        canActivate: [authGuard],
         children: [
             { path: '', pathMatch: 'full', component: OverviewComponent },
             { path: 'orders', component: OrdersComponent },
@@ -64,7 +65,7 @@ export const routes: Routes = [
     {
         path: "seller",
         component: SellerDashboardComponent,
-        canActivate: [authGuard] 
+        canActivate: [authGuard]
     },
     {
         path: '**',

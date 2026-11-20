@@ -1,3 +1,4 @@
+
 export interface User {
     userId: number;
     name: string;
@@ -7,8 +8,8 @@ export interface User {
     birthDate: string;
     createdAt: string;
     totalPurchased: number;
-    MembershipTier: number;
-    YearlySpending: number;
+    membershipTier: number;
+    yearlySpending: number;
 }
 
 export interface UserUpdateRequest {

@@ -1,3 +1,18 @@
+@if (errorMessage) {
+<div class="alert alert-danger" role="alert">
+    {{ errorMessage }}
+</div>
+}
+
+@if (isLoading) {
+<div class="d-flex justify-content-center py-5">
+    <div class="spinner-border text-cartly" role="status">
+        <span class="visually-hidden">Loading profile...</span>
+    </div>
+</div>
+} @else {
+
+
 <div class="card border rounded-3">
 
     <div class="card-body p-4 p-lg-5">
@@ -157,11 +172,19 @@
             <!-- Buttons -->
             <div class="d-flex flex-wrap gap-3">
 
-                <button type="submit" class="btn btn-primary px-4 py-2 rounded-3" [disabled]="profileForm.invalid">
 
+                <button type="submit" class="btn btn-primary px-4 py-2 rounded-3"
+                    [disabled]="profileForm.invalid || isSaving">
+
+                    @if (isSaving) {
+                    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                    Saving...
+                    } @else {
                     Save changes
+                    }
 
                 </button>
+
 
                 <a routerLink="/profile" class="btn btn-outline-primary px-4 py-2 rounded-3">
 
@@ -176,3 +199,4 @@
     </div>
 
 </div>
+}
