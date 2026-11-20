@@ -24,7 +24,14 @@ export class ProfileComponent {
   }
 
   logout(): void {
-  this.auth.logout();
-  this.router.navigate(['/login']);
-}
+    this.auth.logout();
+    this.router.navigate(['/login']);
+  }
+
+  showLogoutModal = false;
+
+  confirmLogout(): void {
+    this.showLogoutModal = false;
+    this.logout();
+  }
 }
