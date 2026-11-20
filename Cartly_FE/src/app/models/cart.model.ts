@@ -1,0 +1,25 @@
+export interface CartItem {
+    cartItemId: number;
+    productId: number;
+    productName: string;
+    price: number;
+    image: string;
+    quantity: number;
+    subtotal: number;
+}
+
+export interface Cart {
+    cartId: number;
+    items: CartItem[];
+    totalItems: number;
+    totalPrice: number;
+}
+
+export interface AddCartItemRequest{
+    productId: number;
+    quantity: number;
+}
+
+export interface UpdateCartItemRequest{
+    quantity: number
+}
