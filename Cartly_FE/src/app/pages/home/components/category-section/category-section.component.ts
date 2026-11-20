@@ -16,15 +16,15 @@ export class CategorySectionComponent {
   categories: CategoryTile[] = [
     {
       name: 'Tableware',
-      image: '/images/categories/tableware.png'
+      image: '/images/categories/tableware.jpg'
     },
     {
       name: 'Lighting',
-      image: '/images/categories/lighting.png'
+      image: '/images/categories/lighting.jpg'
     },
     {
       name: 'Textiles',
-      image: '/images/categories/textiles.png'
+      image: '/images/categories/textiles.jpg'
     }
   ];
 }

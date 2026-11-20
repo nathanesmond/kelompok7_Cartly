@@ -18,25 +18,19 @@
 
         @for (category of categories; track category.name) {
 
-        <div class="col-12 col-md-4">
+        <div class="col-4 col-md-4">
 
-            <a routerLink="/products" class="text-decoration-none text-dark">
+            <a routerLink="/products"
+                class="category-card d-block text-decoration-none rounded-3 overflow-hidden position-relative">
 
-                <div class="ratio ratio-4x3 rounded-3 overflow-hidden">
+                <img [src]="category.image" [alt]="category.name" class="category-img">
 
-                    <!-- Background Image -->
-                    <img [src]="category.image" [alt]="category.name" class="w-100 h-100 object-fit-cover">
+                <div class="category-overlay"></div>
 
-                    <!-- Overlay and Title -->
-                    <div class="d-flex justify-content-center
-                        align-items-center bg-white bg-opacity-50">
-
-                        <h3 class="fs-5 fw-semibold mb-0">
-                            {{ category.name }}
-                        </h3>
-
-                    </div>
-
+                <div class="category-content">
+                    <h3 class="fs-5 fw-semibold mb-1">{{ category.name }}</h3>
+                    <span class="category-explore small fw-semibold">Explore &rarr;</span>
+                    <span class="category-line"></span>
                 </div>
 
             </a>
