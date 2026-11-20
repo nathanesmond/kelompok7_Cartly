@@ -89,7 +89,12 @@ namespace Cartly_BE.Services
             var products = await _productRepository.GetByIdAsync(id);
 
             if (products == null ) {
-                throw new NotFoundException("Item Not Found");
+                throw new NotFoundException("Product Not Found");
+            }
+
+            if (!products.status)
+            {
+                throw new ConflictException("Product is Unavailable");
             }
 
             return new ProductResponse
@@ -207,7 +212,7 @@ namespace Cartly_BE.Services
 
             if (product == null)
             {
-                throw new NotFoundException("Item Not Found");
+                throw new NotFoundException("Product Not Found");
             }
 
             if (product.userId != userId)
