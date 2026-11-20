@@ -1,8 +1,10 @@
 ﻿using Cartly_BE.DTOs;
+using Cartly_BE.Exceptions;
 using Cartly_BE.Models;
 using Cartly_BE.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+    
 using System.Security.Claims;
 
 namespace Cartly_BE.Controllers
@@ -12,12 +14,12 @@ namespace Cartly_BE.Controllers
     public class ProductsController : ControllerBase
     {
         private readonly IProductService _productService;
-
-        public ProductsController(IProductService productService)
+        private readonly IWebHostEnvironment _environment;
+        public ProductsController(IProductService productService, IWebHostEnvironment environmentService)
         {
             _productService = productService;
+            _environment = environmentService;
         }
-
 
         private long? GetAuthenticatedUserId()
         {
@@ -26,6 +28,80 @@ namespace Cartly_BE.Controllers
             return long.TryParse(claim, out long id)
                 ? id
                 : null;
+        }
+
+        [Authorize]
+        [HttpPost("upload-image")]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(5*1024*1024)]
+        public async Task<IActionResult> UploadProductImage(IFormFile file)
+        {
+            if(file == null || file.Length == 0)
+            {
+                throw new  BadRequestException("Please select an image");
+            }
+
+            if(file.Length > 5 * 1024 * 1024)
+            {
+                throw new BadRequestException("Maximum image size is 5 MB");
+            }
+
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+            var allowedExtension = new[] { ".jpg", ".jpeg", ".png" };
+            if (!allowedExtension.Contains(extension)){
+                throw new BadRequestException("Only Jpg and Png images are allowed");
+            }
+
+            byte[] header = new byte[8];
+
+            using (var stream = file.OpenReadStream())
+            {
+                int read = await stream.ReadAsync(header.AsMemory(0, 8));
+
+                bool isJpeg = read >= 3 &&
+                    header[0] == 0xFF &&
+                    header[1] == 0xD8 &&
+                    header[2] == 0xFF;
+
+                bool isPng = read == 8 &&
+                    header.SequenceEqual(new byte[]
+                    {
+                        137, 80, 78, 71, 13, 10, 26, 10
+                    });
+
+                if((extension == ".png" && !isPng) || ((extension == ".jpg" || extension == ".jpeg") && !isJpeg))
+                {
+                    throw new BadRequestException("Invalid image file");
+                }
+            }
+            string webRoot = _environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwroot");
+
+            string uploadsFolder = Path.Combine(webRoot, "uploads", "products");
+            Console.WriteLine($"UPLOAD DIRECTORY: {uploadsFolder}");
+            Directory.CreateDirectory(uploadsFolder);
+
+            string fileName = $"{Guid.NewGuid():N}{extension}";
+            string filePath = Path.Combine(uploadsFolder, fileName);
+
+            await using (var stream = new FileStream(
+                filePath,
+                FileMode.CreateNew))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            Console.WriteLine("========== IMAGE UPLOAD DEBUG ==========");
+            Console.WriteLine($"Upload directory: {uploadsFolder}");
+            Console.WriteLine($"Saved file path: {filePath}");
+            Console.WriteLine($"Uploads folder exists: {Directory.Exists(uploadsFolder)}");
+            Console.WriteLine($"Image file exists: {System.IO.File.Exists(filePath)}");
+            Console.WriteLine("========================================");
+
+            return Ok(new
+            {
+                image = $"/uploads/products/{fileName}"
+            });
         }
 
         [HttpGet]
@@ -65,6 +141,20 @@ namespace Cartly_BE.Controllers
             return Ok(products);
         }
 
+        [Authorize]
+        [HttpGet("mine")]
+        public async Task<IActionResult> GetMyProducts()
+        {
+            var userId = GetAuthenticatedUserId();
+
+            if (userId == null)
+                return Unauthorized();
+
+            var products = await _productService.GetMyProductsAsync(userId.Value);
+
+            return Ok(products);
+        }
+
         [HttpGet("search")]
         public async Task<IActionResult> Search([FromQuery] string keyword)
         {
@@ -74,8 +164,7 @@ namespace Cartly_BE.Controllers
 
         [Authorize]
         [HttpPost]
-        public async Task<IActionResult> CreateProduct(
-     [FromBody] ProductCreateRequest request)
+        public async Task<IActionResult> CreateProduct([FromBody] ProductCreateRequest request)
         {
             var userId = GetAuthenticatedUserId();
 

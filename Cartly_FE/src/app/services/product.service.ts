@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { Product } from '../models/product.model';
+import { Product, ProductCreateRequest } from '../models/product.model';
 
 @Injectable({
     providedIn: 'root'
@@ -21,5 +21,36 @@ export class ProductService {
 
     getFeaturedProducts(): Observable<Product[]> {
         return this.http.get<Product[]>(`${this.apiUrl}/featured`);
+    }
+
+    getMyProducts(): Observable<Product[]> {
+        return this.http.get<Product[]>(
+            `${this.apiUrl}/mine`
+        );
+    }
+
+    uploadProductImage(file: File): Observable<{ image: string }> {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        return this.http.post<{ image: string }>(
+            `${this.apiUrl}/upload-image`,
+            formData
+        );
+    }
+
+    createProduct(
+        request: ProductCreateRequest
+    ): Observable<Product> {
+        return this.http.post<Product>(
+            this.apiUrl,
+            request
+        );
+    }
+
+    unlistProduct(productId: number): Observable<void> {
+        return this.http.delete<void>(
+            `${this.apiUrl}/${productId}`
+        );
     }
 }
