@@ -167,6 +167,28 @@ namespace Cartly_BE.Services
         }
 
 
+        public async Task<ProductResponse> GetMyProductByIdAsync(
+            long productId,
+            long userId)
+        {
+            var product = await _productRepository
+                .GetQueryable()
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p =>
+                    p.productId == productId &&
+                    p.userId == userId
+                );
+
+            if (product == null)
+            {
+                throw new NotFoundException(
+                    "Product not found or does not belong to this seller."
+                );
+            }
+
+            return toResponse(product);
+        }
+
 
         public async Task<ProductResponse> CreateAsync(ProductCreateRequest request, long userId)
             {
@@ -309,6 +331,7 @@ namespace Cartly_BE.Services
                 userId = product.userId,
                 name = product.name,
                 description = product.description,
+                weight = product.weight,
                 price = product.price,
                 stock = product.stock,
                 status = product.status,

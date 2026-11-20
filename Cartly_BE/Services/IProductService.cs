@@ -10,6 +10,7 @@ namespace Cartly_BE.Services
         Task<List<ProductResponse>> GetByCategoryAsync(long categoryId);
         Task<List<ProductResponse>> SearchAsync(string keyword);
         Task<List<ProductResponse>> GetMyProductsAsync(long userId);
+        Task<ProductResponse> GetMyProductByIdAsync(  long productId, long userId);
         Task<ProductResponse> CreateAsync (ProductCreateRequest request, long userId);
         Task<ProductUpdateRequest> Update(long id, ProductUpdateRequest requst, long userId);
         Task Unlist(long id, long userId);

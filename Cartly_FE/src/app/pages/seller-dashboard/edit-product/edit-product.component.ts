@@ -98,7 +98,7 @@ export class EditProductComponent implements OnInit, OnDestroy {
     this.errorMessage = '';
 
     forkJoin({
-      product: this.productService.getProductById(this.productId),
+      product: this.productService.getMyProductById(this.productId),
       categories: this.categoryService.getAllCategories()
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -106,7 +106,8 @@ export class EditProductComponent implements OnInit, OnDestroy {
         next: ({ product, categories }) => {
           this.product = product;
           this.categories = categories;
-
+          console.log('Product loaded:', product);
+          console.log('Weight from API:', product.weight);
           this.productForm.patchValue({
             name: product.name,
             description: product.description,
@@ -115,6 +116,11 @@ export class EditProductComponent implements OnInit, OnDestroy {
             stock: product.stock,
             status: product.status
           });
+
+          console.log(
+            'Weight in form:',
+            this.productForm.controls.weight.value
+          );
 
           this.imagePreview = this.resolveImageUrl(product.image);
           this.isLoading = false;

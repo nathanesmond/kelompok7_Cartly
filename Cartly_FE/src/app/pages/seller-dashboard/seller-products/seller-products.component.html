@@ -99,6 +99,7 @@
                             {{ product.stock }}
                         </td>
 
+
                         <!-- Status -->
                         <td>
                             @if (product.status) {
@@ -113,45 +114,32 @@
                         </td>
 
                         <!-- Actions -->
-
                         <td class="text-end">
-
                             <div class="d-flex justify-content-end gap-2">
 
-                                <!-- Edit Product -->
+                                <!-- Edit / Relist -->
                                 <a [routerLink]="[
-        '/sell/products',
-        product.productId,
-        'edit'
-      ]" class="btn btn-sm btn-outline-primary">
+                '/sell/products',
+                product.productId,
+                'edit'
+            ]" class="btn btn-sm" [class.btn-outline-primary]="product.status" [class.btn-primary]="!product.status">
 
-                                    Edit
+                                    {{ product.status ? 'Edit' : 'Relist' }}
 
                                 </a>
 
-                                <!-- Unlist Product -->
+                                <!-- Unlist -->
                                 @if (product.status) {
-
                                 <button type="button" class="btn btn-sm btn-outline-danger"
                                     [disabled]="processingId === product.productId" (click)="unlistProduct(product)">
 
                                     Unlist
 
                                 </button>
-
-                                } @else {
-
-                                <span class="badge bg-secondary-subtle
-                   text-secondary align-self-center">
-                                    Unlisted
-                                </span>
-
                                 }
 
                             </div>
-
                         </td>
-
 
                     </tr>
 

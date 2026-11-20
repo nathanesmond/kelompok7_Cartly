@@ -65,6 +65,12 @@ export class ProductService {
         );
     }
 
+    getMyProductById(id: number): Observable<Product> {
+        return this.http.get<Product>(
+            `${this.apiUrl}/mine/${id}`
+        );
+    }
+
     unlistProduct(productId: number): Observable<void> {
         return this.http.delete<void>(
             `${this.apiUrl}/${productId}`
