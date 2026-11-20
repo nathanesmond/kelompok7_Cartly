@@ -1,11 +1,11 @@
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, NgFor } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Category, ProductFilters } from '../../../../models/category.model';
 
 @Component({
   selector: 'app-product-filters',
   standalone: true,
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, NgFor],
   templateUrl: './product-filters.component.html',
   styleUrl: './product-filters.component.css'
 })

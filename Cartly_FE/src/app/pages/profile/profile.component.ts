@@ -3,11 +3,12 @@ import { Router, RouterOutlet } from '@angular/router';
 import { ProfileSidebarComponent } from './components/profile-sidebar/profile-sidebar.component';
 import { OverviewComponent } from './overview/overview.component';
 import { AuthService } from '../../services/auth.service';
+import { NgIf } from '@angular/common';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [ProfileSidebarComponent, RouterOutlet, OverviewComponent],
+  imports: [ProfileSidebarComponent, RouterOutlet, OverviewComponent, NgIf],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })

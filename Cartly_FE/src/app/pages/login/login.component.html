@@ -16,18 +16,16 @@
             <h2 class="fw-bold mb-1">Login</h2>
             <p class="text-secondary mb-4">Sign in to continue shopping.</p>
 
-            @if (errorMsg) {
-            <div class="alert alert-danger rounded-3 py-2">{{ errorMsg }}</div>
-            }
+            <div *ngIf="errorMsg" class="alert alert-danger rounded-3 py-2">{{ errorMsg }}</div>
 
             <div class="mb-2">
                 <label class="form-label fw-semibold">Email</label>
                 <input type="email" formControlName="email" class="form-control rounded-3 py-2"
-                    [class.is-invalid]="email.touched && email.invalid" placeholder=""
-                    autocomplete="off" />
+                    [class.is-invalid]="email.touched && email.invalid" placeholder="" autocomplete="off" />
                 <div class="field-error">
-                    @if (email.touched && email.errors?.['required']) { Email is required. }
-                    @else if (email.touched && email.errors?.['email']) { Enter a valid email address. }
+                    <ng-container *ngIf="email.touched && email.errors?.['required']">Email is required.</ng-container>
+                    <ng-container *ngIf="email.touched && !email.errors?.['required'] && email.errors?.['email']">Enter
+                        a valid email address.</ng-container>
                 </div>
             </div>
 
@@ -43,7 +41,8 @@
                     </button>
                 </div>
                 <div class="field-error">
-                    @if (password.touched && password.errors?.['required']) { Password is required. }
+                    <ng-container *ngIf="password.touched && password.errors?.['required']">Password is
+                        required.</ng-container>
                 </div>
             </div>
 
