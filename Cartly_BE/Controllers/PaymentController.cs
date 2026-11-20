@@ -16,6 +16,16 @@ namespace Cartly_BE.Controllers
             _paymentService = paymentService;
         }
 
+        [HttpGet("{paymentId:long}")]
+        public async Task<IActionResult> GetPaymentDetail(long paymentId)
+        {
+            var userId = long.Parse(User.FindFirst("userId")!.Value);
+
+            var result = await _paymentService.GetPaymentDetailAsync(userId, paymentId);
+
+            return Ok(result);
+        }
+
         [HttpPost("{paymentId:long}/confirm")]
         public async Task<IActionResult> ConfirmPayment(long paymentId)
         {
@@ -27,6 +37,7 @@ namespace Cartly_BE.Controllers
                 success = result
             });
         }
+
         
 
         [HttpPost("{paymentId:long}/cancel")]
