@@ -3,6 +3,7 @@ using Cartly_BE.Repositories;
 using Cartly_BE.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Cartly_BE.Controllers
 {
@@ -15,6 +16,16 @@ namespace Cartly_BE.Controllers
         public UserResponse(IUserService userService)
         {
             _userService = userService;
+        }
+
+
+        private long? GetAuthenticatedUserId()
+        {
+            string? claim = User.FindFirstValue("userId");
+
+            return long.TryParse(claim, out long id)
+                ? id
+                : null;
         }
 
         [HttpGet]
@@ -44,9 +55,60 @@ namespace Cartly_BE.Controllers
         }
 
         [Authorize]
+        [HttpGet("me")]
+        public async Task<IActionResult> GetMyProfile()
+        {
+            var userId = GetAuthenticatedUserId();
+
+            if (userId == null)
+            {
+                return Unauthorized(new
+                {
+                    message = "Invalid user identity"
+                });
+            }
+
+            var user = await _userService.GetByIdAsync(userId.Value);
+
+            return Ok(user);
+        }
+
+
+        [Authorize]
+        [HttpPut("me")]
+        public async Task<IActionResult> UpdateMyProfile([FromBody] UserUpdateRequest request)
+            {
+                var userId = GetAuthenticatedUserId();
+
+                if (userId == null)
+                {
+                    return Unauthorized(new
+                    {
+                        message = "Invalid user identity"
+                    });
+                }
+
+                var updatedUser = await _userService.Update(
+                    userId.Value,
+                    request
+                );
+
+                return Ok(updatedUser);
+            }
+
+        [Authorize]
         [HttpPut("{id:long}")]
         public async Task<IActionResult> UpdateUser(long id, [FromBody] UserUpdateRequest request)
         {
+
+            var authenticatedUserId = GetAuthenticatedUserId();
+
+            if (authenticatedUserId == null)
+                return Unauthorized();
+
+            if (authenticatedUserId.Value != id)
+                return Forbid();
+
             var updatedUser = await _userService.Update(id, request);
 
             return Ok(updatedUser);
