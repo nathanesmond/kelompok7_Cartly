@@ -1,0 +1,315 @@
+<!-- Search and Date Range -->
+<div class="row g-3 mb-4">
+
+    <!-- Search -->
+    <div class="col-12 col-md-8">
+
+        <label class="form-label small fw-medium">
+            Search orders
+        </label>
+
+        <input type="search" class="form-control py-2" placeholder="Order number or product name"
+            [formControl]="searchControl" (input)="currentPage = 1">
+
+    </div>
+
+    <!-- Date Range -->
+    <div class="col-12 col-md-4">
+
+        <label class="form-label small fw-medium">
+            Date range
+        </label>
+
+        <select class="form-select py-2" [formControl]="dateRangeControl" (change)="currentPage = 1">
+
+            <option value="1">Last month</option>
+            <option value="3">Last 3 months</option>
+            <option value="6">Last 6 months</option>
+            <option value="12">Last year</option>
+            <option value="0">All time</option>
+
+        </select>
+
+    </div>
+
+</div>
+
+<!-- Status Filters -->
+<div class="d-flex flex-wrap gap-2 mb-4">
+
+    @for (status of statuses; track status) {
+
+    <button type="button" class="btn btn-sm rounded-3" [class.btn-primary]="selectedStatus === status"
+        [class.btn-outline-secondary]="selectedStatus !== status" (click)="selectStatus(status)">
+
+        {{ status }} ({{ getStatusCount(status) }})
+
+    </button>
+
+    }
+
+</div>
+
+<!-- Feedback for future API actions -->
+@if (actionMessage) {
+<div class="alert alert-info alert-dismissible" role="status">
+    {{ actionMessage }}
+    <button type="button" class="btn-close" aria-label="Close" (click)="actionMessage = ''">
+    </button>
+</div>
+}
+
+<!-- Order Cards -->
+<div class="d-flex flex-column gap-4">
+
+    @for (order of paginatedOrders; track order.orderId) {
+
+    <div class="card border rounded-3">
+
+        <div class="card-body p-4">
+
+            <!-- Order Header -->
+            <div class="d-flex flex-wrap
+                    justify-content-between
+                    align-items-center gap-2 mb-3">
+
+                <div>
+
+                    <span class="fw-bold">
+                        Order #{{ order.orderNumber }}
+                    </span>
+
+                    <span class="text-secondary small">
+                        · Placed {{ order.date | date:'dd MMM yyyy' }}
+                    </span>
+
+                </div>
+
+                <!-- Order Status -->
+                <span class="badge rounded-2 px-3 py-2" [class.bg-warning-subtle]="order.status === 'Packing'"
+                    [class.text-warning-emphasis]="order.status === 'Packing'"
+                    [class.bg-cartly]="order.status === 'Shipped'" [class.text-white]="order.status === 'Shipped'"
+                    [class.bg-success-subtle]="order.status === 'Delivered'"
+                    [class.text-success]="order.status === 'Delivered'"
+                    [class.bg-secondary-subtle]="order.status === 'Cancelled'"
+                    [class.text-secondary]="order.status === 'Cancelled'"
+                    [class.bg-info-subtle]="order.status === 'To pay'"
+                    [class.text-info-emphasis]="order.status === 'To pay'">
+
+                    {{ order.status }}
+
+                </span>
+
+            </div>
+
+            <!-- Shipment Progress -->
+
+            @if (order.status === 'Shipped') {
+
+            <div class="row g-2 mb-4">
+
+                @for (
+                step of ['Ordered', 'Packed', 'Shipped', 'Delivered'];
+                track step;
+                let i = $index
+                ) {
+
+                <div class="col-3">
+
+                    <div class="rounded-2 text-center small py-2" [class.bg-cartly]="i < getProgress(order.status)"
+                        [class.text-white]="i < getProgress(order.status)"
+                        [class.bg-light]="i >= getProgress(order.status)"
+                        [class.text-dark]="i >= getProgress(order.status)">
+
+                        {{ step }}
+
+                    </div>
+
+                </div>
+
+                }
+
+            </div>
+
+            }
+
+
+            <!-- Product List -->
+            <div class="border-top">
+
+                @for (item of order.items; track item.productId) {
+
+                <div class="d-flex align-items-center
+                        gap-3 py-3 border-bottom">
+
+                    <!-- Product Image -->
+                    <div class="bg-light rounded-3 overflow-hidden
+                       flex-shrink-0 d-flex align-items-center
+                       justify-content-center" style="width: 72px; height: 72px;">
+
+                        @if (item.image) {
+                        <img [src]="item.image" [alt]="item.name" class="w-100 h-100 object-fit-cover">
+                        } @else {
+                        <span class="small text-secondary">
+                            Photo
+                        </span>
+                        }
+
+                    </div>
+
+                    <!-- Product Information -->
+                    <div class="flex-grow-1">
+
+                        <h3 class="fs-6 fw-semibold mb-1">
+                            {{ item.name }}
+                        </h3>
+
+                        <p class="text-secondary small mb-0">
+                            {{ item.category }} · Qty {{ item.quantity }}
+                        </p>
+
+                    </div>
+
+                    <!-- Product Price -->
+                    <span class="fw-semibold text-nowrap">
+                        {{ item.price | currency:'IDR':'symbol':'1.0-0' }}
+                    </span>
+
+                </div>
+
+                }
+
+            </div>
+
+            <!-- Order Footer -->
+            <div class="d-flex flex-column flex-sm-row
+                    justify-content-between
+                    align-items-sm-center gap-3 pt-3">
+
+                <div>
+                    <span class="text-secondary small me-2">
+                        Order total
+                    </span>
+
+                    <span class="fw-bold">
+                        {{ order.total | currency:'IDR':'symbol':'1.0-0' }}
+                    </span>
+                </div>
+
+                <!-- Order Actions -->
+                <div class="d-flex flex-wrap gap-2">
+
+                    @if (order.status === 'Packing') {
+
+                    <button type="button" class="btn btn-outline-primary btn-sm px-3 py-2"
+                        (click)="onAction('Cancel order', order)">
+                        Cancel order
+                    </button>
+
+                    <button type="button" class="btn btn-primary btn-sm px-3 py-2"
+                        (click)="onAction('View details', order)">
+                        View details
+                    </button>
+
+                    } @else if (order.status === 'Shipped') {
+
+                    <button type="button" class="btn btn-outline-primary btn-sm px-3 py-2"
+                        (click)="onAction('View details', order)">
+                        View details
+                    </button>
+
+                    <button type="button" class="btn btn-primary btn-sm px-3 py-2"
+                        (click)="onAction('Track order', order)">
+                        Track order
+                    </button>
+
+                    } @else if (order.status === 'Delivered') {
+
+                    <button type="button" class="btn btn-outline-primary btn-sm px-3 py-2"
+                        (click)="onAction('Buy again', order)">
+                        Buy again
+                    </button>
+
+                    <button type="button" class="btn btn-primary btn-sm px-3 py-2"
+                        (click)="onAction('Leave a review', order)">
+                        Leave a review
+                    </button>
+
+                    } @else {
+
+                    <button type="button" class="btn btn-outline-primary btn-sm px-3 py-2"
+                        (click)="onAction('View details', order)">
+                        View details
+                    </button>
+
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    } @empty {
+
+    <!-- Empty State -->
+    <div class="card border rounded-3">
+
+        <div class="card-body py-5 text-center">
+
+            <h3 class="fs-5 fw-semibold">
+                No orders found
+            </h3>
+
+            <p class="text-secondary mb-0">
+                Try changing your search or filters.
+            </p>
+
+        </div>
+
+    </div>
+
+    }
+
+</div>
+
+<!-- Pagination -->
+@if (totalPages > 1) {
+
+<nav class="mt-4" aria-label="Order pages">
+
+    <ul class="pagination justify-content-center gap-2">
+
+        @for (page of pageNumbers; track page) {
+
+        <li class="page-item" [class.active]="currentPage === page">
+
+            <button type="button" class="btn btn-sm" [class.btn-primary]="currentPage === page"
+                [class.btn-outline-secondary]="currentPage !== page" (click)="changePage(page)">
+
+                {{ page }}
+
+            </button>
+
+        </li>
+
+        }
+
+        <li class="page-item">
+
+            <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="currentPage === totalPages"
+                (click)="changePage(currentPage + 1)">
+
+                Next
+
+            </button>
+
+        </li>
+
+    </ul>
+
+</nav>
+
+}

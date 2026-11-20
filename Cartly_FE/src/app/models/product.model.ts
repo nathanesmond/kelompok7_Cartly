@@ -1,9 +1,11 @@
 export interface Product {
     productId: number;
-    categoryId: number
+    categoryId: number;
+    userId: number;
     name: string;
     description: string;
     price: number;
+    weight: number;
     stock: number;
     image: string;
     status: boolean;

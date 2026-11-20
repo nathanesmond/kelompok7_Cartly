@@ -6,6 +6,7 @@ namespace Cartly_BE.Services
     {
         Task<List<ProductResponse>> getAllAsync();
         Task<ProductResponse> GetByIdAsync(long id);
+        Task<List<ProductResponse>> GetFeaturedAsync();
         Task<List<ProductResponse>> GetByCategoryAsync(long categoryId);
         Task<List<ProductResponse>> SearchAsync(string keyword);
         Task<ProductResponse> CreateAsync (ProductCreateRequest request, long userId);
