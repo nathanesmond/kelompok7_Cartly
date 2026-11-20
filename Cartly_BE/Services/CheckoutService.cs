@@ -63,6 +63,7 @@ namespace Cartly_BE.Services
             decimal discountRate = _membershipService.GetDiscount(membershipTier);
             decimal discount = Math.Min(subTotal * discountRate, 150000m);
             decimal totalAmount = subTotal - discount;
+            
 
             var order = new Order
             {
