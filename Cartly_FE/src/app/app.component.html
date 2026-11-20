@@ -2,12 +2,11 @@
 
   <app-navbar *ngIf="!(hideNavbar$ | async)" />
 
-  <main class="flex-grow-1" [class.with-navbar]="!hideNavbar()">
-
+  <main class="flex-grow-1" [class.with-navbar]="!(hideNavbar$ | async)">
     <router-outlet />
 
   </main>
 
   <app-footer />
 
-</div>
+</div>s

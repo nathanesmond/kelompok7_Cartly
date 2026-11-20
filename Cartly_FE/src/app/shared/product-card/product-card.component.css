@@ -1,7 +1,33 @@
-/* .product-image {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border-radius: 12px;
-    background-color: #f1f1f1;
-} */
+/* Smooth card animation */
+.product-card-hover {
+    transition: transform 0.3s ease;
+}
+
+/* Lift card slightly on hover */
+.product-card-hover:hover {
+    transform: translateY(-6px);
+}
+
+/* Smooth image animation */
+.product-card-hover img {
+    transition: transform 0.4s ease;
+}
+
+/* Slightly zoom image on hover */
+.product-card-hover:hover img {
+    transform: scale(1.05);
+}
+
+/* Reduce animations for users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+
+    .product-card-hover,
+    .product-card-hover img {
+        transition: none;
+    }
+
+    .product-card-hover:hover,
+    .product-card-hover:hover img {
+        transform: none;
+    }
+}
