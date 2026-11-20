@@ -249,13 +249,13 @@ namespace Cartly_BE.Services
                     );
                 }
 
-                product.name = request.name;
+                product.name = request.name.Trim();
                 product.price = request.price;
                 product.weight = request.weight;
-                product.description = request.description;
+                product.description = request.description.Trim();
                 product.stock = request.stock;
                 product.status = request.status;
-                product.image = request.image;
+                product.image = request.image.Trim();
                 await _productRepository.SaveChangesAsync();
                 return toUpdateResponse(product);
             }

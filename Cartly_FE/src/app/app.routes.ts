@@ -13,9 +13,10 @@ import { OrdersComponent } from './pages/profile/orders/orders.component';
 import { LoginComponent } from './pages/login/login.component';
 import { RegisterComponent } from './pages/register/register.component';
 import { authGuard } from './auth/auth.guard';
-import { SellerProductsComponent } from './pages/seller-dashboard/components/seller-products/seller-products.component';
-import { AddProductComponent } from './pages/seller-dashboard/components/add-product/add-product.component';
+import { SellerProductsComponent } from './pages/seller-dashboard/seller-products/seller-products.component';
+import { AddProductComponent } from './pages/seller-dashboard/add-product/add-product.component';
 import { guestGuard } from './auth/guest.guard';
+import { EditProductComponent } from './pages/seller-dashboard/edit-product/edit-product.component';
 
 export const routes: Routes = [
     {
@@ -83,6 +84,10 @@ export const routes: Routes = [
             {
                 path: 'products/add',
                 component: AddProductComponent
+            },
+            {
+                path: 'products/:id/edit',
+                component: EditProductComponent
             }
         ]
     },

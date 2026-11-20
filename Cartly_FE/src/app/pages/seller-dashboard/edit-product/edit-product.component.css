@@ -1,0 +1,25 @@
+/* Bigger Bootstrap switch */
+.form-check-input.cartly-switch {
+    width: 3.25rem;
+    height: 1.75rem;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* Listed - Cartly Orange */
+.form-check-input.cartly-switch:checked {
+    background-color: #d4420a;
+    border-color: #d4420a;
+}
+
+/* Focus effect */
+.form-check-input.cartly-switch:focus {
+    border-color: #d4420a;
+    box-shadow: 0 0 0 0.2rem rgba(212, 66, 10, 0.2);
+}
+
+/* Unlisted */
+.form-check-input.cartly-switch:not(:checked) {
+    background-color: #dee2e6;
+    border-color: #dee2e6;
+}

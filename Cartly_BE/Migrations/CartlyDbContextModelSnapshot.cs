@@ -236,8 +236,8 @@ namespace Cartly_BE.Migrations
                     b.Property<long>("userId")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("weight")
-                        .HasColumnType("integer");
+                    b.Property<decimal>("weight")
+                        .HasColumnType("numeric");
 
                     b.HasKey("productId");
 

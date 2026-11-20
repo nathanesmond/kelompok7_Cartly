@@ -21,3 +21,13 @@ export interface ProductCreateRequest {
     stock: number;
     image: string;
 }
+
+export interface ProductUpdateRequest {
+    name: string;
+    description: string;
+    price: number;
+    weight: number;
+    stock: number;
+    status: boolean;
+    image: string;
+}

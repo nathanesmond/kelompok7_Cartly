@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Cartly_BE.Migrations
 {
     /// <inheritdoc />
-    public partial class MigrateUsersBaru : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -102,7 +102,7 @@ namespace Cartly_BE.Migrations
                     userId = table.Column<long>(type: "bigint", nullable: false),
                     name = table.Column<string>(type: "text", nullable: false),
                     price = table.Column<decimal>(type: "numeric", nullable: false),
-                    weight = table.Column<int>(type: "integer", nullable: false),
+                    weight = table.Column<decimal>(type: "numeric", nullable: false),
                     description = table.Column<string>(type: "text", nullable: false),
                     stock = table.Column<int>(type: "integer", nullable: false),
                     status = table.Column<bool>(type: "boolean", nullable: false),

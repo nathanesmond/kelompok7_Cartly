@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Cartly_BE.Migrations
 {
     [DbContext(typeof(CartlyDbContext))]
-    [Migration("20261120061253_MigrateUsersBaru")]
-    partial class MigrateUsersBaru
+    [Migration("20261120080140_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -239,8 +239,8 @@ namespace Cartly_BE.Migrations
                     b.Property<long>("userId")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("weight")
-                        .HasColumnType("integer");
+                    b.Property<decimal>("weight")
+                        .HasColumnType("numeric");
 
                     b.HasKey("productId");
 

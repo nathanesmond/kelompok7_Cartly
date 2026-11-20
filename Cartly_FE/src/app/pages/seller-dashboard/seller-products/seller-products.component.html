@@ -82,7 +82,7 @@
                                         {{ product.name }}
                                     </div>
                                     <small class="text-secondary">
-                                        #{{ product.productId }}
+                                        #CTL{{ product.productId }}
                                     </small>
                                 </div>
 
@@ -113,24 +113,45 @@
                         </td>
 
                         <!-- Actions -->
+
                         <td class="text-end">
 
                             <div class="d-flex justify-content-end gap-2">
 
+                                <!-- Edit Product -->
+                                <a [routerLink]="[
+        '/sell/products',
+        product.productId,
+        'edit'
+      ]" class="btn btn-sm btn-outline-primary">
+
+                                    Edit
+
+                                </a>
+
+                                <!-- Unlist Product -->
                                 @if (product.status) {
+
                                 <button type="button" class="btn btn-sm btn-outline-danger"
                                     [disabled]="processingId === product.productId" (click)="unlistProduct(product)">
+
                                     Unlist
+
                                 </button>
+
                                 } @else {
-                                <span class="small text-secondary">
+
+                                <span class="badge bg-secondary-subtle
+                   text-secondary align-self-center">
                                     Unlisted
                                 </span>
+
                                 }
 
                             </div>
 
                         </td>
+
 
                     </tr>
 
