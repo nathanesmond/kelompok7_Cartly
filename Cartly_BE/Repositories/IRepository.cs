@@ -28,5 +28,7 @@ namespace Cartly_BE.Repositories
 
 
         Task<T?> GetAsync(Expression<Func<T, bool>> predicate);
+        IQueryable<T> GetQueryable();
+
     }
 }

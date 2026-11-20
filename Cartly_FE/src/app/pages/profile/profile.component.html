@@ -1,1 +1,44 @@
-<p>profile works!</p>
+<section class="container py-5">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+
+        <p class="text-cartly fw-semibold small mb-2">
+            Account
+        </p>
+
+        <h1 class="display-6 fw-bold mb-1">
+
+            @if (isOrdersPage) {
+            My orders
+            } @else if (isEditPage) {
+            Edit profile
+            } @else {
+            My profile
+            }
+
+        </h1>
+
+        @if (isOrdersPage) {
+        <p class="text-secondary small mb-0">
+            Track, review and reorder your purchases
+        </p>
+        }
+
+    </div>
+
+    <!-- Main Layout -->
+    <div class="row g-4">
+
+        <div class="col-12 col-lg-3">
+            <app-profile-sidebar />
+        </div>
+
+        <div class="col-12 col-lg-9">
+
+            <router-outlet />
+        </div>
+
+    </div>
+
+</section>

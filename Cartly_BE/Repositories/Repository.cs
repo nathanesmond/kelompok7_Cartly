@@ -102,5 +102,10 @@ namespace Cartly_BE.Repositories
         {
             return await _dbSet.AsNoTracking().FirstOrDefaultAsync(predicate);
         }
+
+        public IQueryable<T> GetQueryable()
+        {
+            return _dbSet.AsQueryable   ();
+        }
     }
 }

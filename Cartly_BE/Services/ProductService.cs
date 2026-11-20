@@ -25,24 +25,51 @@ namespace Cartly_BE.Services
 
         public async Task<List<ProductResponse>> getAllAsync()
         {
-            var products = await _productRepository.GetAllAsync();
-
-            return products.Where(p => p.status==true).Select(p => new ProductResponse
-            {
-                productId = p.productId,
-                categoryId = p.categoryId,
-                userId = p.userId,
-                name = p.name,
-                price = p.price,
-                weight = p.weight,
-                description = p.description,
-                stock = p.stock,
-                status = p.status,
-                image = p.image,
-                createdAt = p.createdAt,
-            }).ToList();
+            return await _productRepository
+                .GetQueryable()
+                .AsNoTracking()
+                .Where(p => p.status)
+                .Select(p => new ProductResponse
+                {
+                    productId = p.productId,
+                    categoryId = p.categoryId,
+                    userId = p.userId,
+                    name = p.name,
+                    price = p.price,
+                    weight = p.weight,
+                    description = p.description,
+                    stock = p.stock,
+                    status = p.status,
+                    image = p.image,
+                    createdAt = p.createdAt
+                })
+                .ToListAsync();
         }
 
+
+        public async Task<List<ProductResponse>> GetFeaturedAsync()
+        {
+            return await _productRepository.GetQueryable()
+                .Where(p => p.status)
+                .OrderByDescending(p => p.createdAt)
+                .ThenByDescending(p => p.productId)
+                .Take(4)
+                .Select(p => new ProductResponse
+                {
+                    productId = p.productId,
+                    categoryId = p.categoryId,
+                    userId = p.userId,
+                    name = p.name,
+                    price = p.price,
+                    weight = p.weight,
+                    description = p.description,
+                    stock = p.stock,
+                    status = p.status,
+                    image = p.image,
+                    createdAt = p.createdAt
+                })
+                .ToListAsync();
+        }
         public async Task<List<ProductResponse>> GetByCategoryAsync(long categoryId)
         {
             var products = await _productRepository.GetAllByConditionAsync(p =>  p.categoryId == categoryId);

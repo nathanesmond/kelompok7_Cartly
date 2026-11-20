@@ -50,6 +50,13 @@ namespace Cartly_BE.Controllers
             return Ok(products);
         }
 
+        [HttpGet("featured")]
+        public async Task<IActionResult> GetFeaturedProducts()
+        {
+            var products = await _productService.GetFeaturedAsync();
+            return Ok(products);
+        }
+
         [HttpGet("category/{categoryId:long}")]
         public async Task<IActionResult> GetByCategory(long categoryId)
         {
@@ -108,7 +115,6 @@ namespace Cartly_BE.Controllers
             return Ok(product);
         }
 
-        // DELETE (Soft Delete / Unlist)
         [Authorize]
         [HttpDelete("{id:long}")]
         public async Task<IActionResult> UnlistProduct(long id)

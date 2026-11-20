@@ -1,0 +1,178 @@
+<div class="card border rounded-3">
+
+    <div class="card-body p-4 p-lg-5">
+
+        <h2 class="fs-4 fw-bold mb-4">
+            Edit profile
+        </h2>
+
+        <!-- Profile Avatar -->
+        <div class="d-flex align-items-center gap-3 mb-4">
+
+            <div class="bg-cartly text-white rounded-circle
+               d-flex align-items-center justify-content-center" style="width: 64px; height: 64px;">
+
+                <span class="fw-bold fs-5">SC</span>
+
+            </div>
+
+            <div>
+                <p class="fw-semibold mb-0">
+                    Profile details
+                </p>
+
+                <p class="text-secondary small mb-0">
+                    Update your personal information
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Reactive Form -->
+        <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" novalidate>
+
+            <div class="row g-4">
+
+                <!-- Full Name -->
+                <div class="col-12">
+
+                    <label for="name" class="form-label small fw-medium">
+                        Full name
+                    </label>
+
+                    <input id="name" type="text" class="form-control py-2" formControlName="name" [class.is-invalid]="
+              profileForm.controls.name.touched &&
+              profileForm.controls.name.invalid
+            ">
+
+                    @if (
+                    profileForm.controls.name.touched &&
+                    profileForm.controls.name.invalid
+                    ) {
+                    <div class="invalid-feedback">
+                        Full name is required.
+                    </div>
+                    }
+
+                </div>
+
+                <!-- Email -->
+                <div class="col-12 col-md-6">
+
+                    <label for="email" class="form-label small fw-medium">
+                        Email
+                    </label>
+
+                    <input id="email" type="email" class="form-control py-2" formControlName="email" [class.is-invalid]="
+              profileForm.controls.email.touched &&
+              profileForm.controls.email.invalid
+            ">
+
+                    @if (
+                    profileForm.controls.email.touched &&
+                    profileForm.controls.email.invalid
+                    ) {
+                    <div class="invalid-feedback">
+                        Enter a valid email address.
+                    </div>
+                    }
+
+                </div>
+
+                <!-- Phone -->
+                <div class="col-12 col-md-6">
+
+                    <label for="phone" class="form-label small fw-medium">
+                        Phone
+                    </label>
+
+                    <input id="phone" type="tel" class="form-control py-2" formControlName="phone" [class.is-invalid]="
+              profileForm.controls.phone.touched &&
+              profileForm.controls.phone.invalid
+            ">
+
+                    @if (
+                    profileForm.controls.phone.touched &&
+                    profileForm.controls.phone.invalid
+                    ) {
+                    <div class="invalid-feedback">
+                        Enter a valid phone number.
+                    </div>
+                    }
+
+                </div>
+
+                <!-- Address -->
+                <div class="col-12">
+
+                    <label for="address" class="form-label small fw-medium">
+                        Address
+                    </label>
+
+                    <textarea id="address" class="form-control" rows="3" formControlName="address" [class.is-invalid]="
+              profileForm.controls.address.touched &&
+              profileForm.controls.address.invalid
+            ">
+          </textarea>
+
+                    @if (
+                    profileForm.controls.address.touched &&
+                    profileForm.controls.address.invalid
+                    ) {
+                    <div class="invalid-feedback">
+                        Address is required.
+                    </div>
+                    }
+
+                </div>
+
+                <!-- Birth Date -->
+                <div class="col-12 col-md-6">
+
+                    <label for="birthDate" class="form-label small fw-medium">
+                        Birth date
+                    </label>
+
+                    <input id="birthDate" type="date" class="form-control py-2" formControlName="birthDate"
+                        [class.is-invalid]="
+              profileForm.controls.birthDate.touched &&
+              profileForm.controls.birthDate.invalid
+            ">
+
+                    @if (
+                    profileForm.controls.birthDate.touched &&
+                    profileForm.controls.birthDate.invalid
+                    ) {
+                    <div class="invalid-feedback">
+                        Birth date is required.
+                    </div>
+                    }
+
+                </div>
+
+            </div>
+
+            <hr class="my-4">
+
+            <!-- Buttons -->
+            <div class="d-flex flex-wrap gap-3">
+
+                <button type="submit" class="btn btn-primary px-4 py-2 rounded-3" [disabled]="profileForm.invalid">
+
+                    Save changes
+
+                </button>
+
+                <a routerLink="/profile" class="btn btn-outline-primary px-4 py-2 rounded-3">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

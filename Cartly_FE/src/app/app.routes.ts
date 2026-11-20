@@ -5,9 +5,11 @@ import { ProductDetailsComponent } from './pages/product-details/product-details
 import { CartComponent } from './pages/cart/cart.component';
 import { CheckoutComponent } from './pages/checkout/checkout.component';
 import { ProfileComponent } from './pages/profile/profile.component';
-import { EditProfileComponent } from './pages/edit-profile/edit-profile.component';
+import { EditProfileComponent } from './pages/profile/edit-profile/edit-profile.component';
 import { SellerDashboardComponent } from './pages/seller-dashboard/seller-dashboard.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
+import { OverviewComponent } from './pages/profile/overview/overview.component';
+import { OrdersComponent } from './pages/profile/orders/orders.component';
 import { LoginComponent } from './pages/login/login.component';
 import { RegisterComponent } from './pages/register/register.component';
 import { authGuard } from './auth/auth.guard';
@@ -47,15 +49,18 @@ export const routes: Routes = [
         component: CheckoutComponent,
         canActivate: [authGuard] 
     },
+
     {
-        path: "profile",
+        path: 'profile',
         component: ProfileComponent,
-        canActivate: [authGuard] 
-    },
-    {
-        path: "profile/edit",
-        component: EditProfileComponent
-    },
+        children: [
+            { path: '', pathMatch: 'full', component: OverviewComponent },
+            { path: 'orders', component: OrdersComponent },
+            { path: 'edit', component: EditProfileComponent }
+        ]
+    }
+    ,
+
     {
         path: "seller",
         component: SellerDashboardComponent,
