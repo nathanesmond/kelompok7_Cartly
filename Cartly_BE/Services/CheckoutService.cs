@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Cartly_BE.Services
 {
-    public class CheckoutService : IChekcoutService
+    public class CheckoutService : ICheckoutService
     {
         private readonly CartlyDbContext _context;
         private readonly MembershipService _membershipService;
@@ -18,7 +18,7 @@ namespace Cartly_BE.Services
             _membershipService = membershipService;
         }
 
-        public async Task<CheckoutItemResponse> CheckoutAsync(long userId, CheckoutRequest request)
+        public async Task<CheckoutResponse> CheckoutAsync(long userId, CheckoutRequest request)
         {
             var cart = await _context.Carts.Include(ci => ci.CartItems).ThenInclude(ci => ci.Product).FirstOrDefaultAsync(c => c.userId == userId);
 
@@ -55,7 +55,6 @@ namespace Cartly_BE.Services
             var order = new Order
             {
                 userId = userId,
-                orderNumber = Random.Shared.Next(100000, 999999),
                 orderDate = DateTime.Now,
                 subTotal = subTotal,
                 discount = discount,
@@ -64,6 +63,7 @@ namespace Cartly_BE.Services
             };
 
             _context.Orders.Add(order);
+            order.orderNumber = checked((int)(100000 + order.orderId));
             await _context.SaveChangesAsync();
 
             var orderItems = cart.CartItems.Select(item => new OrderItem
@@ -93,7 +93,34 @@ namespace Cartly_BE.Services
             _context.Payments.Add(payment);
             await _context.SaveChangesAsync();
 
-            return new CheckoutItemResponse();
+            return new CheckoutResponse
+            {
+                orderId = order.orderId,
+                orderNumber = order.orderNumber,
+                orderDate = order.orderDate,
+
+                membershipTier = membershipTier.ToString(),
+                subTotal = subTotal,
+                discountRate = discountRate,
+                discount = discount,
+                totalAmount = totalAmount,
+
+                orderStatus = order.status.ToString(),
+                paymentStatus = payment.status.ToString(),
+                paymentMethod = payment.paymentMethod,
+
+                items = cart.CartItems.Select(item => new CheckoutItemResponse
+                {
+                    productId = item.productId,
+                    productName = item.Product!.name,
+                    price = item.Product.price,
+                    quantity = item.quantity,
+                    subTotal = item.Product.price * item.quantity,
+                    image = item.Product.image
+                }).ToList()
+
+
+            };
         }
     }
 }
