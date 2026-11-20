@@ -1,1 +1,82 @@
-<p>product-details works!</p>
+<section class="container py-4">
+
+  @if (loading()) {
+    <p class="text-secondary">Loading product...</p>
+  } @else if (p) {
+
+    <!-- Breadcrumb -->
+    <nav class="small text-secondary mb-4">
+      <a routerLink="/products" class="text-secondary text-decoration-none">Products</a>
+      / {{ categoryName(p.categoryId) }} /
+      <span class="fw-semibold text-dark">{{ p.name }}</span>
+    </nav>
+
+    <div class="row g-5">
+
+      <!-- Image -->
+      <div class="col-12 col-md-6">
+        <div class="ratio ratio-1x1 rounded-3 overflow-hidden">
+          <img [src]="imageUrl(p.image)" [alt]="p.name" class="w-100 h-100 object-fit-cover">
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="col-12 col-md-6">
+        <p class="text-cartly fw-semibold small mb-2">{{ categoryName(p.categoryId) }}</p>
+        <h1 class="display-5 fw-bold mb-2">{{ p.name }}</h1>
+        <p class="fs-3 fw-bold mb-3">{{ p.price | currency:'IDR':'symbol':'1.0-0' }}</p>
+
+        <p class="text-secondary mb-4">{{ p.description }}</p>
+
+        <div class="d-flex gap-5 mb-4">
+          <div>
+            <p class="small text-secondary mb-1">Stock</p>
+            <p class="fw-semibold mb-0">
+              @if (p.stock > 0) { {{ p.stock }} available } @else { Out of stock }
+            </p>
+          </div>
+          <div>
+            <p class="small text-secondary mb-1">Weight</p>
+            <p class="fw-semibold mb-0">{{ p.weight }} kg</p>
+          </div>
+        </div>
+
+        <label class="form-label small fw-semibold">Quantity</label>
+        <div class="d-flex gap-3 mb-3">
+          <input type="number" class="form-control rounded-3 qty-input" min="1" [max]="p.stock"
+                 [formControl]="qty" [class.is-invalid]="qty.invalid && qty.touched">
+          <button type="button" class="btn btn-primary flex-grow-1 rounded-3 fw-semibold"
+                  [disabled]="p.stock <= 0 || qty.invalid || adding()" (click)="addToCart()">
+            {{ adding() ? 'Adding...' : 'Add to cart' }}
+          </button>
+        </div>
+
+        @if (qty.invalid && qty.touched) {
+          <p class="small text-danger">Quantity must be between 1 and {{ p.stock }}.</p>
+        }
+        @if (message()) {
+          <div class="alert py-2 rounded-3" [class]="'alert alert-' + messageType()">{{ message() }}</div>
+        }
+      </div>
+
+    </div>
+
+    @if (related().length) {
+      <h2 class="fs-3 fw-bold mt-5 mb-4">You may also like</h2>
+      <div class="row g-4">
+        @for (r of related(); track r.productId) {
+          <div class="col-12 col-sm-6 col-lg-3">
+            <app-product-card [product]="r" [categoryName]="categoryName(r.categoryId)" />
+          </div>
+        }
+      </div>
+    }
+
+  } @else {
+    <div class="text-center py-5">
+      <h1 class="fw-bold">Product not found</h1>
+      <a routerLink="/products" class="btn btn-primary rounded-3 mt-3 px-4">Back to products</a>
+    </div>
+  }
+
+</section>
