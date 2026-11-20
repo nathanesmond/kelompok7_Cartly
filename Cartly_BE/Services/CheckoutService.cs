@@ -157,5 +157,163 @@ namespace Cartly_BE.Services
                 throw;
             };
         }
+
+
+        public async Task<List<OrderHistoryResponse>> GetBuyerOrdersAsync(
+            long userId)
+        {
+            var orders = await _context.Orders
+                .AsNoTracking()
+                .Where(o => o.userId == userId)
+                .OrderByDescending(o => o.orderDate)
+                .ThenByDescending(o => o.orderId)
+                .ToListAsync();
+
+            return await BuildOrderHistoryAsync(orders);
+        }
+
+
+        public async Task<List<OrderHistoryResponse>> GetSellerOrdersAsync(
+            long sellerId)
+        {
+            var sellerOrderIds =
+                from item in _context.OrderItems.AsNoTracking()
+                join product in _context.Products.AsNoTracking()
+                    on item.productId equals product.productId
+                where product.userId == sellerId
+                select item.orderId;
+
+            var orders = await _context.Orders
+                .AsNoTracking()
+                .Where(o => sellerOrderIds.Contains(o.orderId))
+                .OrderByDescending(o => o.orderDate)
+                .ThenByDescending(o => o.orderId)
+                .ToListAsync();
+
+            return await BuildOrderHistoryAsync(orders, sellerId);
+        }
+
+
+        private async Task<List<OrderHistoryResponse>> BuildOrderHistoryAsync(
+            List<Order> orders,
+            long? sellerId = null)
+        {
+            if (orders.Count == 0)
+                return new List<OrderHistoryResponse>();
+
+            var orderIds = orders.Select(o => o.orderId).ToList();
+
+         
+            var itemsQuery =
+                from item in _context.OrderItems.AsNoTracking()
+                join product in _context.Products.AsNoTracking()
+                    on item.productId equals product.productId
+                where orderIds.Contains(item.orderId)
+                select new
+                {
+                    item,
+                    product
+                };
+
+            if (sellerId.HasValue)
+            {
+                long currentSellerId = sellerId.Value;
+
+                itemsQuery = itemsQuery.Where(x =>
+                    x.product.userId == currentSellerId);
+            }
+
+            var items = await itemsQuery
+                .Select(x => new OrderHistoryItemResponse
+                {
+                    orderItemId = x.item.orderItemId,
+                    orderId = x.item.orderId,
+                    productId = x.item.productId,
+
+                    productName = x.item.productName,
+                    image = x.product.image,
+
+                    price = x.item.price,
+                    quantity = x.item.quantity,
+                    subTotal = x.item.subTotal
+                })
+                .ToListAsync();
+
+            var itemsByOrder = items
+                .GroupBy(i => i.orderId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.ToList()
+                );
+
+          
+            var payments = await _context.Payments
+                .AsNoTracking()
+                .Where(p => orderIds.Contains(p.orderId))
+                .OrderByDescending(p => p.createdAt)
+                .ThenByDescending(p => p.paymentId)
+                .ToListAsync();
+
+            var paymentsByOrder = payments
+                .GroupBy(p => p.orderId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.First()
+                );
+
+            var result = new List<OrderHistoryResponse>();
+
+            foreach (var order in orders)
+            {
+                itemsByOrder.TryGetValue(
+                    order.orderId,
+                    out var orderItems
+                );
+
+                orderItems ??= new List<OrderHistoryItemResponse>();
+
+                if (sellerId.HasValue && orderItems.Count == 0)
+                    continue;
+
+                paymentsByOrder.TryGetValue(
+                    order.orderId,
+                    out var payment
+                );
+
+                decimal sellerSubTotal = orderItems.Sum(
+                    item => item.subTotal
+                );
+
+                result.Add(new OrderHistoryResponse
+                {
+                    orderId = order.orderId,
+                    orderNumber = order.orderNumber,
+                    orderDate = order.orderDate,
+
+                    status = order.status.ToString(),
+                    paymentStatus = payment?.status.ToString(),
+                    paymentMethod = payment?.paymentMethod,
+
+                    
+                    subTotal = sellerId.HasValue
+                        ? sellerSubTotal
+                        : order.subTotal,
+
+                    discount = sellerId.HasValue
+                        ? null
+                        : order.discount,
+
+                    total = sellerId.HasValue
+                        ? sellerSubTotal
+                        : order.totalAmount,
+
+                    items = orderItems
+                });
+            }
+
+            return result;
+        }
+
+
     }
 }

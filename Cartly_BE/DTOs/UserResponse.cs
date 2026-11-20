@@ -1,4 +1,6 @@
-﻿namespace Cartly_BE.DTOs
+﻿using Cartly_BE.Models;
+
+namespace Cartly_BE.DTOs
 {
     public class UserResponse
     {
@@ -7,7 +9,8 @@
         public string email { get; set; } = string.Empty;
         public string address { get; set; } = string.Empty;
         public string phone { get; set; } = string.Empty;
-        public decimal totalPurchased { get; set; }
         public DateOnly birthDate { get; set; }
+        public MembershipTier membershipTier { get; set; }
+        public decimal yearlySpending { get; set; }
     }
 }

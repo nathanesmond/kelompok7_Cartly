@@ -4,6 +4,7 @@
     {
         BRONZE = 0,
         SILVER = 1,
-        GOLD = 2
+        GOLD = 2,
+        PLATINUM = 3
     }
 }
