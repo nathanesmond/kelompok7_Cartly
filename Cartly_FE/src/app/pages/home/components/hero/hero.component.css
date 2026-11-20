@@ -1,0 +1,19 @@
+.typing {
+    border-right: 2px solid;
+    padding-right: 4px;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0% {
+        border-color: transparent;
+    }
+
+    50% {
+        border-color: var(--bs-btn-bg);
+    }
+
+    100% {
+        border-color: transparent;
+    }
+}

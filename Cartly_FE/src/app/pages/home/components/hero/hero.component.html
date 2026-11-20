@@ -4,13 +4,12 @@
 
         <!-- Left: Hero Content -->
         <div class="col-12 col-lg-6">
-
-            <p class="text-cartly fw-semibold small mb-3">
-                Mega sale this week
+            <p *ngIf="isLoggedIn" class="text-cartly fw-semibold small mb-3">
+                Hi, {{ (user$ | async)?.name }} !
             </p>
-
-            <h1 class="display-4 fw-bold lh-sm mb-4">
-                Everything you need, delivered fast.
+            <h1 class="display-5 fw-bold lh-sm mb-4">
+                Everything you need, delivered
+                <span class="typing">{{ currentWord }}</span>.
             </h1>
 
             <p class="text-secondary mb-4">
@@ -37,7 +36,8 @@
 
             <div class="ratio ratio-1x1 rounded-3 overflow-hidden">
 
-                <img src="/images/hero/hero.png" alt="Featured Cartly Collection" class="w-100 h-100 object-fit-cover">
+                <img src="/images/hero/default-hero.jpg" alt="Featured Cartly Collection"
+                    class="w-100 h-100 object-fit-cover">
 
             </div>
 
