@@ -4,8 +4,10 @@
   <app-navbar />
   }
 
-  <main class="flex-grow-1">
+  <main class="flex-grow-1" [class.with-navbar]="!hideNavbar()">
+
     <router-outlet />
+
   </main>
 
   <app-footer />

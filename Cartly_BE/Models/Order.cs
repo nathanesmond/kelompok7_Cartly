@@ -15,7 +15,7 @@ namespace Cartly_BE.Models
         public decimal subTotal { get; set; }
         public decimal discount { get; set; }
         public decimal totalAmount { get; set; }
-        public OrderStatus status { get; set; } = OrderStatus.PACKAGED;
+        public OrderStatus status { get; set; } = OrderStatus.AWAITING_PAYMENT;
 
         public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
         public ICollection<Payment> Payments { get; set; } = new List<Payment>();

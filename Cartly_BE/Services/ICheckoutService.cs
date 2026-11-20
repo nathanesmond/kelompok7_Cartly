@@ -5,5 +5,7 @@ namespace Cartly_BE.Services
     public interface ICheckoutService
     {
         Task<CheckoutResponse> CheckoutAsync(long userId, CheckoutRequest request);
+        Task<List<OrderHistoryResponse>> GetBuyerOrdersAsync(long userId);
+        Task<List<OrderHistoryResponse>> GetSellerOrdersAsync(long sellerId);
     }
 }

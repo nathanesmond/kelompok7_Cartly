@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-lg bg-white border-bottom py-3">
+<nav class="navbar navbar-expand-lg bg-white border-bottom fixed-top shadow-sm z-3 py-3">
     <div class="container">
 
         <!-- Logo -->
@@ -30,10 +30,10 @@
                 Sell
             </a>
 
-        @if (!(auth.user$ | async)) {
-        <a routerLink="/login" class="btn btn-primary rounded-3 px-3 fw-semibold">Login</a>
-        }
-        
+            @if (!(auth.user$ | async)) {
+            <a routerLink="/login" class="btn btn-primary rounded-3 px-3 fw-semibold">Login</a>
+            }
+
         </div>
     </div>
 </nav>

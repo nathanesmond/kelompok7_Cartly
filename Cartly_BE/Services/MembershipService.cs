@@ -6,10 +6,13 @@ namespace Cartly_BE.Services
     {
         public MembershipTier EvaluateTier(decimal yearlySpending)
         {
-            if (yearlySpending >= 5_000_000)
+            if (yearlySpending >= 100_000_000)
+                return MembershipTier.PLATINUM;
+
+            if (yearlySpending >= 50_000_000)
                 return MembershipTier.GOLD;
 
-            if (yearlySpending >= 1_000_000)
+            if (yearlySpending >= 10_000_000)
                 return MembershipTier.SILVER;
 
             return MembershipTier.BRONZE;

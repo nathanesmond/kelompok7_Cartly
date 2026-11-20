@@ -17,6 +17,7 @@ import { SellerProductsComponent } from './pages/seller-dashboard/seller-product
 import { AddProductComponent } from './pages/seller-dashboard/add-product/add-product.component';
 import { guestGuard } from './auth/guest.guard';
 import { EditProductComponent } from './pages/seller-dashboard/edit-product/edit-product.component';
+import { SellerOrdersComponent } from './pages/seller-dashboard/seller-orders/seller-orders.component';
 
 export const routes: Routes = [
     {
@@ -88,6 +89,10 @@ export const routes: Routes = [
             {
                 path: 'products/:id/edit',
                 component: EditProductComponent
+            },
+            {
+                path: 'orders',
+                component: SellerOrdersComponent
             }
         ]
     },

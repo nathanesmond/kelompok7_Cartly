@@ -7,10 +7,10 @@ export interface User {
     address: string;
     birthDate: string;
     createdAt: string;
-    totalPurchased: number;
-    membershipTier: number;
+    membershipTier: number | string;
     yearlySpending: number;
 }
+
 
 export interface UserUpdateRequest {
     name: string;

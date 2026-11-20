@@ -182,7 +182,9 @@ namespace Cartly_BE.Services
                 phone = request.phone,
                 address = request.address,
                 birthDate = request.birthDate,
-                createdAt = DateTime.UtcNow
+                createdAt = DateTime.UtcNow,
+                MembershipTier = MembershipTier.BRONZE,
+                YearlySpending = 0m
             };
 
             await _userRepository.AddAsync(newUser);

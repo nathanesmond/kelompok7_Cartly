@@ -15,9 +15,8 @@
 
 } @else if (user) {
 
-<!-- User Card -->
-<div class="card border rounded-3 mb-5">
-
+<!-- Profile Header -->
+<div class="card border rounded-3 mb-4">
     <div class="card-body p-4">
 
         <div class="d-flex flex-column flex-sm-row
@@ -26,28 +25,34 @@
             <!-- Initials Avatar -->
             <div class="bg-cartly text-white rounded-circle
                     d-flex justify-content-center align-items-center
-                    p-3 flex-shrink-0">
+                    flex-shrink-0" style="width: 64px; height: 64px;">
 
-                <span class="fs-5 fw-bold">
+                <span class="fs-4 fw-bold">
                     {{ initials }}
                 </span>
-
             </div>
 
-            <!-- User Details -->
+            <!-- Profile summary -->
             <div class="flex-grow-1">
-
                 <h2 class="fs-5 fw-bold mb-1">
                     {{ user.name }}
                 </h2>
 
-                <p class="small text-secondary mb-0">
+                <p class="small text-secondary mb-2">
                     {{ user.email }}
                 </p>
 
-                <p class="small text-secondary mb-0">
-                    {{ user.address }}
-                </p>
+
+                <div class="d-flex align-items-center gap-2">
+
+                    <img [src]="membershipBadgeUrl" [alt]="membership.tier + ' Badge'" class="object-fit-contain"
+                        style="width: 30px; height: 30px;">
+
+                    <span class="small fw-semibold text-secondary">
+                        {{ membership.tier }} Member
+                    </span>
+
+                </div>
 
             </div>
 
@@ -57,71 +62,227 @@
             </a>
 
         </div>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- LEFT: PERSONAL INFORMATION -->
+    <div class="col-12 col-xl-7">
+
+        <div class="card border rounded-3 h-100">
+            <div class="card-body p-4">
+
+                <h3 class="fs-5 fw-bold mb-1">
+                    Personal information
+                </h3>
+
+                <p class="small text-secondary mb-4">
+                    Your account and contact details.
+                </p>
+
+                <div class="row g-4">
+
+                    <!-- Full Name -->
+                    <div class="col-12 col-md-6">
+                        <div class="text-secondary small mb-1">
+                            Full name
+                        </div>
+                        <div class="fw-medium">
+                            {{ user.name }}
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="col-12 col-md-6">
+                        <div class="text-secondary small mb-1">
+                            Email address
+                        </div>
+                        <div class="fw-medium text-break">
+                            {{ user.email }}
+                        </div>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="col-12 col-md-6">
+                        <div class="text-secondary small mb-1">
+                            Phone number
+                        </div>
+                        <div class="fw-medium">
+                            {{ user.phone || 'Not provided' }}
+                        </div>
+                    </div>
+
+                    <!-- Birth Date -->
+                    <div class="col-12 col-md-6">
+                        <div class="text-secondary small mb-1">
+                            Date of birth
+                        </div>
+                        <div class="fw-medium">
+                            {{ user.birthDate
+                            ? (user.birthDate | date:'dd MMM yyyy')
+                            : 'Not provided' }}
+                        </div>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="col-12">
+                        <div class="text-secondary small mb-1">
+                            Address
+                        </div>
+                        <div class="fw-medium">
+                            {{ user.address || 'Not provided' }}
+                        </div>
+                    </div>
+
+
+                </div>
+
+            </div>
+        </div>
 
     </div>
 
-</div>
+    <!-- RIGHT: MEMBERSHIP -->
+    <div class="col-12 col-xl-5">
 
-<!-- Recent Orders -->
-<div class="d-flex justify-content-between
-              align-items-center mb-3">
+        <div class="card border rounded-3 h-100">
+            <div class="card-body p-4">
 
-    <h3 class="fs-5 fw-bold mb-0">
-        Recent orders
-    </h3>
 
-    <a routerLink="/profile/orders" class="text-cartly text-decoration-none small fw-semibold">
-        View all
-    </a>
+                <!-- Membership Heading -->
+                <div class="mb-4">
 
-</div>
+                    <h3 class="fs-5 fw-bold mb-1">
+                        Membership
+                    </h3>
 
-<div class="table-responsive">
+                    <p class="small text-secondary mb-0">
+                        Your spending rewards.
+                    </p>
 
-    <table class="table align-middle">
+                </div>
 
-        <thead>
-            <tr>
-                <th>Order</th>
-                <th>Date</th>
-                <th>Status</th>
-                <th class="text-end">Total</th>
-            </tr>
-        </thead>
+                <!-- Membership Badge -->
+                <div class="d-flex flex-column align-items-center text-center mb-4">
 
-        <tbody>
-            @for (order of recentOrders; track order.orderId) {
+                    <img [src]="membershipBadgeUrl" [alt]="membership.tier + ' Membership Badge'"
+                        class="object-fit-contain mb-3" style="width: 130px; height: 130px;">
 
-            <tr>
-                <td class="py-3">
-                    #{{ order.orderId }}
-                </td>
+                    <h4 class="fs-5 fw-bold mb-1">
+                        {{ membership.tier }} Member
+                    </h4>
 
-                <td>
-                    {{ order.date | date:'dd MMM yyyy' }}
-                </td>
+                    <p class="small text-secondary mb-0">
+                        @if (membership.nextTier) {
+                        Keep shopping to reach {{ membership.nextTier }}!
+                        } @else {
+                        You've reached our highest membership tier!
+                        }
+                    </p>
 
-                <td>
-                    <span class="badge bg-success-subtle text-success">
-                        {{ order.status }}
+                </div>
+
+
+                <!-- Total Yearly Spending -->
+                <div class="mb-4">
+
+                    <div class="text-secondary small mb-2">
+                        Yearly spending
+                    </div>
+
+                    <div class="fs-3 fw-bold text-cartly">
+                        {{ membership.spending |
+                        currency:'IDR':'symbol':'1.0-0' }}
+                    </div>
+
+                </div>
+
+                <!-- Tier Progress -->
+                <div class="mb-3">
+
+                    <div class="d-flex justify-content-between
+                        align-items-center mb-2">
+
+                        <span class="small fw-semibold">
+                            Membership progress
+                        </span>
+
+                        <span class="small text-secondary">
+                            {{ membership.progress |
+                            number:'1.0-0' }}%
+                        </span>
+
+                    </div>
+
+                    <div class="progress rounded-pill" role="progressbar" aria-label="Membership progress"
+                        [attr.aria-valuenow]="membership.progress" aria-valuemin="0" aria-valuemax="100"
+                        style="height: 10px;">
+
+                        <div class="progress-bar bg-cartly rounded-pill" [style.width.%]="membership.progress">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                @if (membership.nextTier !== null) {
+
+                <div class="d-flex justify-content-between
+                        small text-secondary mb-4">
+
+                    <span>
+                        {{ membership.tier }}
                     </span>
-                </td>
 
-                <td class="text-end">
-                    {{ order.total | currency:'IDR':'symbol':'1.0-0' }}
-                </td>
-            </tr>
+                    <span>
+                        {{ membership.nextTier }}
+                    </span>
 
-            } @empty {
-            <tr>
-                <td colspan="4" class="text-center text-secondary py-4">
-                    No recent orders.
-                </td>
-            </tr>
-            }
-        </tbody>
+                </div>
 
-    </table>
+                <!-- Remaining Amount -->
+                <div class="bg-light rounded-3 p-3">
+
+                    <div class="small text-secondary mb-1">
+                        Amount needed for {{ membership.nextTier }}
+                    </div>
+
+                    <div class="fs-5 fw-bold mb-1">
+                        {{ membership.remaining |
+                        currency:'IDR':'symbol':'1.0-0' }}
+                    </div>
+
+                    <div class="small text-secondary">
+                        Next tier unlocks at
+                        {{ membership.nextTierMinimum |
+                        currency:'IDR':'symbol':'1.0-0' }}
+                        in yearly spending.
+                    </div>
+
+                </div>
+
+                } @else {
+
+                <!-- Platinum -->
+                <div class="bg-light rounded-3 p-3">
+
+                    <div class="fw-semibold text-cartly mb-1">
+                        Highest tier achieved!
+                    </div>
+
+                    <p class="small text-secondary mb-0">
+                        You've reached Platinum membership.
+                    </p>
+
+                </div>
+
+                }
+
+            </div>
+        </div>
+
+    </div>
 
 </div>
 
