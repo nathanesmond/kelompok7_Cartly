@@ -1,4 +1,4 @@
-using Cartly_BE.Data;
+﻿using Cartly_BE.Data;
 using Cartly_BE.Middleware;
 using Cartly_BE.Repositories;
 using Cartly_BE.Services;
@@ -24,6 +24,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<ICheckoutService, CheckoutService>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<MembershipService>();
 
 // Add services to the container.
