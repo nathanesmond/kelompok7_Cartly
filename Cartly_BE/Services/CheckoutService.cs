@@ -138,6 +138,7 @@ namespace Cartly_BE.Services
                     totalAmount = totalAmount,
 
                     orderStatus = order.status.ToString(),
+                    paymentId = payment.paymentId,
                     paymentStatus = payment.status.ToString(),
                     paymentMethod = payment.paymentMethod,
 

@@ -1,1 +1,157 @@
-<p>cart works!</p>
+
+<main class="cart-page">
+  <div class="container py-5">
+
+    <div class="cart-header mb-4">
+      <div class="cart-breadcrumb mb-2">
+        <a routerLink="/">Home</a>
+        <span>/</span>
+        <span>Shopping Cart</span>
+      </div>
+
+      <h1>Shopping Cart</h1>
+      <p class="text-muted mb-0">
+        Review your items before proceeding to checkout.
+      </p>
+    </div>
+
+    @if (isLoading) {
+      <div class="cart-state text-center py-5">
+        <div class="spinner-border text-primary mb-3" role="status"></div>
+        <p class="text-muted mb-0">Loading your cart...</p>
+      </div>
+    }@else if (errorMessage) {
+      <div class="cart-state text-center py-5">
+        <div class="state-icon error-icon mb-3">
+          <i class="bi bi-exclamation-circle"></i>
+        </div>
+
+        <h4>Something went wrong</h4>
+        <p class="text-muted">{{ errorMessage }}</p>
+
+        <button class="btn btn-primary" (click)="loadCart()">
+          Try Again
+        </button>
+      </div>
+    } @else if (cart && cart.items.length > 0) {
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="cart-items-card">
+
+            <div class="cart-items-header">
+              <h5 class="mb-0">Your Items</h5>
+              <span>{{ cart.totalItems }} items</span>
+            </div>
+
+            @for (item of cart.items; track item.cartItemId) {
+              <div class="cart-item">
+                <div class="product-image">
+                  @if (item.image) {
+                    <img
+                      [src]="item.image"
+                      [alt]="item.productName"
+                    />
+                  } @else {
+                    <div class="image-placeholder">
+                      <i class="bi bi-image"></i>
+                    </div>
+                  }
+                </div>
+
+                <div class="product-info">
+                  <h6>{{ item.productName }}</h6>
+
+                  <p class="product-price">
+                    {{ item.price | currency:'IDR ':'symbol':'1.0-0' }}
+                  </p>
+
+                  <div class="quantity-display">
+                    <span class="quantity-label">Quantity:</span>
+                    <span class="quantity-value">{{ item.quantity }}</span>
+                  </div>
+                </div>
+
+                <div class="product-subtotal">
+                  <span class="subtotal-label">Subtotal</span>
+                  <strong>
+                    {{ item.price | currency:'IDR ':'symbol':'1.0-0' }}
+                  </strong>
+                </div>
+
+              </div>
+            }
+
+            <div class="cart-items-footer">
+              <a routerLink="/products" class="continue-shopping">
+                <i class="bi bi-arrow-left"></i>
+                Continue Shopping
+              </a>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="order-summary-card">
+
+            <h5>Order Summary</h5>
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span>{{ cart.totalPrice | currency:'IDR ':'symbol':'1.0-0' }}</span>
+            </div>
+
+            <div class="summary-row">
+              <span>Shippings</span>
+              <span>Free</span>
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-row total-row">
+              <h5>Total</h5>
+              <strong>
+                {{ cart.totalPrice| currency:'IDR ':'symbol':'1.0-0' }}
+              </strong>
+            </div>
+
+            <!-- <div class="summary-row promo-code">
+                <h5>Promo code</h5>
+                <input type="text" class="promo-field">
+            </div> -->
+
+            <a routerLink="/checkout" class="btn btn-checkout w-100">
+              Proceed to Checkout
+              <i class="bi bi-arrow-right"></i>
+            </a>
+
+            <div class="secure-checkout">
+              <i class="bi bi-shield-check"></i>
+              Secure checkout
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    }@else {
+      <div class="empty-cart text-center">
+        <div class="empty-cart-icon">
+          <i class="bi bi-cart3"></i>
+        </div>
+
+        <h3>Your cart is empty</h3>
+
+        <p class="text-muted">
+          Looks like you haven't added anything to your cart yet.
+          Explore our products and find something you love.
+        </p>
+
+        <a routerLink="/products" class="btn btn-primary browse-btn">
+          Browse Products
+          <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    }
+
+  </div>
+</main>

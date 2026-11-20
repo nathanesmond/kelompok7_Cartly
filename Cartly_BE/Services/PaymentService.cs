@@ -141,7 +141,7 @@ namespace Cartly_BE.Services
                 ValidatePaymentOwnership(payment, userId);
                 ValidatePaymentStatus(payment);
 
-                payment.status = PaymentStatus.SUCCESS;
+                payment.status = PaymentStatus.CANCELLED;
                 payment.paymentDate = DateTime.Now;
 
                 await _context.SaveChangesAsync();

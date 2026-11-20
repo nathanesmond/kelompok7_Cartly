@@ -13,6 +13,7 @@
         public decimal totalAmount { get; set; }
 
         public string orderStatus { get; set; } = string.Empty;
+        public long paymentId { get; set; }
         public string paymentStatus {  get; set; } = string.Empty;
         public string paymentMethod {  get; set; } = string.Empty;
 
