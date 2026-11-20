@@ -1,1 +1,80 @@
-<p>products works!</p>
+<section class="container py-5">
+
+  <h1 class="display-5 fw-bold mb-1">All products</h1>
+  <p class="text-secondary small mb-4">{{ filtered().length }} pieces</p>
+
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-md">
+      <label class="form-label small fw-semibold">Search</label>
+      <input type="text" class="form-control rounded-3" [formControl]="searchCtrl"
+             placeholder="Search products">
+    </div>
+    <div class="col-12 col-md-3">
+      <label class="form-label small fw-semibold">Sort by</label>
+      <select class="form-select rounded-3" (change)="onSort($event)">
+        <option value="featured">Featured</option>
+        <option value="priceAsc">Price: low to high</option>
+        <option value="priceDesc">Price: high to low</option>
+        <option value="newest">Newest</option>
+      </select>
+    </div>
+  </div>
+
+  @if (f.categoryIds.length || f.maxPrice < maxLimit() || f.inStock || f.madeToOrder) {
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+      @for (id of f.categoryIds; track id) {
+        <button type="button" class="btn btn-primary btn-sm rounded-2" (click)="removeCategory(id)">
+          {{ categoryName(id) }} &times;
+        </button>
+      }
+      @if (f.maxPrice < maxLimit()) {
+        <button type="button" class="btn btn-primary btn-sm rounded-2" (click)="resetPrice()">
+          Under {{ f.maxPrice | currency:'IDR':'symbol':'1.0-0' }} &times;
+        </button>
+      }
+      @if (f.inStock) {
+        <button type="button" class="btn btn-primary btn-sm rounded-2" (click)="clearStock()">In stock &times;</button>
+      }
+      @if (f.madeToOrder) {
+        <button type="button" class="btn btn-primary btn-sm rounded-2" (click)="clearMadeToOrder()">Made to order &times;</button>
+      }
+      <button type="button" class="btn btn-link btn-sm text-dark text-decoration-none" (click)="clearAll()">
+        Clear all
+      </button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="text-secondary">Loading products...</p>
+  } @else if (error()) {
+    <div class="alert alert-danger rounded-3">{{ error() }}</div>
+  } @else {
+    <div class="row g-4">
+
+      <div class="col-12 col-lg-3">
+        <app-product-filters
+          [categories]="categories()"
+          [filters]="filters()"
+          [maxLimit]="maxLimit()"
+          (filtersChange)="filters.set($event)"
+          (reset)="resetFilters()" />
+      </div>
+
+      <div class="col-12 col-lg-9">
+        @if (filtered().length) {
+          <div class="row g-4">
+            @for (p of filtered(); track p.productId) {
+              <div class="col-6 col-md-4">
+                <app-product-card [product]="p" [categoryName]="categoryName(p.categoryId)" />
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="text-secondary">No products match your filters.</p>
+        }
+      </div>
+
+    </div>
+  }
+
+</section>

@@ -1,1 +1,38 @@
-<p>product-filters works!</p>
+<div class="card rounded-3 p-3">
+
+  <p class="small fw-semibold mb-2">Category</p>
+  @for (c of categories; track c.categoryId) {
+    <div class="form-check mb-1">
+      <input class="form-check-input" type="checkbox" [id]="'cat' + c.categoryId"
+             [checked]="filters.categoryIds.includes(c.categoryId)"
+             (change)="toggleCategory(c.categoryId)">
+      <label class="form-check-label small" [for]="'cat' + c.categoryId">{{ c.name }}</label>
+    </div>
+  }
+
+  <hr>
+
+  <p class="small fw-semibold mb-2">
+    Max price: {{ filters.maxPrice | currency:'IDR':'symbol':'1.0-0' }}
+  </p>
+  <input type="range" class="form-range" min="0" [max]="maxLimit" step="1000"
+         [value]="filters.maxPrice" (input)="setMaxPrice($event)">
+
+  <hr>
+
+  <p class="small fw-semibold mb-2">Availability</p>
+  <div class="form-check mb-1">
+    <input class="form-check-input" type="checkbox" id="inStock"
+           [checked]="filters.inStock" (change)="toggle('inStock')">
+    <label class="form-check-label small" for="inStock">In stock</label>
+  </div>
+  <div class="form-check mb-3">
+    <input class="form-check-input" type="checkbox" id="madeToOrder"
+           [checked]="filters.madeToOrder" (change)="toggle('madeToOrder')">
+    <label class="form-check-label small" for="madeToOrder">Made to order</label>
+  </div>
+
+  <button type="button" class="btn btn-outline-primary w-100 rounded-3" (click)="reset.emit()">
+    Reset filters
+  </button>
+</div>

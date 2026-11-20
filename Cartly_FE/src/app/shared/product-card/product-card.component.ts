@@ -12,6 +12,7 @@ import { Product } from '../../models/product.model';
 })
 export class ProductCardComponent {
   @Input({ required: true }) product!: Product;
+  @Input() categoryName = '';
 
 
   private readonly apiUrl = 'https://localhost:7140';
