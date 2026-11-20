@@ -28,10 +28,9 @@
                 Sell
             </a>
 
-        @if (!(auth.user$ | async)) {
-        <a routerLink="/login" class="btn btn-primary rounded-3 px-3 fw-semibold">Login</a>
-        }
-        
+            <a *ngIf="!(auth.user$ | async)" routerLink="/login"
+                class="btn btn-primary rounded-3 px-3 fw-semibold">Login</a>
+
         </div>
     </div>
 </nav>

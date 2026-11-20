@@ -1,6 +1,5 @@
-import { CurrencyPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CurrencyPipe, NgFor, NgIf, NgClass } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, of, switchMap, tap } from 'rxjs';
@@ -9,17 +8,17 @@ import { Category } from '../../models/category.model';
 import { ProductService } from '../../services/product.service';
 import { CategoryService } from '../../services/category.service';
 import { CartService } from '../../services/cart.service';
-import { AuthService } from '../../../app/services/auth.service'
+import { AuthService } from '../../../app/services/auth.service';
 import { ProductCardComponent } from '../../shared/product-card/product-card.component';
 
 @Component({
   selector: 'app-product-details',
   standalone: true,
-  imports: [CurrencyPipe, ReactiveFormsModule, RouterLink, ProductCardComponent],
+  imports: [CurrencyPipe, NgIf, NgFor, NgClass, ReactiveFormsModule, RouterLink, ProductCardComponent],
   templateUrl: './product-details.component.html',
   styleUrl: './product-details.component.css'
 })
-export class ProductDetailsComponent {
+export class ProductDetailsComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private productService = inject(ProductService);
@@ -29,23 +28,23 @@ export class ProductDetailsComponent {
 
   private readonly apiUrl = 'https://localhost:7140';
 
-  product = signal<Product | null>(null);
-  categories = signal<Category[]>([]);
-  related = signal<Product[]>([]);
-  loading = signal(true);
-  adding = signal(false);
-  message = signal('');
-  messageType = signal<'success' | 'danger'>('success');
+  product: Product | null = null;
+  categories: Category[] = [];
+  related: Product[] = [];
+  loading = true;
+  adding = false;
+  message = '';
+  messageType: 'success' | 'danger' = 'success';
 
   qty = new FormControl(1, { nonNullable: true });
 
-  constructor() {
+  ngOnInit(): void {
     this.route.paramMap
       .pipe(
         map((p) => Number(p.get('id'))),
         tap(() => {
-          this.loading.set(true);
-          this.message.set('');
+          this.loading = true;
+          this.message = '';
         }),
         switchMap((id) =>
           forkJoin({
@@ -53,18 +52,17 @@ export class ProductDetailsComponent {
             categories: this.categoryService.getAllCategories(),
             featured: this.productService.getFeaturedProducts(),
           }).pipe(catchError(() => of(null)))
-        ),
-        takeUntilDestroyed()
+        )
       )
       .subscribe((res) => {
         if (!res || !res.product.status) {
-          this.product.set(null);
+          this.product = null;
         } else {
-          this.product.set(res.product);
-          this.categories.set(res.categories);
-          this.related.set(
-            res.featured.filter((p) => p.productId !== res.product.productId).slice(0, 4)
-          );
+          this.product = res.product;
+          this.categories = res.categories;
+          this.related = res.featured
+            .filter((p) => p.productId !== res.product.productId)
+            .slice(0, 4);
           this.qty.setValidators([
             Validators.required,
             Validators.min(1),
@@ -72,12 +70,12 @@ export class ProductDetailsComponent {
           ]);
           this.qty.setValue(1);
         }
-        this.loading.set(false);
+        this.loading = false;
       });
   }
 
   categoryName(id: number): string {
-    return this.categories().find((c) => c.categoryId === id)?.name ?? '';
+    return this.categories.find((c) => c.categoryId === id)?.name ?? '';
   }
 
   imageUrl(image: string): string {
@@ -87,10 +85,8 @@ export class ProductDetailsComponent {
     return image;
   }
 
-  get p() { return this.product(); }
-
   addToCart(): void {
-    const p = this.product();
+    const p = this.product;
     if (!p || this.qty.invalid) return;
 
     if (!this.auth.isLoggedIn()) {
@@ -98,19 +94,19 @@ export class ProductDetailsComponent {
       return;
     }
 
-    this.adding.set(true);
-    this.message.set('');
+    this.adding = true;
+    this.message = '';
 
     this.cartService.addItem({ productId: p.productId, quantity: this.qty.value }).subscribe({
       next: () => {
-        this.messageType.set('success');
-        this.message.set('Added to cart.');
-        this.adding.set(false);
+        this.messageType = 'success';
+        this.message = 'Added to cart.';
+        this.adding = false;
       },
       error: (err) => {
-        this.messageType.set('danger');
-        this.message.set(err.error?.message ?? 'Unable to add to cart.');
-        this.adding.set(false);
+        this.messageType = 'danger';
+        this.message = err.error?.message ?? 'Unable to add to cart.';
+        this.adding = false;
       },
     });
   }

@@ -9,13 +9,9 @@
 
         <h1 class="display-6 fw-bold mb-1">
 
-            @if (isOrdersPage) {
-            My orders
-            } @else if (isEditPage) {
-            Edit profile
-            } @else {
-            My profile
-            }
+            <ng-container *ngIf="isOrdersPage">My orders</ng-container>
+            <ng-container *ngIf="!isOrdersPage && isEditPage">Edit profile</ng-container>
+            <ng-container *ngIf="!isOrdersPage && !isEditPage">My profile</ng-container>
 
         </h1>
 
@@ -45,22 +41,22 @@
 
 </section>
 
-@if (showLogoutModal) {
-  <div class="modal-backdrop fade show"></div>
-  <div class="modal fade show d-block" tabindex="-1" role="dialog" (click)="showLogoutModal = false">
-    <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
-      <div class="modal-content border-0 rounded-3 shadow">
-        <div class="modal-body p-4 text-center">
-          <h5 class="fw-bold mb-2">Log out?</h5>
-          <p class="text-secondary mb-4">Are you sure you want to log out of your account?</p>
-          <div class="d-flex gap-2">
-            <button type="button" class="btn btn-outline-secondary w-100 rounded-3"
-                    (click)="showLogoutModal = false">Cancel</button>
-            <button type="button" class="btn btn-primary w-100 rounded-3"
-                    (click)="confirmLogout()">Log out</button>
-          </div>
+<ng-container *ngIf="showLogoutModal">
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" (click)="showLogoutModal = false">
+        <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+            <div class="modal-content border-0 rounded-3 shadow">
+                <div class="modal-body p-4 text-center">
+                    <h5 class="fw-bold mb-2">Log out?</h5>
+                    <p class="text-secondary mb-4">Are you sure you want to log out of your account?</p>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary w-100 rounded-3"
+                            (click)="showLogoutModal = false">Cancel</button>
+                        <button type="button" class="btn btn-primary w-100 rounded-3" (click)="confirmLogout()">Log
+                            out</button>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
-}
+</ng-container>
