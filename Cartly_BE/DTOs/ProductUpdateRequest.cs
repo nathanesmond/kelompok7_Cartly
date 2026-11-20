@@ -9,7 +9,7 @@ namespace Cartly_BE.DTOs
 
         public decimal price { get; set; }
 
-        public int weight { get; set; }
+        public decimal weight { get; set; }
 
         [StringLength(255)]
         public string description { get; set; } = string.Empty;

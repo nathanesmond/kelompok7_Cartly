@@ -17,9 +17,9 @@ import { Router, RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { ProductService } from '../../../../services/product.service';
-import { CategoryService } from '../../../../services/category.service';
-import { Category } from '../../../../models/category.model';
+import { ProductService } from '../../../services/product.service';
+import { CategoryService } from '../../../services/category.service';
+import { Category } from '../../../models/category.model';
 
 @Component({
   selector: 'app-add-product',
@@ -132,13 +132,10 @@ export class AddProductComponent implements OnInit {
       URL.revokeObjectURL(this.imagePreview);
     }
 
-    // Save selected image
     this.selectedFile = file;
 
-    // Generate a local preview
     this.imagePreview = URL.createObjectURL(file);
 
-    // Clear error
     this.errorMessage = '';
 
     console.log('Selected file stored:', this.selectedFile.name);
@@ -176,7 +173,7 @@ export class AddProductComponent implements OnInit {
       .subscribe({
         next: () => {
           this.isSaving = false;
-          this.router.navigate(['/seller/products']);
+          this.router.navigate(['/sell/products']);
         },
         error: error => {
           this.isSaving = false;

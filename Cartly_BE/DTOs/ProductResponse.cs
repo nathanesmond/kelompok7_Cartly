@@ -7,7 +7,7 @@
         public long userId { get; set; }
         public string name { get; set; } = string.Empty;
         public decimal price { get; set; }
-        public int weight { get; set; }
+        public decimal weight { get; set; }
         public string description { get; set; } = string.Empty;
         public int stock { get; set; }
         public bool status { get; set; }

@@ -22,10 +22,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Migrations\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <None Include="wwwroot\uploads\products\13c85635a8144807b32b5454aa5e2eab.jpg" />
     <None Include="wwwroot\uploads\products\a1b682bbaa054c0485748e6cfe175391.jpg" />
   </ItemGroup>

@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { Product, ProductCreateRequest } from '../models/product.model';
+import { Product, ProductCreateRequest, ProductUpdateRequest } from '../models/product.model';
 
 @Injectable({
     providedIn: 'root'
@@ -44,6 +44,23 @@ export class ProductService {
     ): Observable<Product> {
         return this.http.post<Product>(
             this.apiUrl,
+            request
+        );
+    }
+
+    getProductById(id: number): Observable<Product> {
+        return this.http.get<Product>(
+            `${this.apiUrl}/${id}`
+        );
+    }
+
+    updateProduct(
+        id: number,
+        request: ProductUpdateRequest
+    ): Observable<ProductUpdateRequest> {
+
+        return this.http.put<ProductUpdateRequest>(
+            `${this.apiUrl}/${id}`,
             request
         );
     }

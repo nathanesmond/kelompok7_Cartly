@@ -3,8 +3,8 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
-import { Product } from '../../../../models/product.model';
-import { ProductService } from '../../../../services/product.service';
+import { Product } from '../../../models/product.model';
+import { ProductService } from '../../../services/product.service';
 
 @Component({
   selector: 'app-seller-products',
