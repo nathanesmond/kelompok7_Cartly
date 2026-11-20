@@ -32,13 +32,35 @@
 
         <div class="col-12 col-lg-3">
             <app-profile-sidebar />
+            <button type="button" class="btn btn-outline-primary rounded-3 mt-5 px-4" (click)="showLogoutModal = true">
+                Logout
+            </button>
         </div>
 
         <div class="col-12 col-lg-9">
-
             <router-outlet />
         </div>
 
     </div>
 
 </section>
+
+@if (showLogoutModal) {
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" (click)="showLogoutModal = false">
+    <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+      <div class="modal-content border-0 rounded-3 shadow">
+        <div class="modal-body p-4 text-center">
+          <h5 class="fw-bold mb-2">Log out?</h5>
+          <p class="text-secondary mb-4">Are you sure you want to log out of your account?</p>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary w-100 rounded-3"
+                    (click)="showLogoutModal = false">Cancel</button>
+            <button type="button" class="btn btn-primary w-100 rounded-3"
+                    (click)="confirmLogout()">Log out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

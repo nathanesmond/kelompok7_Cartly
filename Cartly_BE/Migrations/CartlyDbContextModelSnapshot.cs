@@ -52,7 +52,7 @@ namespace Cartly_BE.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("createdAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<long>("productId")
                         .HasColumnType("bigint");
@@ -78,7 +78,7 @@ namespace Cartly_BE.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("categoryId"));
 
                     b.Property<DateTime>("createdAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("name")
                         .IsRequired()
@@ -101,7 +101,7 @@ namespace Cartly_BE.Migrations
                         .HasColumnType("numeric");
 
                     b.Property<DateTime>("orderDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<int>("orderNumber")
                         .HasColumnType("integer");
@@ -134,7 +134,7 @@ namespace Cartly_BE.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("orderItemId"));
 
                     b.Property<DateTime>("createdAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<long>("orderId")
                         .HasColumnType("bigint");
@@ -176,13 +176,13 @@ namespace Cartly_BE.Migrations
                         .HasColumnType("numeric");
 
                     b.Property<DateTime>("createdAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<long>("orderId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("paymentDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("paymentMethod")
                         .IsRequired()
@@ -210,7 +210,7 @@ namespace Cartly_BE.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("createdAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("description")
                         .IsRequired()
@@ -270,7 +270,7 @@ namespace Cartly_BE.Migrations
                         .HasColumnType("date");
 
                     b.Property<DateTime>("createdAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("email")
                         .IsRequired()

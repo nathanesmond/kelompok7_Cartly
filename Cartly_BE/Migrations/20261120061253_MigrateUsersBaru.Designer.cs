@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Cartly_BE.Migrations
 {
     [DbContext(typeof(CartlyDbContext))]
-    [Migration("20261119100658_MigrateUser")]
-    partial class MigrateUser
+    [Migration("20261120061253_MigrateUsersBaru")]
+    partial class MigrateUsersBaru
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -55,7 +55,7 @@ namespace Cartly_BE.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("createdAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<long>("productId")
                         .HasColumnType("bigint");
@@ -81,7 +81,7 @@ namespace Cartly_BE.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("categoryId"));
 
                     b.Property<DateTime>("createdAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("name")
                         .IsRequired()
@@ -104,7 +104,7 @@ namespace Cartly_BE.Migrations
                         .HasColumnType("numeric");
 
                     b.Property<DateTime>("orderDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<int>("orderNumber")
                         .HasColumnType("integer");
@@ -137,7 +137,7 @@ namespace Cartly_BE.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("orderItemId"));
 
                     b.Property<DateTime>("createdAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<long>("orderId")
                         .HasColumnType("bigint");
@@ -179,13 +179,13 @@ namespace Cartly_BE.Migrations
                         .HasColumnType("numeric");
 
                     b.Property<DateTime>("createdAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<long>("orderId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("paymentDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("paymentMethod")
                         .IsRequired()
@@ -213,7 +213,7 @@ namespace Cartly_BE.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("createdAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("description")
                         .IsRequired()
@@ -236,12 +236,17 @@ namespace Cartly_BE.Migrations
                     b.Property<int>("stock")
                         .HasColumnType("integer");
 
+                    b.Property<long>("userId")
+                        .HasColumnType("bigint");
+
                     b.Property<int>("weight")
                         .HasColumnType("integer");
 
                     b.HasKey("productId");
 
                     b.HasIndex("categoryId");
+
+                    b.HasIndex("userId");
 
                     b.ToTable("Products");
                 });
@@ -268,7 +273,7 @@ namespace Cartly_BE.Migrations
                         .HasColumnType("date");
 
                     b.Property<DateTime>("createdAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("email")
                         .IsRequired()
@@ -285,6 +290,9 @@ namespace Cartly_BE.Migrations
                     b.Property<string>("phone")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<decimal>("totalPurchased")
+                        .HasColumnType("numeric");
 
                     b.HasKey("userId");
 
@@ -370,7 +378,15 @@ namespace Cartly_BE.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Cartly_BE.Models.User", "User")
+                        .WithMany("Products")
+                        .HasForeignKey("userId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Category");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Cartly_BE.Models.Cart", b =>
@@ -402,6 +418,8 @@ namespace Cartly_BE.Migrations
                     b.Navigation("Carts");
 
                     b.Navigation("Orders");
+
+                    b.Navigation("Products");
                 });
 #pragma warning restore 612, 618
         }

@@ -15,6 +15,7 @@ import { RegisterComponent } from './pages/register/register.component';
 import { authGuard } from './auth/auth.guard';
 import { SellerProductsComponent } from './pages/seller-dashboard/components/seller-products/seller-products.component';
 import { AddProductComponent } from './pages/seller-dashboard/components/add-product/add-product.component';
+import { guestGuard } from './auth/guest.guard';
 
 export const routes: Routes = [
     {
@@ -22,16 +23,18 @@ export const routes: Routes = [
         redirectTo: "home", pathMatch: "full"
     },
     {
-        path: 'home',
+        path: "home",
         component: HomeComponent,
     },
     {
         path: "login",
-        component: LoginComponent
+        component: LoginComponent,
+        canActivate: [guestGuard]
     },
     {
         path: "register",
-        component: RegisterComponent
+        component: RegisterComponent,
+        canActivate: [guestGuard]
     },
     {
         path: "products",
