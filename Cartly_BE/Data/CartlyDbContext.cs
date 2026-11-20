@@ -42,6 +42,13 @@ namespace Cartly_BE.Data
                 .HasForeignKey(o => o.userId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            //User(1) -> (Many) Products
+            modelBuilder.Entity<Product>()
+            .HasOne(p => p.User)
+            .WithMany(u => u.Products)
+            .HasForeignKey(p => p.userId)
+            .OnDelete(DeleteBehavior.Restrict);
+
             // ========================
             // CATEGORY RELATIONSHIPS
             // ========================

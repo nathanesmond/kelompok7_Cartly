@@ -31,6 +31,7 @@ namespace Cartly_BE.Services
             {
                 productId = p.productId,
                 categoryId = p.categoryId,
+                userId = p.userId,
                 name = p.name,
                 price = p.price,
                 weight = p.weight,
@@ -50,6 +51,7 @@ namespace Cartly_BE.Services
             {
                 productId = p.productId,
                 categoryId = p.categoryId,
+                userId = p.userId,
                 name = p.name,
                 price = p.price,
                 weight = p.weight,
@@ -70,6 +72,7 @@ namespace Cartly_BE.Services
             return products.Where(p => p.status == true).Select(p => new ProductResponse{
                 productId = p.productId,
                 categoryId = p.categoryId,
+                userId = p.userId,
                 name = p.name,
                 price = p.price,
                 weight = p.weight,
@@ -93,6 +96,7 @@ namespace Cartly_BE.Services
             {
                 productId = products.productId,
                 categoryId = products.categoryId,
+                userId = products.userId,
                 name = products.name,
                 price = products.price,
                 weight = products.weight,
@@ -104,7 +108,8 @@ namespace Cartly_BE.Services
             };
         }
 
-        public async Task<ProductResponse> CreateAsync(ProductCreateRequest request)
+
+        public async Task<ProductResponse> CreateAsync(ProductCreateRequest request, long userId)
         {
             if (string.IsNullOrWhiteSpace(request.name))
             {
@@ -117,10 +122,13 @@ namespace Cartly_BE.Services
             }
 
             await _productRepository.BeginTransactionAsync();
+
             try
             {
+                bool categoryExists = await _categoryRepository.AnyAsync(
+                    c => c.categoryId == request.categoryId
+                );
 
-                bool categoryExists = await _categoryRepository.AnyAsync(c => c.categoryId == request.categoryId);
                 if (!categoryExists)
                 {
                     throw new NotFoundException("Category Not Found");
@@ -128,13 +136,14 @@ namespace Cartly_BE.Services
 
                 Product product = new Product
                 {
+                    userId = userId,
+
                     categoryId = request.categoryId,
                     name = request.name.Trim(),
                     description = request.description.Trim(),
                     price = request.price,
                     weight = request.weight,
                     stock = request.stock,
-
                     image = request.image?.Trim() ?? string.Empty,
                     status = true,
                     createdAt = DateTime.UtcNow
@@ -145,29 +154,40 @@ namespace Cartly_BE.Services
                 await _productRepository.CommitTransactionAsync();
 
                 _logger.LogInformation(
-                        "Product Created Successfully: {ProductId}",
-                        product.productId
-                    );
+                    "Product Created Successfully: {ProductId}",
+                    product.productId
+                );
+
                 return toResponse(product);
             }
             catch (Exception ex)
             {
                 await _productRepository.RollbackTransactionAsync();
 
-                _logger.LogError(ex, "Failed to create Product: {ProductName}", request.name);
+                _logger.LogError(
+                    ex,
+                    "Failed to create Product: {ProductName}",
+                    request.name
+                );
 
                 throw;
             }
-            
-        }   
+        }
 
-        public async Task<ProductUpdateRequest> Update (long id, ProductUpdateRequest request)
+
+        public async Task<ProductUpdateRequest> Update (long id, ProductUpdateRequest request, long userId)
         {
             var product = await _productRepository.GetByIdAsync(id);
 
             if(product == null)
             {
                 throw new NotFoundException("Item Not Found");
+            }
+            if (product.userId != userId)
+            {
+                throw new ForbiddenException(
+                    "You cannot modify another user's product"
+                );
             }
 
             product.name = request.name;
@@ -181,7 +201,7 @@ namespace Cartly_BE.Services
             return toUpdateResponse(product);
         }
 
-        public async Task Unlist(long id)
+        public async Task Unlist(long id, long userId)
         {
             var product = await _productRepository.GetByIdAsync(id);
 
@@ -190,7 +210,14 @@ namespace Cartly_BE.Services
                 throw new NotFoundException("Item Not Found");
             }
 
-            if(product.status == false)
+            if (product.userId != userId)
+            {
+                throw new ForbiddenException(
+                    "You cannot modify another user's product"
+                );
+            }
+
+            if (product.status == false)
             {
                 throw new ConflictException("Product is already Unlisted");
             }
@@ -220,6 +247,7 @@ namespace Cartly_BE.Services
             {
                 productId = product.productId,
                 categoryId = product.categoryId,
+                userId = product.userId,
                 name = product.name,
                 description = product.description,
                 price = product.price,

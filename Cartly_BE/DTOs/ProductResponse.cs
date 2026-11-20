@@ -4,6 +4,7 @@
     {
         public long productId {  get; set; }
         public long categoryId { get; set; }
+        public long userId { get; set; }
         public string name { get; set; } = string.Empty;
         public decimal price { get; set; }
         public int weight { get; set; }

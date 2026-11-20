@@ -35,7 +35,11 @@ namespace Cartly_BE.Middleware
                     NotFoundException => (int)HttpStatusCode.NotFound,
 
                     ConflictException => (int)HttpStatusCode.Conflict,
+
+                    ForbiddenException => (int)HttpStatusCode.Forbidden,
+
                     _ => (int)HttpStatusCode.InternalServerError
+
                 };
 
                 if(statusCode == 500)

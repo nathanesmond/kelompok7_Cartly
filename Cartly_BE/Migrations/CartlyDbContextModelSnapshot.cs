@@ -233,12 +233,17 @@ namespace Cartly_BE.Migrations
                     b.Property<int>("stock")
                         .HasColumnType("integer");
 
+                    b.Property<long>("userId")
+                        .HasColumnType("bigint");
+
                     b.Property<int>("weight")
                         .HasColumnType("integer");
 
                     b.HasKey("productId");
 
                     b.HasIndex("categoryId");
+
+                    b.HasIndex("userId");
 
                     b.ToTable("Products");
                 });
@@ -282,6 +287,9 @@ namespace Cartly_BE.Migrations
                     b.Property<string>("phone")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<decimal>("totalPurchased")
+                        .HasColumnType("numeric");
 
                     b.HasKey("userId");
 
@@ -367,7 +375,15 @@ namespace Cartly_BE.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Cartly_BE.Models.User", "User")
+                        .WithMany("Products")
+                        .HasForeignKey("userId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Category");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Cartly_BE.Models.Cart", b =>
@@ -399,6 +415,8 @@ namespace Cartly_BE.Migrations
                     b.Navigation("Carts");
 
                     b.Navigation("Orders");
+
+                    b.Navigation("Products");
                 });
 #pragma warning restore 612, 618
         }

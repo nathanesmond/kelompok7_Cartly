@@ -14,6 +14,8 @@
 
         public string address { get; set; } = string.Empty;
 
+        public decimal totalPurchased { get; set; }
+
         public DateOnly birthDate { get; set; }
 
         public DateTime createdAt { get; set; }
@@ -23,6 +25,7 @@
 
         public ICollection<Cart> Carts { get; set; } = new List<Cart>();
         public ICollection<Order> Orders { get; set; } = new List<Order>();
+        public ICollection<Product> Products { get; set; } = new List<Product>();
 
 
     }

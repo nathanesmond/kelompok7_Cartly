@@ -3,6 +3,7 @@ using Cartly_BE.Models;
 using Cartly_BE.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Cartly_BE.Controllers
 {
@@ -15,6 +16,16 @@ namespace Cartly_BE.Controllers
         public ProductsController(IProductService productService)
         {
             _productService = productService;
+        }
+
+
+        private long? GetAuthenticatedUserId()
+        {
+            string? claim = User.FindFirstValue("userId");
+
+            return long.TryParse(claim, out long id)
+                ? id
+                : null;
         }
 
         [HttpGet]
@@ -48,7 +59,7 @@ namespace Cartly_BE.Controllers
         }
 
         [HttpGet("search")]
-        public async Task<IActionResult> Search([FromQuery]string keyword)
+        public async Task<IActionResult> Search([FromQuery] string keyword)
         {
             var products = await _productService.SearchAsync(keyword);
             return Ok(products);
@@ -56,32 +67,63 @@ namespace Cartly_BE.Controllers
 
         [Authorize]
         [HttpPost]
-        public async Task<IActionResult> CreateProduct([FromBody]ProductCreateRequest request)
+        public async Task<IActionResult> CreateProduct(
+     [FromBody] ProductCreateRequest request)
         {
-            var product = await _productService.CreateAsync(request);
+            var userId = GetAuthenticatedUserId();
 
-            return CreatedAtAction(nameof(GetAllProductById), new{id = product.productId},product);
+            if (userId == null)
+                return Unauthorized();
+
+            var product = await _productService.CreateAsync(
+                request,
+                userId.Value
+            );
+
+            return CreatedAtAction(
+                nameof(GetAllProductById),
+                new { id = product.productId },
+                product
+            );
         }
 
+        // UPDATE
         [Authorize]
         [HttpPut("{id:long}")]
-        public async Task<IActionResult> UpdateProduct(long id, [FromBody] ProductUpdateRequest request)
+        public async Task<IActionResult> UpdateProduct(
+            long id,
+            [FromBody] ProductUpdateRequest request)
         {
-            var updatedProduct = await _productService.Update(id, request);
+            var userId = GetAuthenticatedUserId();
 
-            return Ok(updatedProduct);
+            if (userId == null)
+                return Unauthorized();
+
+            var product = await _productService.Update(
+                id,
+                request,
+                userId.Value
+            );
+
+            return Ok(product);
         }
 
+        // DELETE (Soft Delete / Unlist)
         [Authorize]
         [HttpDelete("{id:long}")]
         public async Task<IActionResult> UnlistProduct(long id)
         {
-            await _productService.Unlist(id);
+            var userId = GetAuthenticatedUserId();
 
-            return Ok(new
-            {
-                message = "Product Successfully Unlisted"
-            });
+            if (userId == null)
+                return Unauthorized();
+
+            await _productService.Unlist(
+                id,
+                userId.Value
+            );
+
+            return NoContent();
         }
     }
 }
