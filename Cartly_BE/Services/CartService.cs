@@ -1,5 +1,6 @@
 ﻿using Cartly_BE.Data;
 using Cartly_BE.DTOs;
+using Cartly_BE.Exceptions;
 using Cartly_BE.Models;
 using Cartly_BE.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -62,14 +63,18 @@ namespace Cartly_BE.Services
         {
             if (request.quantity <= 0)
             {
-                throw new Exception("Quantity must be greater than zero.");
+                throw new BadRequestException("Quantity must be greater than zero.");
             }
 
             var product = await _productRepository.GetByIdAsync(request.productId);
 
-            if ( product == null || !product.status) {
-                throw new Exception("Product not found or Unavailable");
+            if (product == null || !product.status)
+            {
+                throw product == null
+                    ? new NotFoundException("Product not found.")
+                    : new ConflictException("Product is unavailable.");
             }
+
 
             var cart = await _context.Carts.FirstOrDefaultAsync(c => c.userId == userId);
 
@@ -89,7 +94,12 @@ namespace Cartly_BE.Services
 
             int newQuantity = request.quantity;
 
-            if(cartItem != null)
+            if (newQuantity > product.stock)
+            {
+                throw new ConflictException("Insufficient product stock");
+            }
+
+            if (cartItem != null)
             {
                 newQuantity += cartItem.quantity;
             }
@@ -112,7 +122,7 @@ namespace Cartly_BE.Services
         {
             if (request.quantity <= 0)
             {
-                throw new Exception("Quantity must be greater than zero.");
+                throw new BadRequestException("Quantity must be greater than zero.");
             }
 
             var cartItem = await _context.CartItems
@@ -122,12 +132,12 @@ namespace Cartly_BE.Services
 
             if (cartItem == null || cartItem.Cart!.userId != userId)
             {
-                throw new Exception("Cart item not found.");
+                throw new NotFoundException("Cart item not found.");
             }
 
             if (request.quantity > cartItem.Product!.stock)
             {
-                throw new Exception("Insufficient product stock.");
+                throw new ConflictException("Insufficient product stock.");
             }
 
             cartItem.quantity = request.quantity;
@@ -145,7 +155,7 @@ namespace Cartly_BE.Services
 
             if (cartItem == null)
             {
-                throw new KeyNotFoundException("Cart item not found.");
+                throw new NotFoundException("Cart item not found.");
             }
                 
             _context.CartItems.Remove(cartItem);

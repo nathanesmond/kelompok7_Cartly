@@ -32,6 +32,7 @@ namespace Cartly_BE.Middleware
 
                 int statusCode = ex switch
                 {
+                    BadRequestException => (int)HttpStatusCode.BadRequest,
                     NotFoundException => (int)HttpStatusCode.NotFound,
 
                     ConflictException => (int)HttpStatusCode.Conflict,

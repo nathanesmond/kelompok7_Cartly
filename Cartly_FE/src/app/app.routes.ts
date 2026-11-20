@@ -10,15 +10,30 @@ import { SellerDashboardComponent } from './pages/seller-dashboard/seller-dashbo
 import { NotFoundComponent } from './pages/not-found/not-found.component';
 import { OverviewComponent } from './pages/profile/overview/overview.component';
 import { OrdersComponent } from './pages/profile/orders/orders.component';
+import { LoginComponent } from './pages/login/login.component';
+import { RegisterComponent } from './pages/register/register.component';
+import { authGuard } from './auth/auth.guard';
 
 export const routes: Routes = [
     {
         path: "",
-        component: HomeComponent
+        redirectTo: "login", pathMatch: "full"
+    },
+    { 
+        path: 'home', 
+        component: HomeComponent, 
+    },
+    {
+        path: "login",
+        component: LoginComponent
+    },
+    {
+        path: "register",
+        component: RegisterComponent
     },
     {
         path: "products",
-        component: ProductsComponent
+        component: ProductsComponent,
     },
     {
         path: "products/:id",
@@ -26,11 +41,13 @@ export const routes: Routes = [
     },
     {
         path: "cart",
-        component: CartComponent
+        component: CartComponent,
+        canActivate: [authGuard] 
     },
     {
         path: "checkout",
-        component: CheckoutComponent
+        component: CheckoutComponent,
+        canActivate: [authGuard] 
     },
 
     {
@@ -46,7 +63,8 @@ export const routes: Routes = [
 
     {
         path: "seller",
-        component: SellerDashboardComponent
+        component: SellerDashboardComponent,
+        canActivate: [authGuard] 
     },
     {
         path: '**',
