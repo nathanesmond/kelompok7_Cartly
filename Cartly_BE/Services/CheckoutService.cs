@@ -288,6 +288,7 @@ namespace Cartly_BE.Services
                 result.Add(new OrderHistoryResponse
                 {
                     orderId = order.orderId,
+                    paymentId = payment?.paymentId,
                     orderNumber = order.orderNumber,
                     orderDate = order.orderDate,
 

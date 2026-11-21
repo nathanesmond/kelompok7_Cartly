@@ -1,29 +1,29 @@
-
 export interface OrderHistoryItem {
-    orderItemId: number;
-    orderId: number;
-    productId: number;
-    productName: string;
-    image: string;
-    price: number;
-    quantity: number;
-    subTotal: number;
+  orderItemId: number;
+  orderId: number;
+  productId: number;
+  productName: string;
+  image: string;
+  price: number;
+  quantity: number;
+  subTotal: number;
 }
 
 export interface OrderHistory {
-    orderId: number;
-    orderNumber: number;
-    orderDate: string;
+  orderId: number;
+  paymentId: number | null;
+  orderNumber: number;
+  orderDate: string;
 
-    status: string;
-    paymentStatus: string | null;
-    paymentMethod: string | null;
+  status: string;
+  paymentStatus: string | null;
+  paymentMethod: string | null;
 
-    subTotal: number;
-    discount: number | null;
-    total: number;
+  subTotal: number;
+  discount: number | null;
+  total: number;
 
-    items: OrderHistoryItem[];
+  items: OrderHistoryItem[];
 }
 
 export type OrdersMode = 'buyer' | 'seller';
