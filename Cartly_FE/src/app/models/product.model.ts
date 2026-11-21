@@ -12,6 +12,15 @@ export interface Product {
     createdAt: string;
 }
 
+export interface ProductQuery {
+  search: string;
+  sort: string;
+  categoryIds: number[];
+  maxPrice: number | null;
+  inStock: boolean;
+  madeToOrder: boolean;
+}
+
 export interface ProductCreateRequest {
     categoryId: number;
     name: string;

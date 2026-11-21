@@ -23,29 +23,6 @@ namespace Cartly_BE.Services
             _logger = logger;
         }
 
-        public async Task<List<ProductResponse>> getAllAsync()
-        {
-            return await _productRepository
-                .GetQueryable()
-                .AsNoTracking()
-                .Where(p => p.status)
-                .Select(p => new ProductResponse
-                {
-                    productId = p.productId,
-                    categoryId = p.categoryId,
-                    userId = p.userId,
-                    name = p.name,
-                    price = p.price,
-                    weight = p.weight,
-                    description = p.description,
-                    stock = p.stock,
-                    status = p.status,
-                    image = p.image,
-                    createdAt = p.createdAt
-                })
-                .ToListAsync();
-        }
-
 
         public async Task<List<ProductResponse>> GetFeaturedAsync()
         {
@@ -70,11 +47,39 @@ namespace Cartly_BE.Services
                 })
                 .ToListAsync();
         }
-        public async Task<List<ProductResponse>> GetByCategoryAsync(long categoryId)
-        {
-            var products = await _productRepository.GetAllByConditionAsync(p =>  p.categoryId == categoryId);
 
-            return products.Where(p => p.status == true).Select(p => new ProductResponse
+        public async Task<List<ProductResponse>> GetFilteredAsync(ProductQueryRequest query)
+        {
+            var q = _productRepository.GetQueryable()
+                .AsNoTracking()
+                .Where(p => p.status);
+
+            if (!string.IsNullOrWhiteSpace(query.search))
+            {
+                var pattern = $"%{query.search.Trim()}%";
+                q = q.Where(p => EF.Functions.ILike(p.name, pattern)
+                              || EF.Functions.ILike(p.description, pattern));
+            }
+
+            if (query.categoryIds.Count > 0)
+                q = q.Where(p => query.categoryIds.Contains(p.categoryId));
+
+            if (query.maxPrice.HasValue)
+                q = q.Where(p => p.price <= query.maxPrice.Value);
+
+            // Keduanya dicentang atau tidak ada yang dicentang = tanpa filter stok
+            if (query.inStock != query.madeToOrder)
+                q = query.inStock ? q.Where(p => p.stock > 0) : q.Where(p => p.stock == 0);
+
+            q = query.sort switch
+            {
+                "priceAsc" => q.OrderBy(p => p.price),
+                "priceDesc" => q.OrderByDescending(p => p.price),
+                "newest" => q.OrderByDescending(p => p.createdAt).ThenByDescending(p => p.productId),
+                _ => q.OrderBy(p => p.productId)
+            };
+
+            return await q.Select(p => new ProductResponse
             {
                 productId = p.productId,
                 categoryId = p.categoryId,
@@ -86,29 +91,14 @@ namespace Cartly_BE.Services
                 stock = p.stock,
                 status = p.status,
                 image = p.image,
-                createdAt = p.createdAt,
-            }).ToList();
+                createdAt = p.createdAt
+            }).ToListAsync();
         }
 
-        public async Task<List<ProductResponse>> SearchAsync(string keyword)
+        public async Task<decimal> GetMaxPriceAsync()
         {
-            var products = await _productRepository.GetAllByConditionAsync(p =>
-                EF.Functions.ILike(p.name, $"%{keyword.Trim()}%")
-            );
-
-            return products.Where(p => p.status == true).Select(p => new ProductResponse{
-                productId = p.productId,
-                categoryId = p.categoryId,
-                userId = p.userId,
-                name = p.name,
-                price = p.price,
-                weight = p.weight,
-                description = p.description,
-                stock = p.stock,
-                status = p.status,
-                image = p.image,
-                createdAt = p.createdAt,
-            }).ToList(); 
+            var q = _productRepository.GetQueryable().Where(p => p.status);
+            return await q.AnyAsync() ? await q.MaxAsync(p => p.price) : 0;
         }
 
         public async Task<ProductResponse> GetByIdAsync(long id)

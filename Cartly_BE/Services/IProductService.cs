@@ -4,11 +4,10 @@ namespace Cartly_BE.Services
 {
     public interface IProductService
     {
-        Task<List<ProductResponse>> getAllAsync();
         Task<ProductResponse> GetByIdAsync(long id);
         Task<List<ProductResponse>> GetFeaturedAsync();
-        Task<List<ProductResponse>> GetByCategoryAsync(long categoryId);
-        Task<List<ProductResponse>> SearchAsync(string keyword);
+        Task<List<ProductResponse>> GetFilteredAsync(ProductQueryRequest query);
+        Task<decimal> GetMaxPriceAsync();
         Task<List<ProductResponse>> GetMyProductsAsync(long userId);
         Task<ProductResponse> GetMyProductByIdAsync(  long productId, long userId);
         Task<ProductResponse> CreateAsync (ProductCreateRequest request, long userId);
