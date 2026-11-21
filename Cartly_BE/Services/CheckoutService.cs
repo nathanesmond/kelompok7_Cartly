@@ -24,6 +24,7 @@ namespace Cartly_BE.Services
             var allowedPaymentsMethods = new[]
             {
                 "CASH",
+                "CREDIT_CARD",
                 "TRANSFER",
                 "E_WALLET"
             };
@@ -48,7 +49,7 @@ namespace Cartly_BE.Services
 
             if (cart == null || !cart.CartItems.Any())
             {
-                throw new Exception("Cart is empty.");
+                throw new BadRequestException("Cart is empty.");
             }
 
             foreach (var item in cart.CartItems)
@@ -68,12 +69,12 @@ namespace Cartly_BE.Services
 
             if (user == null)
             {
-                throw new Exception("User not found.");
+                throw new NotFoundException("User not found.");
             }
 
             var membershipTier = user.MembershipTier;
             decimal discountRate = _membershipService.GetDiscount(membershipTier);
-            decimal discount = Math.Min(subTotal * discountRate, 150000m);
+            decimal discount = _membershipService.CalculateDiscount(subTotal, membershipTier);
             decimal totalAmount = subTotal - discount;
             
 
@@ -113,7 +114,7 @@ namespace Cartly_BE.Services
                 var payment = new Payment
                 {
                     orderId = order.orderId,
-                    paymentMethod = request.paymentMethod,
+                    paymentMethod = request.paymentMethod.Trim().ToUpperInvariant(),
                     amount = totalAmount,
                     paymentDate = null,
                     status = PaymentStatus.PENDING,
@@ -127,6 +128,7 @@ namespace Cartly_BE.Services
 
                 return new CheckoutResponse
                 {
+                    paymentId = payment.paymentId,
                     orderId = order.orderId,
                     orderNumber = order.orderNumber,
                     orderDate = order.orderDate,
@@ -159,12 +161,10 @@ namespace Cartly_BE.Services
         }
 
 
-        public async Task<List<OrderHistoryResponse>> GetBuyerOrdersAsync(
-            long userId)
+        public async Task<List<OrderHistoryResponse>> GetBuyerOrdersAsync(long userId, OrderSearchRequest request)
         {
-            var orders = await _context.Orders
-                .AsNoTracking()
-                .Where(o => o.userId == userId)
+            var orders = await ApplyOrderFilters(_context.Orders.AsNoTracking()
+                .Where(o => o.userId == userId), request)
                 .OrderByDescending(o => o.orderDate)
                 .ThenByDescending(o => o.orderId)
                 .ToListAsync();
@@ -173,8 +173,7 @@ namespace Cartly_BE.Services
         }
 
 
-        public async Task<List<OrderHistoryResponse>> GetSellerOrdersAsync(
-            long sellerId)
+        public async Task<List<OrderHistoryResponse>> GetSellerOrdersAsync(long sellerId, OrderSearchRequest request)
         {
             var sellerOrderIds =
                 from item in _context.OrderItems.AsNoTracking()
@@ -183,9 +182,8 @@ namespace Cartly_BE.Services
                 where product.userId == sellerId
                 select item.orderId;
 
-            var orders = await _context.Orders
-                .AsNoTracking()
-                .Where(o => sellerOrderIds.Contains(o.orderId))
+            var orders = await ApplyOrderFilters(_context.Orders.AsNoTracking()
+                .Where(o => sellerOrderIds.Contains(o.orderId)), request, sellerId)
                 .OrderByDescending(o => o.orderDate)
                 .ThenByDescending(o => o.orderId)
                 .ToListAsync();
@@ -193,6 +191,45 @@ namespace Cartly_BE.Services
             return await BuildOrderHistoryAsync(orders, sellerId);
         }
 
+
+        private IQueryable<Order> ApplyOrderFilters(IQueryable<Order> query, OrderSearchRequest request, long? sellerId = null)
+        {
+            if (request.startDate > request.endDate)
+                throw new BadRequestException("From date must not be after To date.");
+            if (request.status.HasValue)
+            {
+                if (!Enum.IsDefined(request.status.Value))
+                    throw new BadRequestException("Invalid order status.");
+                query = query.Where(o => o.status == request.status.Value);
+            }
+            if (request.startDate.HasValue)
+            {
+                var start = request.startDate.Value.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+                query = query.Where(o => o.orderDate >= start);
+            }
+            if (request.endDate.HasValue)
+            {
+                var end = request.endDate.Value.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
+                query = query.Where(o => o.orderDate <= end);
+            }
+            var items = from item in _context.OrderItems
+                        join product in _context.Products on item.productId equals product.productId
+                        where !sellerId.HasValue || product.userId == sellerId.Value
+                        select new { item, product };
+            if (request.categoryId.HasValue)
+                items = items.Where(x => x.product.categoryId == request.categoryId.Value);
+            if (!string.IsNullOrWhiteSpace(request.keyword))
+            {
+                var keyword = request.keyword.Trim().Replace("!", "!!").Replace("%", "!%").Replace("_", "!_");
+                query = query.Where(o => items.Any(x => x.item.orderId == o.orderId &&
+                    (EF.Functions.ILike(x.item.productName, $"%{keyword}%", "!") ||
+                     EF.Functions.ILike(o.orderNumber.ToString(), $"%{keyword}%", "!") ||
+                     EF.Functions.ILike(o.orderId.ToString(), $"%{keyword}%", "!"))));
+            }
+            else if (request.categoryId.HasValue)
+                query = query.Where(o => items.Any(x => x.item.orderId == o.orderId));
+            return query;
+        }
 
         private async Task<List<OrderHistoryResponse>> BuildOrderHistoryAsync(
             List<Order> orders,
@@ -291,6 +328,7 @@ namespace Cartly_BE.Services
                     orderDate = order.orderDate,
 
                     status = order.status.ToString(),
+                    paymentId = sellerId.HasValue ? null : payment?.paymentId,
                     paymentStatus = payment?.status.ToString(),
                     paymentMethod = payment?.paymentMethod,
 

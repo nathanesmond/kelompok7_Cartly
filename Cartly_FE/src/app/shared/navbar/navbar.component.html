@@ -17,7 +17,7 @@
             </a>
 
             <a routerLink="/cart" routerLinkActive="active" class="nav-link fw-semibold">
-                Cart
+                Cart <span *ngIf="cartService.count$ | async as count" class="badge bg-primary rounded-pill">{{ count }}</span>
             </a>
 
             <a routerLink="/profile" routerLinkActive="active" class="nav-link fw-semibold">

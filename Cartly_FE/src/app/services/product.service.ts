@@ -1,8 +1,9 @@
 
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+import { ProductFilters } from '../models/category.model';
 import { Product, ProductCreateRequest, ProductUpdateRequest } from '../models/product.model';
 
 @Injectable({
@@ -17,6 +18,23 @@ export class ProductService {
 
     getAllProducts(): Observable<Product[]> {
         return this.http.get<Product[]>(this.apiUrl);
+    }
+
+    getMaxPrice(): Observable<number> {
+        return this.http.get<number>(this.apiUrl + '/max-price');
+    }
+
+    searchProducts(keyword: string, filters: ProductFilters, sort: string): Observable<Product[]> {
+        let params = new HttpParams()
+            .set('keyword', keyword.trim())
+            .set('maxPrice', filters.maxPrice)
+            .set('inStock', filters.inStock)
+            .set('madeToOrder', filters.madeToOrder)
+            .set('sort', sort);
+        for (const id of filters.categoryIds) params = params.append('categoryIds', id);
+        const path = filters.categoryIds.length === 1
+            ? '/category/' + filters.categoryIds[0] : '/search';
+        return this.http.get<Product[]>(this.apiUrl + path, { params });
     }
 
     getFeaturedProducts(): Observable<Product[]> {

@@ -12,7 +12,7 @@ namespace Cartly_BE.Services
 
         private void ValidatePaymentOwnership(Payment payment, long userId)
         {
-            if (payment == null || payment.Order.userId != userId)
+            if (payment.Order == null || payment.Order.userId != userId)
             {
                 throw new NotFoundException("Payment not found.");
             }
@@ -110,7 +110,14 @@ namespace Cartly_BE.Services
 
                 if(cart != null)
                 {
-                    _context.CartItems.RemoveRange(cart.CartItems);
+                    foreach (var item in cart.CartItems)
+                    {
+                        var purchasedQuantity = order.OrderItems
+                            .Where(oi => oi.productId == item.productId).Sum(oi => oi.quantity);
+                        if (purchasedQuantity == 0) continue;
+                        item.quantity = Math.Max(0, item.quantity - purchasedQuantity);
+                        if (item.quantity == 0) _context.CartItems.Remove(item);
+                    }
                 }
 
                 await _context.SaveChangesAsync();
@@ -135,13 +142,14 @@ namespace Cartly_BE.Services
 
                 if(payment == null)
                 {
-                    throw new NotFoundException("Payment Not Fond");
+                    throw new NotFoundException("Payment not found.");
                 }
 
                 ValidatePaymentOwnership(payment, userId);
                 ValidatePaymentStatus(payment);
 
-                payment.status = PaymentStatus.SUCCESS;
+                payment.status = PaymentStatus.CANCELLED;
+                payment.Order!.status = OrderStatus.CANCELLED;
                 payment.paymentDate = DateTime.Now;
 
                 await _context.SaveChangesAsync();

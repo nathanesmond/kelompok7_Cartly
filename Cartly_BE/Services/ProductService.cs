@@ -70,45 +70,47 @@ namespace Cartly_BE.Services
                 })
                 .ToListAsync();
         }
-        public async Task<List<ProductResponse>> GetByCategoryAsync(long categoryId)
+        public Task<List<ProductResponse>> GetByCategoryAsync(long categoryId, ProductSearchRequest? request = null)
         {
-            var products = await _productRepository.GetAllByConditionAsync(p =>  p.categoryId == categoryId);
-
-            return products.Where(p => p.status == true).Select(p => new ProductResponse
-            {
-                productId = p.productId,
-                categoryId = p.categoryId,
-                userId = p.userId,
-                name = p.name,
-                price = p.price,
-                weight = p.weight,
-                description = p.description,
-                stock = p.stock,
-                status = p.status,
-                image = p.image,
-                createdAt = p.createdAt,
-            }).ToList();
+            request ??= new ProductSearchRequest();
+            request.categoryIds = new[] { categoryId };
+            return SearchAsync(request);
         }
 
-        public async Task<List<ProductResponse>> SearchAsync(string keyword)
+        public async Task<decimal> GetMaxPriceAsync()
         {
-            var products = await _productRepository.GetAllByConditionAsync(p =>
-                EF.Functions.ILike(p.name, $"%{keyword.Trim()}%")
-            );
+            return await _productRepository.GetQueryable().Where(p => p.status)
+                .MaxAsync(p => (decimal?)p.price) ?? 0;
+        }
 
-            return products.Where(p => p.status == true).Select(p => new ProductResponse{
-                productId = p.productId,
-                categoryId = p.categoryId,
-                userId = p.userId,
-                name = p.name,
-                price = p.price,
-                weight = p.weight,
-                description = p.description,
-                stock = p.stock,
-                status = p.status,
-                image = p.image,
-                createdAt = p.createdAt,
-            }).ToList(); 
+        public async Task<List<ProductResponse>> SearchAsync(ProductSearchRequest request)
+        {
+            var query = _productRepository.GetQueryable().AsNoTracking().Where(p => p.status);
+            if (!string.IsNullOrWhiteSpace(request.keyword))
+            {
+                var keyword = request.keyword.Trim().Replace("!", "!!").Replace("%", "!%").Replace("_", "!_");
+                query = query.Where(p => EF.Functions.ILike(p.name, $"%{keyword}%", "!") ||
+                    EF.Functions.ILike(p.description, $"%{keyword}%", "!"));
+            }
+            if (request.categoryIds.Length > 0)
+                query = query.Where(p => request.categoryIds.Contains(p.categoryId));
+            if (request.maxPrice.HasValue)
+                query = query.Where(p => p.price <= request.maxPrice.Value);
+            if (request.inStock != request.madeToOrder)
+                query = request.inStock ? query.Where(p => p.stock > 0) : query.Where(p => p.stock <= 0);
+            query = request.sort switch
+            {
+                "priceAsc" => query.OrderBy(p => p.price).ThenBy(p => p.productId),
+                "priceDesc" => query.OrderByDescending(p => p.price).ThenBy(p => p.productId),
+                "newest" => query.OrderByDescending(p => p.createdAt).ThenByDescending(p => p.productId),
+                _ => query.OrderBy(p => p.productId)
+            };
+            return await query.Select(p => new ProductResponse
+            {
+                productId = p.productId, categoryId = p.categoryId, userId = p.userId,
+                name = p.name, price = p.price, weight = p.weight, description = p.description,
+                stock = p.stock, status = p.status, image = p.image, createdAt = p.createdAt
+            }).ToListAsync();
         }
 
         public async Task<ProductResponse> GetByIdAsync(long id)

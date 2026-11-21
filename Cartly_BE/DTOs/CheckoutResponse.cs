@@ -2,6 +2,7 @@
 {
     public class CheckoutResponse
     {
+        public long? paymentId { get; set; }
         public long orderId {  get; set; }
         public int orderNumber { get; set; }
         public DateTime orderDate { get; set; }

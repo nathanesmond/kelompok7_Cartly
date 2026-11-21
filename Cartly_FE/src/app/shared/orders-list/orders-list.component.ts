@@ -1,12 +1,15 @@
 
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import {
   CurrencyPipe,
   DatePipe
 } from '@angular/common';
+import { Category } from '../../models/category.model';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
 import {
+  OrderFilters,
   OrderHistory,
   OrdersMode
 } from '../../models/order.model';
@@ -17,12 +20,17 @@ import {
   imports: [
     CurrencyPipe,
     DatePipe,
-    FormsModule
+    FormsModule,
+    RouterLink
   ],
   templateUrl: './orders-list.component.html',
   styleUrl: './orders-list.component.css'
 })
 export class OrdersListComponent {
+
+  @Input() categories: Category[] = [];
+  @Output() filtersChange = new EventEmitter<OrderFilters>();
+  selectedCategory = '';
 
   @Input() orders: OrderHistory[] = [];
   @Input() mode: OrdersMode = 'buyer';
@@ -67,41 +75,10 @@ export class OrdersListComponent {
       : 'Track and review your purchases.';
   }
 
-  get filteredOrders(): OrderHistory[] {
-    const search = this.searchTerm.trim().toLowerCase();
-
-    return this.orders.filter(order => {
-      const matchesSearch =
-        !search ||
-        order.orderNumber.toString().includes(search) ||
-        order.orderId.toString().includes(search) ||
-        order.items.some(item =>
-          item.productName.toLowerCase().includes(search)
-        );
-
-      const matchesStatus =
-        this.selectedStatus === 'ALL' ||
-        order.status === this.selectedStatus;
-
-      const orderDate = order.orderDate.slice(0, 10);
-
-      const matchesStartDate =
-        !this.startDate || orderDate >= this.startDate;
-
-      const matchesEndDate =
-        !this.endDate || orderDate <= this.endDate;
-
-      return matchesSearch &&
-        matchesStatus &&
-        matchesStartDate &&
-        matchesEndDate;
-    });
-  }
-
   get totalPages(): number {
     return Math.max(
       1,
-      Math.ceil(this.filteredOrders.length / this.pageSize)
+      Math.ceil(this.orders.length / this.pageSize)
     );
   }
 
@@ -109,14 +86,14 @@ export class OrdersListComponent {
     const safePage = Math.min(this.currentPage, this.totalPages);
     const start = (safePage - 1) * this.pageSize;
 
-    return this.filteredOrders.slice(
+    return this.orders.slice(
       start,
       start + this.pageSize
     );
   }
 
   get displayStart(): number {
-    if (this.filteredOrders.length === 0) return 0;
+    if (this.orders.length === 0) return 0;
 
     return (Math.min(this.currentPage, this.totalPages) - 1)
       * this.pageSize + 1;
@@ -125,17 +102,24 @@ export class OrdersListComponent {
   get displayEnd(): number {
     return Math.min(
       this.currentPage * this.pageSize,
-      this.filteredOrders.length
+      this.orders.length
     );
   }
 
   selectStatus(status: string): void {
     this.selectedStatus = status;
-    this.currentPage = 1;
+    this.resetPage();
   }
 
   resetPage(): void {
     this.currentPage = 1;
+    this.filtersChange.emit({
+      keyword: this.searchTerm.trim(),
+      categoryId: this.selectedCategory ? +this.selectedCategory : undefined,
+      status: this.selectedStatus === 'ALL' ? undefined : this.selectedStatus,
+      startDate: this.startDate,
+      endDate: this.endDate
+    });
   }
 
   goToPage(page: number): void {
@@ -149,7 +133,8 @@ export class OrdersListComponent {
     this.selectedStatus = 'ALL';
     this.startDate = '';
     this.endDate = '';
-    this.currentPage = 1;
+    this.selectedCategory = '';
+    this.resetPage();
   }
 
   imageUrl(image: string): string {

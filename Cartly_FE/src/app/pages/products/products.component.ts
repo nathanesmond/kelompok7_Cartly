@@ -1,9 +1,10 @@
 import { AsyncPipe, CurrencyPipe, NgFor, NgIf } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
   BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged,
-  forkJoin, map, startWith, Observable
+  forkJoin, map, startWith, Observable, switchMap, catchError, of
 } from 'rxjs';
 import { Product } from '../../models/product.model';
 import { Category, ProductFilters } from '../../models/category.model';
@@ -28,6 +29,8 @@ interface ViewModel {
   styleUrl: './products.component.css'
 })
 export class ProductsComponent implements OnInit {
+  private destroyRef = inject(DestroyRef);
+  private maxLimit = 0;
   private productService = inject(ProductService);
   private categoryService = inject(CategoryService);
   trackById(_: number, p: Product): number { return p.productId; }
@@ -49,62 +52,44 @@ export class ProductsComponent implements OnInit {
     startWith('')
   );
 
-  maxLimit$ = this.products$.pipe(
-    map((items) => {
-      const prices = items.map((p) => p.price);
-      return prices.length ? Math.ceil(Math.max(...prices) / 1000) * 1000 : 0;
-    })
-  );
-
   vm$: Observable<ViewModel> = combineLatest([
-    this.products$, this.filters$, this.search$, this.sort$, this.maxLimit$
-  ]).pipe(
-    map(([products, f, search, sort, maxLimit]) => {
-      const q = search.trim().toLowerCase();
-
-      let list = products.filter((p) => {
-        if (q && !`${p.name} ${p.description}`.toLowerCase().includes(q)) return false;
-        if (f.categoryIds.length && !f.categoryIds.includes(p.categoryId)) return false;
-        if (p.price > f.maxPrice) return false;
-        if (f.inStock !== f.madeToOrder) {
-          if (f.inStock && p.stock <= 0) return false;
-          if (f.madeToOrder && p.stock > 0) return false;
-        }
-        return true;
-      });
-
-      switch (sort) {
-        case 'priceAsc': list = [...list].sort((a, b) => a.price - b.price); break;
-        case 'priceDesc': list = [...list].sort((a, b) => b.price - a.price); break;
-        case 'newest': list = [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)); break;
-      }
-      return { list, filters: f, maxLimit };
-    })
-  );
+    this.products$, this.filters$
+  ]).pipe(map(([list, filters]) => ({ list, filters, maxLimit: this.maxLimit })));
 
   ngOnInit(): void {
     forkJoin({
-      products: this.productService.getAllProducts(),
+      maxPrice: this.productService.getMaxPrice(),
       categories: this.categoryService.getAllCategories(),
-    }).subscribe({
-      next: ({ products, categories }) => {
-        const active = products.filter((p) => p.status);
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: ({ maxPrice, categories }) => {
         this.categories = categories;
-        this.products$.next(active);
+        this.maxLimit = Math.ceil(maxPrice / 1000) * 1000;
         this.resetFilters();
-        this.loading = false;
+        combineLatest([this.filters$, this.search$, this.sort$]).pipe(
+          switchMap(([filters, search, sort]) => {
+            this.loading = true;
+            this.error = '';
+            return this.productService.searchProducts(search, filters, sort).pipe(
+              catchError(() => {
+                this.error = 'Unable to load products.';
+                return of([] as Product[]);
+              })
+            );
+          }),
+          takeUntilDestroyed(this.destroyRef)
+        ).subscribe(products => {
+          this.products$.next(products);
+          this.loading = false;
+        });
       },
       error: () => {
         this.error = 'Unable to load products.';
         this.loading = false;
-      },
+      }
     });
   }
 
-  private currentMax(): number {
-    const prices = this.products$.value.map((p) => p.price);
-    return prices.length ? Math.ceil(Math.max(...prices) / 1000) * 1000 : 0;
-  }
+  private currentMax(): number { return this.maxLimit; }
 
   categoryName(id: number): string {
     return this.categories.find((c) => c.categoryId === id)?.name ?? '';

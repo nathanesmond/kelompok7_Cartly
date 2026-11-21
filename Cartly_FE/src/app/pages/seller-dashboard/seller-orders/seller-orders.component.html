@@ -1,2 +1,2 @@
-<app-orders-list mode="seller" [orders]="orders" [isLoading]="isLoading" [errorMessage]="errorMessage">
+<app-orders-list mode="seller" [orders]="orders" [categories]="categories" (filtersChange)="loadOrders($event)" [isLoading]="isLoading" [errorMessage]="errorMessage">
 </app-orders-list>

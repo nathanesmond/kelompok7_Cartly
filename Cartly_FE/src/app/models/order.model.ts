@@ -13,6 +13,7 @@ export interface OrderHistoryItem {
 export interface OrderHistory {
     orderId: number;
     orderNumber: number;
+    paymentId: number | null;
     orderDate: string;
 
     status: string;
@@ -27,3 +28,11 @@ export interface OrderHistory {
 }
 
 export type OrdersMode = 'buyer' | 'seller';
+
+export interface OrderFilters {
+    keyword?: string;
+    categoryId?: number;
+    status?: string;
+    startDate?: string;
+    endDate?: string;
+}

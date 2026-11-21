@@ -6,12 +6,14 @@ namespace Cartly_BE.Services
 {
     public class UserService : IUserService
     {
+        private readonly MembershipService _membershipService;
         private readonly IRepository<User> _userRepository;
         private readonly IRepository<Cart> _cartRepository;
         private readonly IRepository<Order> _orderRepository;
 
-        public UserService(IRepository<User> userRepository, IRepository<Order> orderRepository, IRepository<Cart> cartRepository)
+        public UserService(IRepository<User> userRepository, IRepository<Order> orderRepository, IRepository<Cart> cartRepository, MembershipService membershipService)
         {
+            _membershipService = membershipService;
             _userRepository = userRepository;
             _cartRepository = cartRepository;
             _orderRepository = orderRepository; 
@@ -101,6 +103,7 @@ namespace Cartly_BE.Services
                 address = user.address,
                 phone = user.phone,
                 birthDate = user.birthDate,
+                membership = _membershipService.GetSummary(user),
                 membershipTier = user.MembershipTier,
                 yearlySpending = user.YearlySpending
             };

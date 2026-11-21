@@ -184,6 +184,11 @@
                 </div>
 
 
+                <p class="small text-secondary">
+                    Current discount: {{ membership.discountRate * 100 }}%, capped at
+                    {{ membership.discountLimit | currency:'IDR':'symbol':'1.0-0' }} per order.
+                </p>
+
                 <!-- Total Yearly Spending -->
                 <div class="mb-4">
 

@@ -1,5 +1,6 @@
 ﻿
 using Cartly_BE.Services;
+using Cartly_BE.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -32,7 +33,7 @@ namespace Cartly_BE.Controllers
         }
 
         [HttpGet("mine")]
-        public async Task<IActionResult> GetBuyerOrders()
+        public async Task<IActionResult> GetBuyerOrders([FromQuery] OrderSearchRequest request)
         {
             var userId = GetCurrentUserId();
 
@@ -40,13 +41,13 @@ namespace Cartly_BE.Controllers
                 return Unauthorized();
 
             var orders = await _checkoutService
-                .GetBuyerOrdersAsync(userId.Value);
+                .GetBuyerOrdersAsync(userId.Value, request);
 
             return Ok(orders);
         }
 
         [HttpGet("seller")]
-        public async Task<IActionResult> GetSellerOrders()
+        public async Task<IActionResult> GetSellerOrders([FromQuery] OrderSearchRequest request)
         {
             var userId = GetCurrentUserId();
 
@@ -54,7 +55,7 @@ namespace Cartly_BE.Controllers
                 return Unauthorized();
 
             var orders = await _checkoutService
-                .GetSellerOrdersAsync(userId.Value);
+                .GetSellerOrdersAsync(userId.Value, request);
 
             return Ok(orders);
         }

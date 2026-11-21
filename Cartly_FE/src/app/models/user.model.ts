@@ -1,5 +1,6 @@
 
 export interface User {
+    membership: Membership;
     userId: number;
     name: string;
     email: string;
@@ -18,4 +19,15 @@ export interface UserUpdateRequest {
     phone: string;
     address: string;
     birthDate: string;
+}
+
+export interface Membership {
+    tier: string;
+    spending: number;
+    discountRate: number;
+    discountLimit: number;
+    nextTier: string | null;
+    nextTierMinimum: number | null;
+    remaining: number;
+    progress: number;
 }

@@ -1,6 +1,71 @@
 :root {
     --cartly-primary: #d4420a;
     --cartly-primary-hover: #b83709;
+    --cartly-primary-rgb: 212, 66, 10;
+    --cartly-primary-hover-rgb: 184, 55, 9;
+
+    /* Bootstrap utilities, links, badges and shared focus states. */
+    --bs-primary: var(--cartly-primary);
+    --bs-primary-rgb: var(--cartly-primary-rgb);
+    --bs-primary-text-emphasis: var(--cartly-primary-hover);
+    --bs-primary-bg-subtle: #fff0e6;
+    --bs-primary-border-subtle: #f3c2ae;
+    --bs-link-color: var(--cartly-primary);
+    --bs-link-color-rgb: var(--cartly-primary-rgb);
+    --bs-link-hover-color: var(--cartly-primary-hover);
+    --bs-link-hover-color-rgb: var(--cartly-primary-hover-rgb);
+    --bs-focus-ring-color: rgba(var(--cartly-primary-rgb), .25);
+}
+
+.btn-primary,
+.btn-outline-primary,
+.btn-link {
+    --bs-btn-focus-shadow-rgb: var(--cartly-primary-rgb);
+}
+
+.btn-outline-primary {
+    --bs-btn-disabled-color: var(--cartly-primary);
+    --bs-btn-disabled-border-color: var(--cartly-primary);
+}
+
+.btn-link {
+    --bs-btn-active-color: var(--cartly-primary-hover);
+}
+
+.pagination {
+    --bs-pagination-active-bg: var(--cartly-primary);
+    --bs-pagination-active-border-color: var(--cartly-primary);
+    --bs-pagination-focus-box-shadow: 0 0 0 .25rem rgba(var(--cartly-primary-rgb), .25);
+}
+
+.nav-pills {
+    --bs-nav-pills-link-active-bg: var(--cartly-primary);
+}
+
+.progress {
+    --bs-progress-bar-bg: var(--cartly-primary);
+}
+
+.form-select:focus {
+    border-color: var(--cartly-primary);
+    box-shadow: 0 0 0 .25rem rgba(var(--cartly-primary-rgb), .25);
+}
+
+.form-select.is-invalid:focus {
+    border-color: var(--bs-danger);
+    box-shadow: 0 0 0 .25rem rgba(var(--bs-danger-rgb), .25);
+}
+
+.form-range:focus::-moz-range-thumb {
+    box-shadow: 0 0 0 .25rem rgba(var(--cartly-primary-rgb), .25);
+}
+
+.form-range::-webkit-slider-thumb:active {
+    background: var(--cartly-primary-hover);
+}
+
+.form-range::-moz-range-thumb:active {
+    background: var(--cartly-primary-hover);
 }
 
 /* Cartly brand utilities */

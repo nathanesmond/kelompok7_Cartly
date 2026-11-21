@@ -13,18 +13,20 @@ namespace Cartly_BE.Services
         private readonly IRepository<CartItem> _cartItemRepository;
         private readonly IRepository<Product> _productRepository;
         private readonly CartlyDbContext _context;
+        private readonly MembershipService _membershipService;
 
         public CartService(
             IRepository<Cart> cartRepository,
             IRepository<CartItem> cartItemRepository, 
             IRepository<Product> productRepository, 
-            CartlyDbContext context
+            CartlyDbContext context, MembershipService membershipService
         )
         {
             _cartRepository = cartRepository;
             _cartItemRepository = cartItemRepository;
             _productRepository = productRepository;
             _context = context;
+            _membershipService = membershipService;
         }
 
         public async Task<CartResponse> GetCartAsync(long userId)
@@ -34,13 +36,18 @@ namespace Cartly_BE.Services
                 .ThenInclude(ci => ci.Product)
                 .FirstOrDefaultAsync(c => c.userId == userId);
 
+            var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.userId == userId)
+                ?? throw new NotFoundException("User not found.");
+            var membership = _membershipService.GetSummary(user);
             if ( cart == null )
             {
-                return new CartResponse();
+                return new CartResponse { membership = membership };
             }
 
             var items = cart.CartItems.Select(ci => new CartItemResponse
             {
+               stock = ci.Product!.stock,
+               status = ci.Product.status,
                cartItemId = ci.cartItemId,
                productId = ci.productId,
                productName = ci.Product!.name,
@@ -50,8 +57,13 @@ namespace Cartly_BE.Services
                subtotal = ci.Product.price * ci.quantity,
             }).ToList();
 
+            var subtotal = items.Sum(i => i.subtotal);
+            var discount = _membershipService.CalculateDiscount(subtotal, user.MembershipTier);
             return new CartResponse
             {
+                membership = membership,
+                discount = discount,
+                totalAmount = subtotal - discount,
                 cartId = cart.cartId,
                 items = items,
                 totalItems = items.Sum(i => i.quantity),
@@ -92,16 +104,13 @@ namespace Cartly_BE.Services
                     && ci.productId == request.productId
                 );
 
-            int newQuantity = request.quantity;
-
+            long newQuantity = (long)request.quantity + (cartItem?.quantity ?? 0);
             if (newQuantity > product.stock)
-            {
-                throw new ConflictException("Insufficient product stock");
-            }
+                throw new ConflictException("Insufficient product stock.");
 
             if (cartItem != null)
             {
-                newQuantity += cartItem.quantity;
+                cartItem.quantity = (int)newQuantity;
             }
             else
             {
@@ -109,7 +118,7 @@ namespace Cartly_BE.Services
                 {
                     cartId = cart.cartId,
                     productId = request.productId,
-                    quantity = newQuantity
+                    quantity = (int)newQuantity
                 };
                 await _context.CartItems.AddAsync(cartItem);
             }
@@ -135,7 +144,10 @@ namespace Cartly_BE.Services
                 throw new NotFoundException("Cart item not found.");
             }
 
-            if (request.quantity > cartItem.Product!.stock)
+            if (cartItem.Product == null || !cartItem.Product.status)
+                throw new ConflictException("Product is unavailable.");
+
+            if (request.quantity > cartItem.Product.stock)
             {
                 throw new ConflictException("Insufficient product stock.");
             }

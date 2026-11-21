@@ -1,9 +1,9 @@
 
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { OrderHistory } from '../models/order.model';
+import { OrderHistory, OrderFilters } from '../models/order.model';
 
 @Injectable({
   providedIn: 'root'
@@ -15,15 +15,23 @@ export class OrderService {
   private readonly apiUrl =
     'https://localhost:7140/api/orders';
 
-  getBuyerOrders(): Observable<OrderHistory[]> {
+  private getParams(filters: OrderFilters): HttpParams {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(filters)) {
+      if (value !== undefined && value !== '') params = params.set(key, value);
+    }
+    return params;
+  }
+
+  getBuyerOrders(filters: OrderFilters = {}): Observable<OrderHistory[]> {
     return this.http.get<OrderHistory[]>(
-      `${this.apiUrl}/mine`
+      `${this.apiUrl}/mine`, { params: this.getParams(filters) }
     );
   }
 
-  getSellerOrders(): Observable<OrderHistory[]> {
+  getSellerOrders(filters: OrderFilters = {}): Observable<OrderHistory[]> {
     return this.http.get<OrderHistory[]>(
-      `${this.apiUrl}/seller`
+      `${this.apiUrl}/seller`, { params: this.getParams(filters) }
     );
   }
 }

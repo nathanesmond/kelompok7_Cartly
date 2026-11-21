@@ -2,6 +2,9 @@
 {
     public class CartResponse
     {
+        public MembershipResponse membership { get; set; } = new();
+        public decimal discount { get; set; }
+        public decimal totalAmount { get; set; }
         public long cartId {  get; set; }
         public List<CartItemResponse> items { get; set; } = new List<CartItemResponse>();
         public int totalItems { get; set; }

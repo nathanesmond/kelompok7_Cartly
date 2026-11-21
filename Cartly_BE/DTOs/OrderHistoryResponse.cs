@@ -3,6 +3,7 @@ namespace Cartly_BE.DTOs
 {
     public class OrderHistoryResponse
     {
+        public long? paymentId { get; set; }
         public long orderId { get; set; }
         public int orderNumber { get; set; }
         public DateTime orderDate { get; set; }
