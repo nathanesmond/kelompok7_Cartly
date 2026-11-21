@@ -1,1 +1,172 @@
-<p>checkout works!</p>
+<div class="container py-5">
+  <div class="mb-4">
+    <h2 class="fw-bold">Checkout</h2>
+    <p class="text-muted mb-0">Periksa pesanan dan pilih metode pembayaran.</p>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="text-center py-5">
+    <div class="spinner-border" role="status"></div>
+    <p class="mt-3 text-muted">Memuat keranjang...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="!isLoading && errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Checkout Content -->
+  <div *ngIf="!isLoading && cart" class="row g-4">
+    <!-- Order Details -->
+    <div class="col-lg-8">
+      <!-- Products -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-4">Produk Pesanan</h5>
+
+          <div
+            *ngFor="let item of cart.items"
+            class="d-flex align-items-center gap-3 mb-3"
+          >
+            <img
+              [src]="item.image"
+              [alt]="item.productName"
+              width="80"
+              height="80"
+              class="rounded object-fit-cover"
+            />
+
+            <div class="flex-grow-1">
+              <h6 class="fw-semibold mb-1">
+                {{ item.productName }}
+              </h6>
+              <p class="text-muted small mb-1">
+                {{ item.quantity }} ×
+                {{ item.price | currency: "IDR" : "Rp" : "1.0-0" : "id-ID" }}
+              </p>
+            </div>
+
+            <div class="fw-semibold">
+              {{ item.subtotal | currency: "IDR" : "Rp" : "1.0-0" : "id-ID" }}
+            </div>
+          </div>
+
+          <div *ngIf="cart.items.length === 0" class="text-center py-4">
+            <p class="text-muted mb-3">Keranjang masih kosong.</p>
+            <a routerLink="/cart" class="btn btn-outline-secondary">
+              Kembali ke Keranjang
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Method -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-3">Metode Pembayaran</h5>
+
+          <div class="form-check border rounded p-3 mb-3">
+            <input
+              class="form-check-input"
+              type="radio"
+              name="paymentMethod"
+              id="cash"
+              [checked]="selectedPaymentMethod === 'CASH'"
+              (change)="selectPaymentMethod('CASH')"
+            />
+            <label class="form-check-label fw-semibold" for="cash">
+              Cash
+              <div class="small text-muted fw-normal">Pembayaran tunai</div>
+            </label>
+          </div>
+
+          <div class="form-check border rounded p-3 mb-3">
+            <input
+              class="form-check-input"
+              type="radio"
+              name="paymentMethod"
+              id="transfer"
+              [checked]="selectedPaymentMethod === 'TRANSFER'"
+              (change)="selectPaymentMethod('TRANSFER')"
+            />
+            <label class="form-check-label fw-semibold" for="transfer">
+              Transfer
+              <div class="small text-muted fw-normal">
+                Pembayaran melalui transfer bank
+              </div>
+            </label>
+          </div>
+
+          <div class="form-check border rounded p-3">
+            <input
+              class="form-check-input"
+              type="radio"
+              name="paymentMethod"
+              id="ewallet"
+              [checked]="selectedPaymentMethod === 'E_WALLET'"
+              (change)="selectPaymentMethod('E_WALLET')"
+            />
+            <label class="form-check-label fw-semibold" for="ewallet">
+              E-Wallet
+              <div class="small text-muted fw-normal">
+                Pembayaran melalui dompet digital
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-4">Ringkasan Pesanan</h5>
+
+          <div class="d-flex justify-content-between mb-3">
+            <span class="text-muted">Total Produk</span>
+            <span>{{ cart.totalItems }}</span>
+          </div>
+
+          <div class="d-flex justify-content-between mb-3">
+            <span class="text-muted">Subtotal</span>
+            <span>
+              {{ cart.totalPrice | currency: "IDR" : "Rp" : "1.0-0" : "id-ID" }}
+            </span>
+          </div>
+
+          <div class="d-flex justify-content-between mb-3">
+            <span class="text-muted">Diskon Membership</span>
+            <span class="text-muted small">Dihitung saat checkout</span>
+          </div>
+
+          <hr />
+
+          <div class="d-flex justify-content-between fw-bold mb-4">
+            <span>Total sementara</span>
+            <span>
+              {{ cart.totalPrice | currency: "IDR" : "Rp" : "1.0-0" : "id-ID" }}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-primary w-100"
+            [disabled]="cart.items.length === 0 || isSubmitting"
+            (click)="checkout()"
+          >
+            <span
+              *ngIf="isSubmitting"
+              class="spinner-border spinner-border-sm me-2"
+            ></span>
+            {{ isSubmitting ? "Memproses..." : "Buat Pesanan" }}
+          </button>
+
+          <a routerLink="/cart" class="btn btn-outline-secondary w-100 mt-2">
+            Kembali ke Keranjang
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
