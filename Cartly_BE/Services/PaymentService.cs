@@ -1,4 +1,5 @@
-﻿using Cartly_BE.Data;
+using Cartly_BE.Data;
+using Cartly_BE.DTOs;
 using Cartly_BE.Exceptions;
 using Cartly_BE.Models;
 using Microsoft.EntityFrameworkCore;
@@ -59,6 +60,67 @@ namespace Cartly_BE.Services
         {
             _context = context;
             _membershipService = membershipService;
+        }
+
+        public async Task<PaymentDetailResponse> GetPaymentDetailAsync(
+            long userId,
+            long paymentId)
+        {
+            var payment = await _context.Payments
+                .Include(p => p.Order)
+                    .ThenInclude(o => o!.OrderItems)
+                .Include(p => p.Order)
+                    .ThenInclude(o => o!.User)
+                .FirstOrDefaultAsync(p => p.paymentId == paymentId);
+
+            if (payment == null || payment.Order == null)
+            {
+                throw new NotFoundException("Payment not found.");
+            }
+
+            if (payment.Order.userId != userId)
+            {
+                throw new NotFoundException("Payment not found.");
+            }
+
+            var order = payment.Order;
+            var user = order.User;
+
+            if (user == null)
+            {
+                throw new NotFoundException("User not found.");
+            }
+
+            return new PaymentDetailResponse
+            {
+                paymentId = payment.paymentId,
+
+                orderId = order.orderId,
+                orderNumber = order.orderNumber,
+                orderDate = order.orderDate,
+
+                membershipTier = user.MembershipTier.ToString(),
+
+                subTotal = order.subTotal,
+                discount = order.discount,
+                totalAmount = order.totalAmount,
+
+                orderStatus = order.status.ToString(),
+
+                paymentMethod = payment.paymentMethod,
+                paymentAmount = payment.amount,
+                paymentDate = payment.paymentDate,
+                paymentStatus = payment.status.ToString(),
+
+                items = order.OrderItems.Select(item => new PaymentItemResponse
+                {
+                    productId = item.productId,
+                    productName = item.productName,
+                    price = item.price,
+                    quantity = item.quantity,
+                    subTotal = item.subTotal
+                }).ToList()
+            };
         }
 
         public async Task<bool> ConfirmPaymentAsync(long userId, long paymentId)

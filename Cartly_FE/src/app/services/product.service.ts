@@ -12,8 +12,6 @@ import { Product, ProductCreateRequest, ProductUpdateRequest } from '../models/p
 export class ProductService {
 
     private http = inject(HttpClient);
-
-    // Replace with your ASP.NET Core backend URL
     private apiUrl = 'https://localhost:7140/api/products';
 
     getAllProducts(): Observable<Product[]> {
