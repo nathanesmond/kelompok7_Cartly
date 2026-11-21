@@ -20,84 +20,85 @@ import { EditProductComponent } from './pages/seller-dashboard/edit-product/edit
 import { SellerOrdersComponent } from './pages/seller-dashboard/seller-orders/seller-orders.component';
 
 export const routes: Routes = [
-    {
-        path: "",
-        redirectTo: "home", pathMatch: "full"
-    },
-    {
-        path: "home",
-        component: HomeComponent,
-    },
-    {
-        path: "login",
-        component: LoginComponent,
-        canActivate: [guestGuard]
-    },
-    {
-        path: "register",
-        component: RegisterComponent,
-        canActivate: [guestGuard]
-    },
-    {
-        path: "products",
-        component: ProductsComponent,
-    },
-    {
-        path: "products/:id",
-        component: ProductDetailsComponent
-    },
-    {
-        path: "cart",
-        component: CartComponent,
-        canActivate: [authGuard]
-    },
-    {
-        path: "checkout",
-        component: CheckoutComponent,
-        canActivate: [authGuard]
-    },
+  {
+    path: '',
+    redirectTo: 'home',
+    pathMatch: 'full',
+  },
+  {
+    path: 'home',
+    component: HomeComponent,
+  },
+  {
+    path: 'login',
+    component: LoginComponent,
+    canActivate: [guestGuard],
+  },
+  {
+    path: 'register',
+    component: RegisterComponent,
+    canActivate: [guestGuard],
+  },
+  {
+    path: 'products',
+    component: ProductsComponent,
+  },
+  {
+    path: 'products/:id',
+    component: ProductDetailsComponent,
+  },
+  {
+    path: 'cart',
+    component: CartComponent,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'checkout',
+    component: CheckoutComponent,
+    canActivate: [authGuard],
+  },
 
-    {
-        path: 'profile',
-        component: ProfileComponent,
-        canActivate: [authGuard],
-        children: [
-            { path: '', pathMatch: 'full', component: OverviewComponent },
-            { path: 'orders', component: OrdersComponent },
-            { path: 'edit', component: EditProfileComponent }
-        ]
-    }
-    ,
+  {
+    path: 'profile',
+    component: ProfileComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: '', pathMatch: 'full', component: OverviewComponent },
+      { path: 'orders', component: OrdersComponent },
+      { path: 'edit', component: EditProfileComponent },
+    ],
+  },
 
-    {
-        path: 'sell',
-        component: SellerDashboardComponent,
-        children: [
-            {
-                path: '',
-                pathMatch: 'full',
-                redirectTo: 'products'
-            },
-            {
-                path: 'products',
-                component: SellerProductsComponent
-            },
-            {
-                path: 'products/add',
-                component: AddProductComponent
-            },
-            {
-                path: 'products/:id/edit',
-                component: EditProductComponent
-            },
-            {
-                path: 'orders',
-                component: SellerOrdersComponent
-            }
-        ]
-    },
-    {
-        path: '**',
-        component: NotFoundComponent
-    },
+  {
+    path: 'sell',
+    component: SellerDashboardComponent,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'products',
+      },
+      {
+        path: 'products',
+        component: SellerProductsComponent,
+      },
+      {
+        path: 'products/add',
+        component: AddProductComponent,
+      },
+      {
+        path: 'products/:id/edit',
+        component: EditProductComponent,
+      },
+      {
+        path: 'orders',
+        component: SellerOrdersComponent,
+      },
+    ],
+  },
+  {
+    path: '**',
+    component: NotFoundComponent,
+  },
 ];
