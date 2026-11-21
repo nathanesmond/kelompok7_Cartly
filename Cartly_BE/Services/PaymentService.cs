@@ -11,7 +11,7 @@ namespace Cartly_BE.Services
         private readonly CartlyDbContext _context;
         private readonly MembershipService _membershipService;
 
-        private void ValidatePaymentOwnership(Payment payment, long userId)
+        private void ValidatePaymentOwnership(payment payment, long userId)
         {
             if (payment == null || payment.Order == null ||
                 payment.Order.userId != userId)
