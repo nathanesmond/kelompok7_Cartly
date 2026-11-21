@@ -1,9 +1,12 @@
 <section class="container py-5">
 
-  <ng-container *ngIf="vm$ | async as vm">
+  <p *ngIf="loading" class="text-secondary">Loading products...</p>
+  <div *ngIf="error" class="alert alert-danger rounded-3">{{ error }}</div>
+
+  <ng-container *ngIf="products$ | async as list">
 
     <h1 class="display-5 fw-bold mb-1">All products</h1>
-    <p class="text-secondary small mb-4">{{ vm.list.length }} pieces</p>
+    <p class="text-secondary small mb-4">{{ list.length }} pieces</p>
 
     <div class="row g-3 mb-3">
       <div class="col-12 col-md">
@@ -23,22 +26,22 @@
     </div>
 
     <div class="d-flex flex-wrap align-items-center gap-2 mb-4"
-         *ngIf="vm.filters.categoryIds.length || vm.filters.maxPrice < vm.maxLimit || vm.filters.inStock || vm.filters.madeToOrder">
+         *ngIf="filters.categoryIds.length || filters.maxPrice < maxLimit || filters.inStock || filters.madeToOrder">
 
-      <button *ngFor="let id of vm.filters.categoryIds" type="button"
+      <button *ngFor="let id of filters.categoryIds" type="button"
               class="btn btn-primary btn-sm rounded-2" (click)="removeCategory(id)">
         {{ categoryName(id) }} &times;
       </button>
 
-      <button *ngIf="vm.filters.maxPrice < vm.maxLimit" type="button"
+      <button *ngIf="filters.maxPrice < maxLimit" type="button"
               class="btn btn-primary btn-sm rounded-2" (click)="resetPrice()">
-        Under {{ vm.filters.maxPrice | currency:'IDR':'symbol':'1.0-0' }} &times;
+        Under {{ filters.maxPrice | currency:'IDR':'symbol':'1.0-0' }} &times;
       </button>
 
-      <button *ngIf="vm.filters.inStock" type="button"
+      <button *ngIf="filters.inStock" type="button"
               class="btn btn-primary btn-sm rounded-2" (click)="clearStock()">In stock &times;</button>
 
-      <button *ngIf="vm.filters.madeToOrder" type="button"
+      <button *ngIf="filters.madeToOrder" type="button"
               class="btn btn-primary btn-sm rounded-2" (click)="clearMadeToOrder()">Made to order &times;</button>
 
       <button type="button" class="btn btn-link btn-sm text-dark text-decoration-none" (click)="clearAll()">
@@ -46,23 +49,20 @@
       </button>
     </div>
 
-    <p *ngIf="loading" class="text-secondary">Loading products...</p>
-    <div *ngIf="error" class="alert alert-danger rounded-3">{{ error }}</div>
-
-    <div *ngIf="!loading && !error" class="row g-4">
+    <div class="row g-4">
 
       <div class="col-12 col-lg-3">
         <app-product-filters
           [categories]="categories"
-          [filters]="vm.filters"
-          [maxLimit]="vm.maxLimit"
+          [filters]="filters"
+          [maxLimit]="maxLimit"
           (filtersChange)="onFiltersChange($event)"
           (reset)="resetFilters()" />
       </div>
 
       <div class="col-12 col-lg-9">
-        <div *ngIf="vm.list.length; else empty" class="row g-4">
-          <div *ngFor="let p of vm.list; trackBy: trackById" class="col-6 col-md-4">
+        <div *ngIf="list.length; else empty" class="row g-4">
+          <div *ngFor="let p of list; trackBy: trackById" class="col-6 col-md-4">
             <app-product-card [product]="p" [categoryName]="categoryName(p.categoryId)" />
           </div>
         </div>

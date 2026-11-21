@@ -99,12 +99,6 @@ namespace Cartly_BE.Controllers
             });
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllProducts()
-        {
-            var products = await _productService.getAllAsync();
-            return Ok(products);
-        }
 
         [HttpGet("{id:long}")]
         public async Task<IActionResult> GetAllProductById(long id)
@@ -128,13 +122,20 @@ namespace Cartly_BE.Controllers
             return Ok(products);
         }
 
-        [HttpGet("category/{categoryId:long}")]
-        public async Task<IActionResult> GetByCategory(long categoryId)
+        [HttpGet]
+        public async Task<IActionResult> GetProducts([FromQuery] ProductQueryRequest query)
         {
-            var products = await _productService.GetByCategoryAsync(categoryId);
-
+            var products = await _productService.GetFilteredAsync(query);
             return Ok(products);
         }
+
+        [HttpGet("price-range")]
+        public async Task<IActionResult> GetPriceRange()
+        {
+            var max = await _productService.GetMaxPriceAsync();
+            return Ok(new { maxPrice = max });
+        }
+
 
         [Authorize]
         [HttpGet("mine")]
@@ -172,12 +173,6 @@ namespace Cartly_BE.Controllers
         }
 
 
-        [HttpGet("search")]
-        public async Task<IActionResult> Search([FromQuery] string keyword)
-        {
-            var products = await _productService.SearchAsync(keyword);
-            return Ok(products);
-        }
 
         [Authorize]
         [HttpPost]

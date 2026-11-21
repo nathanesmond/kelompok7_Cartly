@@ -72,6 +72,7 @@ export const routes: Routes = [
     {
         path: 'sell',
         component: SellerDashboardComponent,
+        canActivate: [authGuard],
         children: [
             {
                 path: '',
@@ -94,7 +95,7 @@ export const routes: Routes = [
                 path: 'orders',
                 component: SellerOrdersComponent
             }
-        ]
+        ],
     },
     {
         path: '**',
