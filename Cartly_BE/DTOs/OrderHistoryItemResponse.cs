@@ -3,6 +3,7 @@ namespace Cartly_BE.DTOs
 {
     public class OrderHistoryItemResponse
     {
+        public bool isShipped { get; set; }
         public long orderItemId { get; set; }
         public long orderId { get; set; }
         public long productId { get; set; }

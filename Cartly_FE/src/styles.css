@@ -17,6 +17,20 @@
     --bs-focus-ring-color: rgba(var(--cartly-primary-rgb), .25);
 }
 
+/* Shared spacing keeps storefront and dashboard pages aligned. */
+.page-spacing {
+    padding-top: clamp(2rem, 4vw, 3rem);
+    padding-bottom: clamp(3rem, 5vw, 4rem);
+}
+
+.home-section {
+    padding-block: clamp(2rem, 4vw, 3rem);
+}
+
+#categories {
+    scroll-margin-top: 6rem;
+}
+
 .btn-primary,
 .btn-outline-primary,
 .btn-link {

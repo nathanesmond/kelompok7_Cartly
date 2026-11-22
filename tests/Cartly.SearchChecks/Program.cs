@@ -57,3 +57,18 @@ if (membership.CalculateDiscount(10_000_000m, MembershipTier.GOLD) != 150_000m |
     membership.CalculateDiscount(1_000_000m, MembershipTier.BRONZE) != 0m)
     throw new Exception("Membership discount or cap failed.");
 Console.WriteLine("PASS membership boundaries, summary and discount cap");
+
+var platinumSummary = membership.GetSummary(new User
+{
+    MembershipTier = MembershipTier.PLATINUM,
+    YearlySpending = 100_000_000m
+});
+if (platinumSummary.discountRate != 0.20m || platinumSummary.discountLimit != 150_000m ||
+    membership.CalculateDiscount(500_000m, MembershipTier.PLATINUM) != 100_000m ||
+    membership.CalculateDiscount(750_000m, MembershipTier.PLATINUM) != 150_000m ||
+    membership.CalculateDiscount(2_000_000m, MembershipTier.PLATINUM) != 150_000m)
+    throw new Exception("Platinum 20% discount, API summary or cap failed.");
+Console.WriteLine("PASS Platinum 20% summary and discounts below, at and above the cap");
+
+if (args.Length == 2 && args[0] == "--shipment-checks")
+    await ShipmentChecks.RunAsync(args[1]);

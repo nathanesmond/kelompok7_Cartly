@@ -1,4 +1,4 @@
-<section class="container py-4">
+<section class="container page-spacing">
 
   <p *ngIf="loading" class="text-secondary">Loading product...</p>
 
@@ -10,7 +10,7 @@
       <span class="fw-semibold text-dark">{{ product.name }}</span>
     </nav>
 
-    <div class="row g-5">
+    <div class="row g-4 g-lg-5">
 
       <div class="col-12 col-md-6">
         <div class="ratio ratio-1x1 rounded-3 overflow-hidden">
@@ -25,7 +25,7 @@
 
         <p class="text-secondary mb-4">{{ product.description }}</p>
 
-        <div class="d-flex gap-5 mb-4">
+        <div class="d-flex flex-wrap gap-4 mb-4">
           <div>
             <p class="small text-secondary mb-1">Stock</p>
             <p class="fw-semibold mb-0">

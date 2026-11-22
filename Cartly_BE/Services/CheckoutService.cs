@@ -192,6 +192,37 @@ namespace Cartly_BE.Services
         }
 
 
+        public async Task ConfirmShipmentAsync(long sellerId, long orderId)
+        {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            // Serialize updates for an order so concurrent sellers cannot miss the final shipment.
+            var order = await _context.Orders
+                .FromSqlInterpolated($"SELECT * FROM \"Orders\" WHERE \"orderId\" = {orderId} FOR UPDATE")
+                .FirstOrDefaultAsync();
+            if (order == null) throw new NotFoundException("Order not found.");
+            var items = await _context.OrderItems.Include(i => i.Product)
+                .Where(i => i.orderId == orderId).ToListAsync();
+            var sellerItems = items.Where(i => i.Product?.userId == sellerId).ToList();
+            if (sellerItems.Count == 0) throw new NotFoundException("Order not found.");
+            if (order.status != OrderStatus.PACKAGED || sellerItems.All(i => i.isShipped))
+                throw new ConflictException("Only packaged items can be marked as shipped.");
+
+            foreach (var item in sellerItems) item.isShipped = true;
+            if (items.All(i => i.isShipped)) order.status = OrderStatus.SHIPPED;
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+        }
+
+        public async Task ConfirmReceivedAsync(long userId, long orderId)
+        {
+            var query = _context.Orders.Where(o => o.orderId == orderId && o.userId == userId);
+            if (!await query.AnyAsync()) throw new NotFoundException("Order not found.");
+            var updated = await query.Where(o => o.status == OrderStatus.SHIPPED)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(o => o.status, OrderStatus.DELIVERED));
+            if (updated == 0)
+                throw new ConflictException("Only shipped orders can be confirmed as received.");
+        }
+
         private IQueryable<Order> ApplyOrderFilters(IQueryable<Order> query, OrderSearchRequest request, long? sellerId = null)
         {
             if (request.startDate > request.endDate)
@@ -200,7 +231,18 @@ namespace Cartly_BE.Services
             {
                 if (!Enum.IsDefined(request.status.Value))
                     throw new BadRequestException("Invalid order status.");
-                query = query.Where(o => o.status == request.status.Value);
+                if (sellerId.HasValue && (request.status == OrderStatus.PACKAGED || request.status == OrderStatus.SHIPPED))
+                {
+                    var unshippedOrderIds = from item in _context.OrderItems
+                                            join product in _context.Products on item.productId equals product.productId
+                                            where product.userId == sellerId.Value && !item.isShipped
+                                            select item.orderId;
+                    query = request.status == OrderStatus.PACKAGED
+                        ? query.Where(o => o.status == OrderStatus.PACKAGED && unshippedOrderIds.Contains(o.orderId))
+                        : query.Where(o => o.status == OrderStatus.SHIPPED ||
+                            (o.status == OrderStatus.PACKAGED && !unshippedOrderIds.Contains(o.orderId)));
+                }
+                else query = query.Where(o => o.status == request.status.Value);
             }
             if (request.startDate.HasValue)
             {
@@ -263,6 +305,7 @@ namespace Cartly_BE.Services
             var items = await itemsQuery
                 .Select(x => new OrderHistoryItemResponse
                 {
+                    isShipped = x.item.isShipped,
                     orderItemId = x.item.orderItemId,
                     orderId = x.item.orderId,
                     productId = x.item.productId,
@@ -327,7 +370,8 @@ namespace Cartly_BE.Services
                     orderNumber = order.orderNumber,
                     orderDate = order.orderDate,
 
-                    status = order.status.ToString(),
+                    status = sellerId.HasValue && order.status == OrderStatus.PACKAGED && orderItems.All(i => i.isShipped)
+                        ? OrderStatus.SHIPPED.ToString() : order.status.ToString(),
                     paymentId = sellerId.HasValue ? null : payment?.paymentId,
                     paymentStatus = payment?.status.ToString(),
                     paymentMethod = payment?.paymentMethod,

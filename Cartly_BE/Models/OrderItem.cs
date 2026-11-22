@@ -18,6 +18,7 @@ namespace Cartly_BE.Models
         public decimal price { get; set; }
         public int quantity { get; set; }   
         public decimal subTotal { get; set; }
+        public bool isShipped { get; set; }
         public DateTime createdAt { get; set; }
     }
 }

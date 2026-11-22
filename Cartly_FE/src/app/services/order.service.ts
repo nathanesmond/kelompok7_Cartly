@@ -23,6 +23,14 @@ export class OrderService {
     return params;
   }
 
+  confirmShipment(orderId: number): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(this.apiUrl + '/' + orderId + '/ship', {});
+  }
+
+  confirmReceived(orderId: number): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(this.apiUrl + '/' + orderId + '/receive', {});
+  }
+
   getBuyerOrders(filters: OrderFilters = {}): Observable<OrderHistory[]> {
     return this.http.get<OrderHistory[]>(
       `${this.apiUrl}/mine`, { params: this.getParams(filters) }
