@@ -32,6 +32,24 @@ namespace Cartly_BE.Controllers
                 : null;
         }
 
+        [HttpPost("{orderId:long}/ship")]
+        public async Task<IActionResult> ConfirmShipment(long orderId)
+        {
+            var userId = GetCurrentUserId();
+            if (userId == null) return Unauthorized();
+            await _checkoutService.ConfirmShipmentAsync(userId.Value, orderId);
+            return Ok(new { message = "Your items have been marked as shipped." });
+        }
+
+        [HttpPost("{orderId:long}/receive")]
+        public async Task<IActionResult> ConfirmReceived(long orderId)
+        {
+            var userId = GetCurrentUserId();
+            if (userId == null) return Unauthorized();
+            await _checkoutService.ConfirmReceivedAsync(userId.Value, orderId);
+            return Ok(new { message = "Order confirmed as received." });
+        }
+
         [HttpGet("mine")]
         public async Task<IActionResult> GetBuyerOrders([FromQuery] OrderSearchRequest request)
         {

@@ -1,11 +1,14 @@
 
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, DestroyRef } from '@angular/core';
 import {
   CurrencyPipe,
   DatePipe
 } from '@angular/common';
 import { Category } from '../../models/category.model';
 import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
+import { OrderService } from '../../services/order.service';
 import { FormsModule } from '@angular/forms';
 
 import {
@@ -30,6 +33,45 @@ export class OrdersListComponent {
 
   @Input() categories: Category[] = [];
   @Output() filtersChange = new EventEmitter<OrderFilters>();
+  @Output() orderUpdated = new EventEmitter<void>();
+  private orderService = inject(OrderService);
+  private destroyRef = inject(DestroyRef);
+  pendingConfirmation: OrderHistory | null = null;
+  updatingOrderId: number | null = null;
+  actionError = '';
+  actionMessage = '';
+
+  canConfirm(order: OrderHistory): boolean {
+    return this.mode === 'seller' ? order.status === 'PACKAGED' : order.status === 'SHIPPED';
+  }
+
+  requestConfirmation(order: OrderHistory): void {
+    if (this.updatingOrderId !== null || !this.canConfirm(order)) return;
+    this.pendingConfirmation = order;
+    this.actionError = '';
+    this.actionMessage = '';
+  }
+
+  confirmOrder(): void {
+    const order = this.pendingConfirmation;
+    if (!order || this.updatingOrderId !== null || !this.canConfirm(order)) return;
+    this.updatingOrderId = order.orderId;
+    const request = this.mode === 'seller'
+      ? this.orderService.confirmShipment(order.orderId)
+      : this.orderService.confirmReceived(order.orderId);
+    request.pipe(
+      finalize(() => this.updatingOrderId = null),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: result => {
+        this.pendingConfirmation = null;
+        this.actionMessage = result.message;
+        this.orderUpdated.emit();
+      },
+      error: error => this.actionError = error.error?.message ?? 'Unable to update this order.'
+    });
+  }
+
   selectedCategory = '';
 
   @Input() orders: OrderHistory[] = [];

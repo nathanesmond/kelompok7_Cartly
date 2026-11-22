@@ -66,6 +66,7 @@ namespace Cartly_BE.Services
             {
                 MembershipTier.SILVER => 0.05m,
                 MembershipTier.GOLD => 0.15m,
+                MembershipTier.PLATINUM => 0.20m,
                 _ => 0m
             };
         }

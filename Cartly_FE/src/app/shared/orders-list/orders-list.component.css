@@ -1,0 +1,9 @@
+:host { display: block; }
+.order-actions { border-bottom: 1px solid var(--bs-border-color); padding-bottom: 1rem; }
+.order-item-info { min-width: 0; overflow-wrap: anywhere; }
+.order-item-total { flex-shrink: 0; }
+@media (max-width: 575px) {
+  .order-item { flex-wrap: wrap; }
+  .order-item-info { flex-basis: calc(100% - 90px); }
+  .order-item-total { width: 100%; padding-left: 88px; text-align: left !important; }
+}

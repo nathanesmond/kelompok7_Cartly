@@ -136,6 +136,9 @@ namespace Cartly_BE.Migrations
                     b.Property<DateTime>("createdAt")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<bool>("isShipped")
+                        .HasColumnType("boolean");
+
                     b.Property<long>("orderId")
                         .HasColumnType("bigint");
 

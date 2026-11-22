@@ -62,6 +62,10 @@ export class OrdersComponent implements OnInit {
     });
   }
 
+  refreshOrders(): void {
+    this.filters$.next(this.filters$.value);
+  }
+
   loadOrders(filters: OrderFilters = {}): void {
     this.filters$.next(filters);
   }
