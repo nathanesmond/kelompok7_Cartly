@@ -41,8 +41,12 @@ export class AuthService {
   private readonly TOKEN_KEY = 'token';
   private readonly USER_KEY = 'user';
 
-  private userSubject = new BehaviorSubject<UserSummary | null>(this.loadUser());
+  private userSubject = new BehaviorSubject<UserSummary | null>(null);
   user$ = this.userSubject.asObservable();
+
+  constructor() {
+    this.userSubject.next(this.isLoggedIn() ? this.loadUser() : null);
+  }
 
   login(data: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, data).pipe(
@@ -50,7 +54,7 @@ export class AuthService {
         localStorage.setItem(this.TOKEN_KEY, res.token);
         localStorage.setItem(this.USER_KEY, JSON.stringify(res.user));
         this.userSubject.next(res.user);
-      })
+      }),
     );
   }
 
@@ -69,7 +73,22 @@ export class AuthService {
   }
 
   isLoggedIn(): boolean {
-    return !!this.getToken();
+    const token = this.getToken();
+    if (!token) return false;
+
+    try {
+      const payload = JSON.parse(
+        atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')),
+      );
+      if (payload.exp && payload.exp * 1000 < Date.now()) {
+        this.logout();
+        return false;
+      }
+      return true;
+    } catch {
+      this.logout();
+      return false;
+    }
   }
 
   private loadUser(): UserSummary | null {
