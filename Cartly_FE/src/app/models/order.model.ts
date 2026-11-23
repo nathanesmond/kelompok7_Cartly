@@ -4,6 +4,7 @@ export interface OrderHistoryItem {
     orderId: number;
     productId: number;
     productName: string;
+    sellerName: string;
     image: string;
     price: number;
     quantity: number;

@@ -16,6 +16,7 @@ export interface CheckoutResponse {
   items: {
     productId: number;
     productName: string;
+    sellerName: string;
     price: number;
     quantity: number;
     subTotal: number;

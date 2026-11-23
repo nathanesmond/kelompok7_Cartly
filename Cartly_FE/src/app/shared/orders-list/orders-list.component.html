@@ -224,6 +224,12 @@
                     <div class="fw-semibold">
                         {{ item.productName }}
                     </div>
+                    <p class="small text-secondary mb-3">
+                        Sold by:
+                        <span class="fw-semibold text-dark">
+                            {{ item.sellerName || 'Unknown seller' }}
+                        </span>
+                    </p>
 
                     <div class="small text-secondary">
                         Qty: {{ item.quantity }}
@@ -235,6 +241,13 @@
                     </div>
 
                 </div>
+
+                <p class="small text-secondary mb-0">
+                        Sold by:
+                        <span class="fw-semibold text-dark">
+                            {{ item.sellerName || 'Unknown seller' }}
+                        </span>
+                    </p>
 
                 <!-- Item subtotal -->
                 <div class="order-item-total fw-semibold text-end">

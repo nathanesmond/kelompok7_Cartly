@@ -80,7 +80,7 @@ export class CheckoutComponent implements OnInit {
           paymentId: result.paymentId, status: result.orderStatus, paymentStatus: result.paymentStatus,
           paymentMethod: result.paymentMethod, subTotal: result.subTotal, discount: result.discount,
           total: result.totalAmount,
-          items: result.items.map(item => ({ ...item, orderId: result.orderId, orderItemId: 0 }))
+          items: result.items.map(item => ({ ...item, orderId: result.orderId, orderItemId: 0, sellerName: item.sellerName ?? '' }))
         };
       },
       error: error => this.errorMessage = error.error?.message ?? 'Unable to place your order.'
@@ -98,7 +98,7 @@ export class CheckoutComponent implements OnInit {
           paymentId: result.paymentId, status: result.orderStatus, paymentStatus: result.paymentStatus,
           paymentMethod: result.paymentMethod, subTotal: result.subTotal, discount: result.discount,
           total: result.totalAmount,
-          items: result.items.map(item => ({ ...item, orderId: result.orderId, orderItemId: 0 }))
+          items: result.items.map(item => ({ ...item, orderId: result.orderId, orderItemId: 0, sellerName: item.sellerName }))
         };
         return this.paymentService.confirmPayment(result.paymentId);
       }),

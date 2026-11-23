@@ -9,6 +9,7 @@ namespace Cartly_BE.DTOs
         public long productId { get; set; }
 
         public string productName { get; set; } = string.Empty;
+        public string sellerName { get; set; } = string.Empty;
         public string image { get; set; } = string.Empty;
 
         public decimal price { get; set; }
