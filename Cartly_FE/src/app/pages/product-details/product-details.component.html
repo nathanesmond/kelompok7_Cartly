@@ -43,8 +43,14 @@
           <input type="number" class="form-control rounded-3 qty-input" min="1" [max]="product.stock"
                  [formControl]="qty" [class.is-invalid]="qty.invalid && qty.touched">
           <button type="button" class="btn btn-primary flex-grow-1 rounded-3 fw-semibold"
-                  [disabled]="product.stock <= 0 || qty.invalid || adding" (click)="addToCart()">
-            {{ adding ? 'Adding...' : 'Add to cart' }}
+                  [disabled]="product.stock <= 0 || qty.invalid || adding || isOwnProduct()" (click)="addToCart()">
+            {{ 
+          isOwnProduct()
+              ? 'Your own product'
+              : adding
+                ? 'Adding...'
+                : 'Add to cart' 
+            }}
           </button>
         </div>
 

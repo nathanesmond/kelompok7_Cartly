@@ -68,6 +68,10 @@ export class AuthService {
     this.userSubject.next(null);
   }
 
+  getCurrentUser(): UserSummary | null {
+  return this.userSubject.value;
+}
+
   getToken(): string | null {
     return localStorage.getItem(this.TOKEN_KEY);
   }

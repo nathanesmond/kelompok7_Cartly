@@ -85,9 +85,15 @@ export class ProductDetailsComponent implements OnInit {
     return image;
   }
 
+  isOwnProduct(): boolean {
+  const user = this.auth.getCurrentUser();
+
+  return !!user && this.product?.userId === user.userId;
+}
+
   addToCart(): void {
     const p = this.product;
-    if (!p || this.qty.invalid) return;
+    if (!p || this.qty.invalid || this.isOwnProduct()) return;
 
     if (!this.auth.isLoggedIn()) {
       this.router.navigate(['/login']);
