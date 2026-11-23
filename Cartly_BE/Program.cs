@@ -70,11 +70,9 @@ string webRoot = Path.Combine(
     "wwwroot"
 );
 
-// Make sure the directory exists
 Directory.CreateDirectory(webRoot);
 
 
-// DEBUG: Check requests for uploaded images
 app.Use(async (context, next) =>
 {
     if (context.Request.Path.StartsWithSegments("/uploads"))
@@ -87,15 +85,7 @@ app.Use(async (context, next) =>
             Path.Combine(webRoot, relativePath)
         );
 
-        Console.WriteLine("========== IMAGE REQUEST DEBUG ==========");
-        Console.WriteLine($"Requested URL: {context.Request.Path}");
-        Console.WriteLine($"Physical path: {physicalPath}");
-        Console.WriteLine($"File exists: {System.IO.File.Exists(physicalPath)}");
-
         await next();
-
-        Console.WriteLine($"Response status: {context.Response.StatusCode}");
-        Console.WriteLine("=========================================");
     }
     else
     {
@@ -103,13 +93,6 @@ app.Use(async (context, next) =>
     }
 });
 
-// Serve images from wwwroot
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new PhysicalFileProvider(webRoot),
-    RequestPath = ""
-});
-// Serve files from wwwroot
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(webRoot),
@@ -118,11 +101,7 @@ app.UseStaticFiles(new StaticFileOptions
 
 
 
-// =================================
-// DEBUG LOGGING
-// =================================
 
-// Check actual directories
 app.Logger.LogInformation(
     "Content Root: {Path}",
     app.Environment.ContentRootPath
@@ -133,7 +112,6 @@ app.Logger.LogInformation(
     webRoot
 );
 
-// Check whether the uploads directory exists
 string uploadsFolder = Path.Combine(
     webRoot,
     "uploads",
@@ -145,7 +123,6 @@ app.Logger.LogInformation(
     Directory.Exists(uploadsFolder)
 );
 
-// List uploaded files
 if (Directory.Exists(uploadsFolder))
 {
     foreach (var file in Directory.GetFiles(uploadsFolder))

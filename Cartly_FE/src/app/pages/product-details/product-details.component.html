@@ -20,7 +20,7 @@
 
       <div class="col-12 col-md-6">
         <p class="text-cartly fw-semibold small mb-2">{{ categoryName(product.categoryId) }}</p>
-        <h1 class="display-5 fw-bold mb-2">{{ product.name }}</h1>
+        <p class="display-5 fw-bold mb-2 fs-2  ">{{ product.name }}</p>
         <p class="fs-3 fw-bold mb-3">{{ product.price | currency:'IDR':'symbol':'1.0-0' }}</p>
 
         <p class="text-secondary mb-4">{{ product.description }}</p>
@@ -41,15 +41,15 @@
         <label class="form-label small fw-semibold">Quantity</label>
         <div class="d-flex gap-3 mb-3">
           <input type="number" class="form-control rounded-3 qty-input" min="1" [max]="product.stock"
-                 [formControl]="qty" [class.is-invalid]="qty.invalid && qty.touched">
+            [formControl]="qty" [class.is-invalid]="qty.invalid && qty.touched">
           <button type="button" class="btn btn-primary flex-grow-1 rounded-3 fw-semibold"
-                  [disabled]="product.stock <= 0 || qty.invalid || adding || isOwnProduct()" (click)="addToCart()">
-            {{ 
-          isOwnProduct()
-              ? 'Your own product'
-              : adding
-                ? 'Adding...'
-                : 'Add to cart' 
+            [disabled]="product.stock <= 0 || qty.invalid || adding || isOwnProduct()" (click)="addToCart()">
+            {{
+            isOwnProduct()
+            ? 'Your own product'
+            : adding
+            ? 'Adding...'
+            : 'Add to cart'
             }}
           </button>
         </div>
