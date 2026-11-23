@@ -169,7 +169,7 @@ namespace Cartly_BE.Services
                 .ThenByDescending(o => o.orderId)
                 .ToListAsync();
 
-            return await BuildOrderHistoryAsync(orders);
+            return await toResponse(orders);
         }
 
 
@@ -188,7 +188,7 @@ namespace Cartly_BE.Services
                 .ThenByDescending(o => o.orderId)
                 .ToListAsync();
 
-            return await BuildOrderHistoryAsync(orders, sellerId);
+            return await toResponse(orders, sellerId);
         }
 
 
@@ -273,7 +273,7 @@ namespace Cartly_BE.Services
             return query;
         }
 
-        private async Task<List<OrderHistoryResponse>> BuildOrderHistoryAsync(
+        private async Task<List<OrderHistoryResponse>> toResponse(
             List<Order> orders,
             long? sellerId = null)
         {

@@ -3,6 +3,7 @@ export interface Product {
     categoryId: number;
     userId: number;
     name: string;
+    sellerName: string;
     description: string;
     price: number;
     weight: number;
