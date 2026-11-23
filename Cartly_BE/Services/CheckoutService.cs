@@ -282,16 +282,19 @@ namespace Cartly_BE.Services
 
             var orderIds = orders.Select(o => o.orderId).ToList();
 
-         
+
             var itemsQuery =
                 from item in _context.OrderItems.AsNoTracking()
                 join product in _context.Products.AsNoTracking()
                     on item.productId equals product.productId
+                join seller in _context.Users.AsNoTracking()
+                    on product.userId equals seller.userId
                 where orderIds.Contains(item.orderId)
                 select new
                 {
                     item,
-                    product
+                    product,
+                    seller
                 };
 
             if (sellerId.HasValue)
@@ -311,6 +314,7 @@ namespace Cartly_BE.Services
                     productId = x.item.productId,
 
                     productName = x.item.productName,
+                    sellerName = x.seller.name,
                     image = x.product.image,
 
                     price = x.item.price,
