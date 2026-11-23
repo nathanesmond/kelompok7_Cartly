@@ -3,6 +3,7 @@ using Cartly_BE.DTOs;
 using Cartly_BE.Exceptions;
 using Cartly_BE.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Cartly_BE.Services
 {
@@ -34,7 +35,7 @@ namespace Cartly_BE.Services
 
         private void ValidateStock(Order order)
         {
-            foreach (var item in order.OrderItems)
+            foreach (OrderItem? item in order.OrderItems)
             {
                 if (item.Product == null)
                 {
@@ -66,7 +67,7 @@ namespace Cartly_BE.Services
             long userId,
             long paymentId)
         {
-            var payment = await _context.Payments
+            Payment? payment = await _context.Payments
                 .Include(p => p.Order)
                     .ThenInclude(o => o!.OrderItems)
                 .Include(p => p.Order)
@@ -83,8 +84,8 @@ namespace Cartly_BE.Services
                 throw new NotFoundException("Payment not found.");
             }
 
-            var order = payment.Order;
-            var user = order.User;
+            Order? order = payment.Order;
+            User? user = order.User;
 
             if (user == null)
             {
@@ -129,7 +130,7 @@ namespace Cartly_BE.Services
 
             try
             {
-                var payment = await _context.Payments
+                Payment? payment = await _context.Payments
                     .Include(p => p.Order)
                         .ThenInclude(o => o!.OrderItems)
                             .ThenInclude(oi => oi.Product)
@@ -145,8 +146,8 @@ namespace Cartly_BE.Services
                 ValidatePaymentOwnership(payment, userId);
                 ValidatePaymentStatus(payment);
 
-                var order = payment.Order!;
-                var user = order.User;
+                Order? order = payment.Order!;
+                User? user = order.User;
 
                 if (user == null)
                 {
@@ -155,7 +156,7 @@ namespace Cartly_BE.Services
 
                 ValidateStock(order);
 
-                foreach (var item in order.OrderItems)
+                foreach (OrderItem? item in order.OrderItems)
                 {
                     item.Product!.stock -= item.quantity;
                 }
@@ -168,13 +169,13 @@ namespace Cartly_BE.Services
                 user.YearlySpending += order.totalAmount;
                 _membershipService.UpgradeTier(user);
 
-                var cart = await _context.Carts.Include(c => c.CartItems).FirstOrDefaultAsync(c => c.userId == userId);
+                Cart? cart = await _context.Carts.Include(c => c.CartItems).FirstOrDefaultAsync(c => c.userId == userId);
 
                 if(cart != null)
                 {
-                    foreach (var item in cart.CartItems)
+                    foreach (CartItem? item in cart.CartItems)
                     {
-                        var purchasedQuantity = order.OrderItems
+                        int purchasedQuantity = order.OrderItems
                             .Where(oi => oi.productId == item.productId).Sum(oi => oi.quantity);
                         if (purchasedQuantity == 0) continue;
                         item.quantity = Math.Max(0, item.quantity - purchasedQuantity);
@@ -193,36 +194,6 @@ namespace Cartly_BE.Services
             }
         }
 
-        public async Task<bool> CancelPaymentAsync(long userId, long paymentId)
-        {
-            await using var transaction = await _context.Database.BeginTransactionAsync();
-            try
-            {
-                var payment = await _context.Payments
-                    .Include(p => p.Order)
-                    .FirstOrDefaultAsync(p => p.paymentId == paymentId);
-
-                if(payment == null)
-                {
-                    throw new NotFoundException("Payment not found.");
-                }
-
-                ValidatePaymentOwnership(payment, userId);
-                ValidatePaymentStatus(payment);
-
-                payment.status = PaymentStatus.CANCELLED;
-                payment.Order!.status = OrderStatus.CANCELLED;
-                payment.paymentDate = DateTime.Now;
-
-                await _context.SaveChangesAsync();
-                await transaction.CommitAsync();
-
-                return true;
-            } catch
-            {
-                await transaction.RollbackAsync(); 
-                throw;
-            }
-        }
+        
     }
 }

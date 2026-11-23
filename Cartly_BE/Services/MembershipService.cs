@@ -7,10 +7,7 @@ namespace Cartly_BE.Services
     {
         public const decimal DiscountLimit = 150000m;
 
-        public decimal CalculateDiscount(decimal subTotal, MembershipTier tier)
-        {
-            return Math.Min(subTotal * GetDiscount(tier), DiscountLimit);
-        }
+       
 
         public MembershipResponse GetSummary(User user)
         {
@@ -52,7 +49,7 @@ namespace Cartly_BE.Services
 
         public void UpgradeTier(User user)
         {
-            var newTier = EvaluateTier(user.YearlySpending);
+            MembershipTier newTier = EvaluateTier(user.YearlySpending);
 
             if (newTier != user.MembershipTier)
             {
@@ -69,6 +66,11 @@ namespace Cartly_BE.Services
                 MembershipTier.PLATINUM => 0.20m,
                 _ => 0m
             };
+        }
+
+        public decimal CalculateDiscount(decimal subTotal, MembershipTier tier)
+        {
+            return Math.Min(subTotal * GetDiscount(tier), DiscountLimit);
         }
 
         public void ResetYearlySpending(User user)

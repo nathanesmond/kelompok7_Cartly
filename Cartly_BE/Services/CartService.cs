@@ -31,20 +31,20 @@ namespace Cartly_BE.Services
 
         public async Task<CartResponse> GetCartAsync(long userId)
         {
-            var cart = await _context.Carts
+            Cart? cart = await _context.Carts
                 .Include(c => c.CartItems)
                 .ThenInclude(ci => ci.Product)
                 .FirstOrDefaultAsync(c => c.userId == userId);
 
-            var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.userId == userId)
+            User? user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.userId == userId)
                 ?? throw new NotFoundException("User not found.");
-            var membership = _membershipService.GetSummary(user);
+            MembershipResponse? membership = _membershipService.GetSummary(user);
             if ( cart == null )
             {
                 return new CartResponse { membership = membership };
             }
 
-            var items = cart.CartItems.Select(ci => new CartItemResponse
+            List<CartItemResponse> items = cart.CartItems.Select(ci => new CartItemResponse
             {
                stock = ci.Product!.stock,
                status = ci.Product.status,
@@ -57,8 +57,8 @@ namespace Cartly_BE.Services
                subtotal = ci.Product.price * ci.quantity,
             }).ToList();
 
-            var subtotal = items.Sum(i => i.subtotal);
-            var discount = _membershipService.CalculateDiscount(subtotal, user.MembershipTier);
+            decimal subtotal = items.Sum(i => i.subtotal);
+            decimal discount = _membershipService.CalculateDiscount(subtotal, user.MembershipTier);
             return new CartResponse
             {
                 membership = membership,
@@ -78,7 +78,7 @@ namespace Cartly_BE.Services
                 throw new BadRequestException("Quantity must be greater than zero.");
             }
 
-            var product = await _productRepository.GetByIdAsync(request.productId);
+            Product? product = await _productRepository.GetByIdAsync(request.productId);
 
             if (product == null || !product.status)
             {
@@ -88,7 +88,7 @@ namespace Cartly_BE.Services
             }
 
 
-            var cart = await _context.Carts.FirstOrDefaultAsync(c => c.userId == userId);
+            Cart? cart = await _context.Carts.FirstOrDefaultAsync(c => c.userId == userId);
 
             if (cart == null)
             {
@@ -98,7 +98,7 @@ namespace Cartly_BE.Services
                 await _context.SaveChangesAsync();
             }
 
-            var cartItem = await _context.CartItems
+            CartItem? cartItem = await _context.CartItems
                 .FirstOrDefaultAsync(ci => 
                     ci.cartId == cart.cartId 
                     && ci.productId == request.productId
@@ -134,7 +134,7 @@ namespace Cartly_BE.Services
                 throw new BadRequestException("Quantity must be greater than zero.");
             }
 
-            var cartItem = await _context.CartItems
+            CartItem? cartItem = await _context.CartItems
                 .Include(ci => ci.Cart)
                 .Include(ci => ci.Product)
                 .FirstOrDefaultAsync(ci => ci.cartItemId == cartItemId);
@@ -161,7 +161,7 @@ namespace Cartly_BE.Services
 
         public async Task<bool> RemoveItemAsync(long userId, long cartItemId)
         {
-            var cartItem = await _context.CartItems
+            CartItem? cartItem = await _context.CartItems
                 .Include(ci => ci.Cart)
                 .FirstOrDefaultAsync(ci => ci.cartItemId == cartItemId && ci.Cart.userId == userId);
 

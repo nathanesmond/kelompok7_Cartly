@@ -162,10 +162,10 @@ namespace Cartly_BE.Services
 
         public async Task<List<ProductResponse>> SearchAsync(ProductSearchRequest request)
         {
-            var query = _productRepository.GetQueryable().AsNoTracking().Where(p => p.status);
+            IQueryable<Product> query = _productRepository.GetQueryable().AsNoTracking().Where(p => p.status);
             if (!string.IsNullOrWhiteSpace(request.keyword))
             {
-                var keyword = request.keyword.Trim().Replace("!", "!!").Replace("%", "!%").Replace("_", "!_");
+                string keyword = request.keyword.Trim().Replace("!", "!!").Replace("%", "!%").Replace("_", "!_");
                 query = query.Where(p => EF.Functions.ILike(p.name, $"%{keyword}%", "!") ||
                     EF.Functions.ILike(p.description, $"%{keyword}%", "!"));
             }
@@ -201,7 +201,7 @@ namespace Cartly_BE.Services
 
         public async Task<ProductResponse> GetByIdAsync(long id)
         {
-            var product = await _productRepository
+            Product? product = await _productRepository
                 .GetQueryable()
                 .AsNoTracking()
                 .Include(p => p.User)
@@ -252,7 +252,7 @@ namespace Cartly_BE.Services
             long productId,
             long userId)
         {
-            var product = await _productRepository
+            Product? product = await _productRepository
                 .GetQueryable()
                 .AsNoTracking()
                 .FirstOrDefaultAsync(p =>
@@ -320,7 +320,7 @@ namespace Cartly_BE.Services
                         product.productId
                     );
 
-                var createdProduct = await _productRepository
+                Product? createdProduct = await _productRepository
                 .GetQueryable()
                 .AsNoTracking()
                 .Include(p => p.User)
@@ -345,7 +345,7 @@ namespace Cartly_BE.Services
 
             public async Task<ProductUpdateRequest> Update (long id, ProductUpdateRequest request, long userId)
             {
-                var product = await _productRepository.GetByIdAsync(id);
+                Product? product = await _productRepository.GetByIdAsync(id);
 
                 if(product == null)
                 {
@@ -371,7 +371,7 @@ namespace Cartly_BE.Services
 
             public async Task Unlist(long id, long userId)
             {
-                var product = await _productRepository.GetByIdAsync(id);
+                Product? product = await _productRepository.GetByIdAsync(id);
 
                 if (product == null)
                 {

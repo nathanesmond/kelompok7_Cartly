@@ -15,7 +15,7 @@ namespace Cartly_BE.Services
 
         public async Task<List<CategoryResponse>> GetAllAsync()
         {
-            var categories = await _categoryRepository.GetAllAsync();
+            List<Category> categories = await _categoryRepository.GetAllAsync();
 
             return categories.Select( c => new CategoryResponse
             {
@@ -27,7 +27,7 @@ namespace Cartly_BE.Services
 
         public async Task<CategoryResponse?> GetByIdAsync(long id)
         {
-            var category =
+            Category? category =
                 await _categoryRepository.GetByIdAsync(id);
 
             if (category == null)
