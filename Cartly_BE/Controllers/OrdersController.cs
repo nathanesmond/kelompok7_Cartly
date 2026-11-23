@@ -1,4 +1,6 @@
-﻿
+﻿// Authenticated buyer/seller history and shipment/receipt endpoints; CheckoutService checks ownership and order state.
+
+
 using Cartly_BE.Services;
 using Cartly_BE.DTOs;
 using Microsoft.AspNetCore.Authorization;

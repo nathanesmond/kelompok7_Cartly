@@ -31,6 +31,7 @@ import { Category } from '../../../models/category.model';
   ],
   templateUrl: './add-product.component.html'
 })
+// Seller creation form with category selection, numeric validation, and a local image preview.
 export class AddProductComponent implements OnInit {
 
   private fb = inject(FormBuilder);
@@ -98,6 +99,7 @@ export class AddProductComponent implements OnInit {
   }
 
 
+  // Check type/size before previewing the file; revoke old blob URLs to release browser memory.
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -143,6 +145,7 @@ export class AddProductComponent implements OnInit {
   }
 
 
+  // Validate the form, upload the image, then create the product using the returned image path.
   onSubmit(): void {
     if (this.isSaving) return;
 
@@ -184,6 +187,7 @@ export class AddProductComponent implements OnInit {
       });
   }
 
+  // Release the temporary preview URL when leaving the page.
   ngOnDestroy(): void {
     if (this.imagePreview) {
       URL.revokeObjectURL(this.imagePreview);

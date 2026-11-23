@@ -1,3 +1,6 @@
+// Send confirmation or cancellation for an existing payment ID; no actual payment gateway is called.
+// The cancel route currently needs its missing backend service implementation restored.
+
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';

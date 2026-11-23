@@ -1,3 +1,5 @@
+// Category display data and catalog filter selections serialized by ProductService.
+
 export interface Category {
     categoryId: number;
     name: string;

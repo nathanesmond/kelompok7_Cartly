@@ -1,3 +1,5 @@
+// Load the featured product selection from the backend and render it using reusable product cards.
+
 import { Component, inject, OnInit } from '@angular/core';
 import { Product } from '../../../../models/product.model';
 import { ProductCardComponent } from '../../../../shared/product-card/product-card.component';

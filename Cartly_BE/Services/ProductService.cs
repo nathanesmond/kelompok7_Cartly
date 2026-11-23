@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Cartly_BE.Services
 {
+    // Product catalog business rules. Controllers pass requests here; the repository exposes EF queries and saves changes.
     public class ProductService : IProductService
     {
         private readonly IRepository<Product> _productRepository;
@@ -28,6 +29,8 @@ namespace Cartly_BE.Services
         }
 
 
+        // Accept a JPG/PNG up to 5 MB, verify its file signature, and save it under a generated filename.
+        // The returned relative URL is stored on the product and resolved by the frontend.
         public async Task<string> UploadProductImageAsync(IFormFile file)
         {
             if (file == null || file.Length == 0)
@@ -96,6 +99,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Return active listings for shoppers; AsNoTracking avoids tracking entities that will only be displayed.
         public async Task<List<ProductResponse>> getAllAsync()
         {
 
@@ -123,6 +127,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Select the four newest active products for the home page, using ID to break equal-date ties.
         public async Task<List<ProductResponse>> GetFeaturedAsync()
         {
             return await _productRepository.GetQueryable()
@@ -147,6 +152,7 @@ namespace Cartly_BE.Services
                 })
                 .ToListAsync();
         }
+        // Reuse the search pipeline with one category so category browsing follows the same filtering rules.
         public Task<List<ProductResponse>> GetByCategoryAsync(long categoryId, ProductSearchRequest? request = null)
         {
             request ??= new ProductSearchRequest();
@@ -154,17 +160,21 @@ namespace Cartly_BE.Services
             return SearchAsync(request);
         }
 
+        // Return the highest active product price to set the frontend price-slider limit; an empty catalog returns zero.
         public async Task<decimal> GetMaxPriceAsync()
         {
             return await _productRepository.GetQueryable().Where(p => p.status)
                 .MaxAsync(p => (decimal?)p.price) ?? 0;
         }
 
+        // Build the filters in IQueryable so PostgreSQL performs matching and sorting before results reach Angular.
         public async Task<List<ProductResponse>> SearchAsync(ProductSearchRequest request)
         {
             IQueryable<Product> query = _productRepository.GetQueryable().AsNoTracking().Where(p => p.status);
             if (!string.IsNullOrWhiteSpace(request.keyword))
             {
+                // Escape LIKE wildcard characters so a typed percent or underscore is searched as literal text.
+                // PostgreSQL ILike makes name and description matching case-insensitive.
                 string keyword = request.keyword.Trim().Replace("!", "!!").Replace("%", "!%").Replace("_", "!_");
                 query = query.Where(p => EF.Functions.ILike(p.name, $"%{keyword}%", "!") ||
                     EF.Functions.ILike(p.description, $"%{keyword}%", "!"));
@@ -173,6 +183,7 @@ namespace Cartly_BE.Services
                 query = query.Where(p => request.categoryIds.Contains(p.categoryId));
             if (request.maxPrice.HasValue)
                 query = query.Where(p => p.price <= request.maxPrice.Value);
+            // Exactly one availability option restricts stock; selecting both or neither includes both groups.
             if (request.inStock != request.madeToOrder)
                 query = request.inStock ? query.Where(p => p.stock > 0) : query.Where(p => p.stock <= 0);
             query = request.sort switch
@@ -199,6 +210,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Load one public product with seller details; unavailable listings cannot be opened as purchasable items.
         public async Task<ProductResponse> GetByIdAsync(long id)
         {
             Product? product = await _productRepository
@@ -221,6 +233,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Seller management includes both listed and unlisted products belonging to this user.
         public async Task<List<ProductResponse>> GetMyProductsAsync(long userId)
         {
             return await _productRepository
@@ -248,6 +261,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Scope the edit-page lookup to the owner, including their unlisted products.
         public async Task<ProductResponse> GetMyProductByIdAsync(
             long productId,
             long userId)
@@ -271,6 +285,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Validate the category and create a listing owned by the authenticated user, then return its display data.
         public async Task<ProductResponse> CreateAsync(ProductCreateRequest request, long userId)
             {
                 if (string.IsNullOrWhiteSpace(request.name))
@@ -343,6 +358,7 @@ namespace Cartly_BE.Services
             }
 
 
+            // Only the product owner may change listing details; saving status=false hides it from public searches.
             public async Task<ProductUpdateRequest> Update (long id, ProductUpdateRequest request, long userId)
             {
                 Product? product = await _productRepository.GetByIdAsync(id);
@@ -369,6 +385,7 @@ namespace Cartly_BE.Services
                 return toUpdateResponse(product);
             }
 
+            // Soft removal: set status=false instead of deleting the product referenced by carts and past orders.
             public async Task Unlist(long id, long userId)
             {
                 Product? product = await _productRepository.GetByIdAsync(id);
@@ -409,6 +426,7 @@ namespace Cartly_BE.Services
             };
         }
 
+        // Map the database entity to the API shape consumed by Angular, including the seller display name.
         public ProductResponse toResponse(Product product)
         {
             return new ProductResponse

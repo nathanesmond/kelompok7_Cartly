@@ -15,9 +15,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 
+// Connect EF Core to PostgreSQL using the configured Cartly connection string.
 var connStr = builder.Configuration.GetConnectionString("Cartly");
 builder.Services.AddDbContext<CartlyDbContext>(opt => opt.UseNpgsql(connStr));
 
+// Dependency injection creates request-scoped repositories and services for controller constructors.
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
 builder.Services.AddScoped<ICategoryService, CategoryService>();
@@ -36,6 +38,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer(); 
 builder.Services.AddSwaggerGen();
 
+// Validate JWT signature, issuer, audience, and expiry before protected endpoints run.
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -55,6 +58,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
+// Allow the local Angular origin to make browser API requests.
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
@@ -93,6 +97,7 @@ app.Use(async (context, next) =>
     }
 });
 
+// Serve uploaded product images from wwwroot so their /uploads/products URLs can be displayed in Angular.
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(webRoot),
@@ -145,6 +150,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("AllowAngular");
+// Read the token first; authorization then decides whether the matched controller action may run.
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

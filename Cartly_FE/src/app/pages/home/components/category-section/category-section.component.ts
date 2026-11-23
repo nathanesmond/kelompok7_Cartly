@@ -1,3 +1,5 @@
+// Static home-page category illustrations link to the catalog; actual filter categories come from the API.
+
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 interface CategoryTile {

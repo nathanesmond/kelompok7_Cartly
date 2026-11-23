@@ -4,6 +4,7 @@ using Cartly_BE.Models;
 using Cartly_BE.Exceptions;
 namespace Cartly_BE.Services
 {
+    // Read and update profile data; response mapping includes membership progress and excludes the password.
     public class UserService : IUserService
     {
         private readonly MembershipService _membershipService;
@@ -39,6 +40,7 @@ namespace Cartly_BE.Services
 
         }
 
+        // Reject duplicate emails and save editable profile fields; controllers supply the authenticated user ID.
         public async Task<UserUpdateRequest?> Update(long id, UserUpdateRequest request)
         {
             User? user = await _userRepository.GetByIdAsync(id);
@@ -93,6 +95,7 @@ namespace Cartly_BE.Services
             await _userRepository.SaveChangesAsync();
         }
 
+        // Combine profile fields with MembershipService data for the frontend membership card.
         public UserResponse toResponse(User user)
         {
             return new UserResponse

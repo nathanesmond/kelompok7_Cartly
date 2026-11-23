@@ -1,4 +1,6 @@
-﻿using Cartly_BE.DTOs;
+﻿// Public login/register endpoints translate AuthService results into HTTP responses.
+
+using Cartly_BE.DTOs;
 using Cartly_BE.Services;
 using Microsoft.AspNetCore.Mvc;
 

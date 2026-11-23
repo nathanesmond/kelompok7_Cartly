@@ -12,6 +12,7 @@ import { ProductService } from '../../../services/product.service';
   imports: [CurrencyPipe, RouterLink],
   templateUrl: './seller-products.component.html'
 })
+// Seller inventory list with edit links and a confirmed unlist action.
 export class SellerProductsComponent implements OnInit {
 
   private productService = inject(ProductService);
@@ -62,6 +63,7 @@ export class SellerProductsComponent implements OnInit {
     return image;
   }
 
+  // Ask for confirmation, prevent duplicate requests, and refresh the list after the backend unlists the product.
   unlistProduct(product: Product): void {
     if (this.processingId !== null || !product.status) return;
 

@@ -1,3 +1,5 @@
+// Profile layout hosts overview, orders, and edit child routes, with a confirmation dialog before logout.
+
 import { Component, inject, Inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { ProfileSidebarComponent } from './components/profile-sidebar/profile-sidebar.component';

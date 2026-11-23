@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿// Buyer purchase record with amounts saved at checkout, item snapshots, and payment records.
+
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Cartly_BE.Models
 {

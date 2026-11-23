@@ -1,3 +1,5 @@
+// Reusable catalog card receives product data from its parent and resolves image URLs for display.
+
 import { CurrencyPipe } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';

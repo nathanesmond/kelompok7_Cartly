@@ -1,3 +1,5 @@
+// Compose the home page from hero, category, featured-product, and benefits sections.
+
 import { Component } from '@angular/core';
 import { HeroComponent } from './components/hero/hero.component';
 import { FeaturedProductsComponent } from './components/featured-products/featured-products.component';

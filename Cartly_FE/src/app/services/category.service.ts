@@ -1,3 +1,5 @@
+// Load backend categories used by the product filters and seller product forms.
+
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';

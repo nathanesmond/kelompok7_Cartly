@@ -29,6 +29,7 @@ import {
   templateUrl: './orders-list.component.html',
   styleUrl: './orders-list.component.css'
 })
+// Shared buyer/seller order UI: filters, pagination, status progress, and inline confirmation actions.
 export class OrdersListComponent {
 
   @Input() categories: Category[] = [];
@@ -41,10 +42,12 @@ export class OrdersListComponent {
   actionError = '';
   actionMessage = '';
 
+  // Show shipment confirmation for packaged seller orders and receipt confirmation for shipped buyer orders.
   canConfirm(order: OrderHistory): boolean {
     return this.mode === 'seller' ? order.status === 'PACKAGED' : order.status === 'SHIPPED';
   }
 
+  // Open the inline confirmation prompt before making any update request.
   requestConfirmation(order: OrderHistory): void {
     if (this.updatingOrderId !== null || !this.canConfirm(order)) return;
     this.pendingConfirmation = order;
@@ -52,6 +55,7 @@ export class OrdersListComponent {
     this.actionMessage = '';
   }
 
+  // Call the endpoint for the current mode and notify the parent to reload history after success.
   confirmOrder(): void {
     const order = this.pendingConfirmation;
     if (!order || this.updatingOrderId !== null || !this.canConfirm(order)) return;
@@ -124,6 +128,7 @@ export class OrdersListComponent {
     );
   }
 
+  // Pagination only slices the results already filtered by the backend; it does not search the orders locally.
   get paginatedOrders(): OrderHistory[] {
     const safePage = Math.min(this.currentPage, this.totalPages);
     const start = (safePage - 1) * this.pageSize;
@@ -153,6 +158,7 @@ export class OrdersListComponent {
     this.resetPage();
   }
 
+  // Return to page one and emit search/category/status/date values for the parent to request from the API.
   resetPage(): void {
     this.currentPage = 1;
     this.filtersChange.emit({
@@ -220,6 +226,7 @@ export class OrdersListComponent {
     return classes[status] ?? 'bg-light text-dark border';
   }
 
+  // Compare positions in the normal order lifecycle to draw the progress indicator; cancelled orders have no completed steps.
   isStepReached(orderStatus: string, step: string): boolean {
     if (orderStatus === 'CANCELLED') return false;
 

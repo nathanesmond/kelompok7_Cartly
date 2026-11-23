@@ -1,4 +1,7 @@
-﻿using Cartly_BE.Services;
+﻿// Authenticated payment-detail, confirm, and cancel routes use the JWT buyer identity.
+// The cancel action currently references a service method that is missing from IPaymentService/PaymentService.
+
+using Cartly_BE.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

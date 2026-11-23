@@ -1,3 +1,5 @@
+// Shared history data for buyer and seller views. Seller responses can omit buyer discount/payment-ID details.
+
 
 export interface OrderHistoryItem {
     orderItemId: number;

@@ -24,6 +24,7 @@ import { UserService } from '../../../services/user.service';
   ],
   templateUrl: './edit-profile.component.html'
 })
+// Load the current profile into a reactive form, validate editable fields, and save through /users/me.
 export class EditProfileComponent implements OnInit {
 
   private fb = inject(FormBuilder);
@@ -76,6 +77,7 @@ export class EditProfileComponent implements OnInit {
     });
   }
 
+  // Mark invalid fields as touched for feedback; submit valid values once and return to the profile on success.
   onSubmit(): void {
     if (this.isSaving || this.isLoading) return;
 

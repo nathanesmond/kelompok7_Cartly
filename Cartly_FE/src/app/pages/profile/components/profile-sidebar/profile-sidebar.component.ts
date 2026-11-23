@@ -1,3 +1,5 @@
+// Profile navigation links switch between overview, orders, and edit child routes.
+
 import { Component } from '@angular/core';
 import { RouterLink, RouterOutlet, RouterLinkActive } from '@angular/router';
 

@@ -1,3 +1,6 @@
+// Create an unpaid order using only the selected payment method. Totals and discounts are calculated in the backend.
+// Card/CVC fields are visual simulation inputs and are not sent to this API.
+
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';

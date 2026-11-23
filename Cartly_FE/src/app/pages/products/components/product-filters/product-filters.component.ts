@@ -1,3 +1,5 @@
+// Present category, price, and availability controls. Emit updated selections to ProductsComponent, which queries the backend.
+
 import { CurrencyPipe, NgFor } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Category, ProductFilters } from '../../../../models/category.model';

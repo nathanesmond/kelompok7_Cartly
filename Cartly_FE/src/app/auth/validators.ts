@@ -1,5 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
+// Check the password pattern; required validation handles empty values separately.
 export const strongPassword: ValidatorFn = (c: AbstractControl): ValidationErrors | null => {
   const v: string = c.value ?? '';
   if (!v) return null;
@@ -7,6 +8,7 @@ export const strongPassword: ValidatorFn = (c: AbstractControl): ValidationError
   return ok ? null : { strongPassword: true };
 };
 
+// Compare the full birthday, not just birth year, to enforce the requested minimum age.
 export const minAge = (min: number): ValidatorFn => (c: AbstractControl): ValidationErrors | null => {
   if (!c.value) return null;
   const birth = new Date(c.value);
@@ -17,6 +19,7 @@ export const minAge = (min: number): ValidatorFn => (c: AbstractControl): Valida
   return age >= min ? null : { minAge: { required: min, actual: age } };
 };
 
+// Group validator: compare password and confirmation controls without sending confirmation to the API.
 export const passwordsMatch: ValidatorFn = (g: AbstractControl): ValidationErrors | null => {
   const p = g.get('password')?.value;
   const c = g.get('confirmPassword')?.value;

@@ -1,3 +1,5 @@
+// Redirect guests away from protected pages. This UI guard complements backend authorization; it does not replace it.
+
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';

@@ -1,4 +1,6 @@
-﻿using BCrypt.Net;
+﻿// Hash passwords with BCrypt and verify login input against the stored hash; plaintext passwords are not stored.
+
+using BCrypt.Net;
 
 namespace Cartly_BE.Helpers
 {

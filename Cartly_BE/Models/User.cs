@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿// Account and contact data shared by buying and selling features. Membership is stored directly on this entity.
+
+using System.ComponentModel.DataAnnotations;
 
 namespace Cartly_BE.Models
 {

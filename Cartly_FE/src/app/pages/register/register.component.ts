@@ -23,6 +23,7 @@ export class RegisterComponent {
   showPassword = false;
   showConfirm = false;
 
+  // Provide immediate feedback for account rules; the backend also validates registration independently.
   form = this.fb.nonNullable.group(
     {
       name: ['', [Validators.required, Validators.pattern(/^[\p{L}\s'.-]+$/u)]],
@@ -47,6 +48,7 @@ export class RegisterComponent {
     this.loading = true;
     this.errorMsg = '';
 
+    // Password confirmation is a UI-only check and is excluded from the registration request.
     const { confirmPassword, ...payload } = this.form.getRawValue();
 
     this.auth.register(payload).subscribe({

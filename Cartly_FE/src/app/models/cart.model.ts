@@ -1,3 +1,5 @@
+// TypeScript API shapes for cart items and server-calculated totals; totalItems counts quantities, not distinct product rows.
+
 import { Membership } from './user.model';
 
 export interface CartItem {

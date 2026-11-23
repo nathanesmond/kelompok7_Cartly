@@ -11,6 +11,7 @@ using System.Text.RegularExpressions;
 
 namespace Cartly_BE.Services
 {
+    // Account registration and login. Passwords are hashed; successful login returns a signed JWT.
     public class AuthService : IAuthService
     {
         private readonly IRepository<User> _userRepository;
@@ -22,6 +23,7 @@ namespace Cartly_BE.Services
             _config = config;
         }
 
+        // Validate account fields, age (at least 13), and email uniqueness before creating a Bronze member.
         public async Task<RegisterResponse> RegisterAsync(RegisterRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.name))
@@ -162,6 +164,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Verify the password hash and issue a token carrying userId/email claims for authenticated API requests.
         public async Task<LoginResponse?> LoginAsync(LoginRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.email) || string.IsNullOrWhiteSpace(request.password))

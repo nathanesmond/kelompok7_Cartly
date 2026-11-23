@@ -35,6 +35,7 @@ export class SellerOrdersComponent implements OnInit {
   isLoading = true;
   errorMessage = '';
 
+  // Load categories and subscribe to filter changes. Debouncing reduces requests; switchMap keeps the latest result.
   ngOnInit(): void {
     this.categoryService.getAllCategories()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -62,10 +63,12 @@ export class SellerOrdersComponent implements OnInit {
     });
   }
 
+  // Reload using the current filters after a shipment or receipt action, preserving the current search.
   refreshOrders(): void {
     this.filters$.next(this.filters$.value);
   }
 
+  // Receive filter selections from OrdersListComponent and trigger a backend query.
   loadOrders(filters: OrderFilters = {}): void {
     this.filters$.next(filters);
   }

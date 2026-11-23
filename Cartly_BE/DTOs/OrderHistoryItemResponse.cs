@@ -1,4 +1,6 @@
-﻿
+﻿// Purchased item details for history, including per-item shipment state.
+
+
 namespace Cartly_BE.DTOs
 {
     public class OrderHistoryItemResponse

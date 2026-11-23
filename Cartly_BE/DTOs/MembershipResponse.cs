@@ -1,3 +1,5 @@
+// Membership data for the profile/cart UI: tier benefits, discount cap, and progress toward the next spending threshold.
+
 namespace Cartly_BE.DTOs
 {
     public class MembershipResponse

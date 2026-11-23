@@ -8,6 +8,7 @@ import { OrderHistory, OrderFilters } from '../models/order.model';
 @Injectable({
   providedIn: 'root'
 })
+// Fetch server-filtered buyer/seller history and send shipment or receipt confirmations.
 export class OrderService {
 
   private http = inject(HttpClient);
@@ -15,6 +16,7 @@ export class OrderService {
   private readonly apiUrl =
     'https://localhost:7140/api/orders';
 
+  // Omit empty filters so the API can apply its default behavior.
   private getParams(filters: OrderFilters): HttpParams {
     let params = new HttpParams();
     for (const [key, value] of Object.entries(filters)) {
@@ -23,10 +25,12 @@ export class OrderService {
     return params;
   }
 
+  // Seller action: mark their items shipped; the backend decides when the whole order is shipped.
   confirmShipment(orderId: number): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(this.apiUrl + '/' + orderId + '/ship', {});
   }
 
+  // Buyer action: request SHIPPED to DELIVERED after receiving the package.
   confirmReceived(orderId: number): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(this.apiUrl + '/' + orderId + '/receive', {});
   }
