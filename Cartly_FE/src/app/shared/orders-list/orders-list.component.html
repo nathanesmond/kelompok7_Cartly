@@ -30,7 +30,7 @@
                     Search orders
                 </label>
 
-                <input id="orderSearch" type="search" class="form-control" placeholder="Order number or product name"
+                <input id="orderSearch" type="search" class="form-control" placeholder="Search..."
                     [(ngModel)]="searchTerm" (ngModelChange)="resetPage()">
             </div>
 
@@ -94,315 +94,317 @@
 
 </div>
 
-    @if (actionMessage) { <div class="alert alert-success" role="status">{{ actionMessage }}</div> }
-    @if (actionError) { <div class="alert alert-danger" role="alert">{{ actionError }}</div> }
+@if (actionMessage) { <div class="alert alert-success" role="status">{{ actionMessage }}</div> }
+@if (actionError) { <div class="alert alert-danger" role="alert">{{ actionError }}</div> }
 
-    <!-- API error -->
-    @if (errorMessage) {
-    <div class="alert alert-danger" role="alert">
-        {{ errorMessage }}
+<!-- API error -->
+@if (errorMessage) {
+<div class="alert alert-danger" role="alert">
+    {{ errorMessage }}
+</div>
+}
+
+<!-- Loading -->
+@if (isLoading) {
+
+<div class="d-flex justify-content-center py-5">
+    <div class="spinner-border text-cartly" role="status">
+        <span class="visually-hidden">Loading orders...</span>
     </div>
-    }
+</div>
 
-    <!-- Loading -->
-    @if (isLoading) {
+} @else {
 
-    <div class="d-flex justify-content-center py-5">
-        <div class="spinner-border text-cartly" role="status">
-            <span class="visually-hidden">Loading orders...</span>
+<!-- Order cards -->
+@for (order of paginatedOrders; track order.orderId) {
+
+<div class="card border rounded-3 mb-4">
+    <div class="card-body p-3 p-md-4">
+        @if (mode === 'buyer' && order.status === 'AWAITING_PAYMENT' && order.paymentStatus === 'PENDING') {
+        <a routerLink="/checkout" class="btn btn-primary btn-sm mb-3">Complete or cancel payment</a>
+        }
+
+
+        @if (canConfirm(order)) {
+        <div class="order-actions mb-3">
+            @if (pendingConfirmation?.orderId === order.orderId) {
+            <p class="small mb-2">{{ mode === 'seller'
+                ? 'Confirm that you have shipped all your items in this order?'
+                : 'Confirm that you have received all items in this order?' }}</p>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary btn-sm" [disabled]="updatingOrderId !== null" (click)="confirmOrder()">
+                    {{ updatingOrderId === order.orderId ? 'Updating...' : 'Yes, confirm' }}
+                </button>
+                <button class="btn btn-outline-secondary btn-sm" [disabled]="updatingOrderId !== null"
+                    (click)="pendingConfirmation = null">Not yet</button>
+            </div>
+            } @else {
+            <button class="btn btn-primary btn-sm" [disabled]="updatingOrderId !== null"
+                (click)="requestConfirmation(order)">
+                {{ mode === 'seller' ? 'Mark as shipped' : 'Confirm received' }}
+            </button>
+            }
         </div>
-    </div>
+        }
 
-    } @else {
-
-    <!-- Order cards -->
-    @for (order of paginatedOrders; track order.orderId) {
-
-    <div class="card border rounded-3 mb-4">
-        <div class="card-body p-3 p-md-4">
-            @if (mode === 'buyer' && order.status === 'AWAITING_PAYMENT' && order.paymentStatus === 'PENDING') {
-            <a routerLink="/checkout" class="btn btn-primary btn-sm mb-3">Complete or cancel payment</a>
-            }
-
-
-            @if (canConfirm(order)) {
-              <div class="order-actions mb-3">
-                @if (pendingConfirmation?.orderId === order.orderId) {
-                  <p class="small mb-2">{{ mode === 'seller'
-                    ? 'Confirm that you have shipped all your items in this order?'
-                    : 'Confirm that you have received all items in this order?' }}</p>
-                  <div class="d-flex flex-wrap gap-2">
-                    <button class="btn btn-primary btn-sm" [disabled]="updatingOrderId !== null" (click)="confirmOrder()">
-                      {{ updatingOrderId === order.orderId ? 'Updating...' : 'Yes, confirm' }}
-                    </button>
-                    <button class="btn btn-outline-secondary btn-sm" [disabled]="updatingOrderId !== null" (click)="pendingConfirmation = null">Not yet</button>
-                  </div>
-                } @else {
-                  <button class="btn btn-primary btn-sm" [disabled]="updatingOrderId !== null" (click)="requestConfirmation(order)">
-                    {{ mode === 'seller' ? 'Mark as shipped' : 'Confirm received' }}
-                  </button>
-                }
-              </div>
-            }
-
-            <!-- Order header -->
-            <div class="d-flex flex-wrap justify-content-between
+        <!-- Order header -->
+        <div class="d-flex flex-wrap justify-content-between
                     align-items-start gap-3 mb-3">
 
-                <div>
-                    <h3 class="fs-6 fw-bold mb-1">
-                        Order #{{ order.orderNumber }}
-                    </h3>
+            <div>
+                <h3 class="fs-6 fw-bold mb-1">
+                    Order #{{ order.orderNumber }}
+                </h3>
 
-                    <div class="small text-secondary">
-                        {{ order.orderDate | date:'dd MMM yyyy' }}
-                    </div>
+                <div class="small text-secondary">
+                    {{ order.orderDate | date:'dd MMM yyyy' }}
                 </div>
-
-                <span [class]="'badge rounded-pill px-3 py-2 ' +
-                     statusBadgeClass(order.status)">
-
-                    {{ statusLabel(order.status) }}
-
-                </span>
-
             </div>
 
-            <!-- Order progress -->
-            @if (order.status !== 'CANCELLED') {
+            <span [class]="'badge rounded-pill px-3 py-2 ' +
+                     statusBadgeClass(order.status)">
 
-            <div class="row g-2 mb-4">
+                {{ statusLabel(order.status) }}
 
-                @for (step of progressSteps; track step.value) {
+            </span>
 
-                <div class="col-3">
+        </div>
 
-                    <div class="rounded-pill mb-2" style="height: 6px;" [class.bg-cartly]="
+        <!-- Order progress -->
+        @if (order.status !== 'CANCELLED') {
+
+        <div class="row g-2 mb-4">
+
+            @for (step of progressSteps; track step.value) {
+
+            <div class="col-3">
+
+                <div class="rounded-pill mb-2" style="height: 6px;" [class.bg-cartly]="
                     isStepReached(order.status, step.value)
                   " [class.bg-secondary-subtle]="
                     !isStepReached(order.status, step.value)
                   ">
-                    </div>
-
-                    <div class="small text-secondary">
-                        {{ step.label }}
-                    </div>
-
                 </div>
 
-                }
+                <div class="small text-secondary">
+                    {{ step.label }}
+                </div>
 
-            </div>
-
-            } @else {
-
-            <div class="alert alert-danger py-2 small mb-4">
-                This order has been cancelled.
             </div>
 
             }
 
-            <hr>
+        </div>
 
-            <!-- Order items -->
-            @for (item of order.items; track item.orderItemId) {
+        } @else {
 
-            <div class="order-item d-flex align-items-center gap-3 py-3">
+        <div class="alert alert-danger py-2 small mb-4">
+            This order has been cancelled.
+        </div>
 
-                <!-- Product image -->
-                <div class="bg-light rounded-3 overflow-hidden flex-shrink-0" style="width: 72px; height: 72px;">
+        }
 
-                    @if (item.image) {
-                    <img [src]="imageUrl(item.image)" [alt]="item.productName" class="w-100 h-100 object-fit-cover">
-                    }
+        <hr>
 
+        <!-- Order items -->
+        @for (item of order.items; track item.orderItemId) {
+
+        <div class="order-item d-flex align-items-center gap-3 py-3">
+
+            <!-- Product image -->
+            <div class="bg-light rounded-3 overflow-hidden flex-shrink-0" style="width: 72px; height: 72px;">
+
+                @if (item.image) {
+                <img [src]="imageUrl(item.image)" [alt]="item.productName" class="w-100 h-100 object-fit-cover">
+                }
+
+            </div>
+
+            <!-- Product info -->
+            <div class="order-item-info flex-grow-1">
+
+                <div class="fw-semibold">
+                    {{ item.productName }}
+                </div>
+                <p class="small text-secondary mb-3">
+                    Sold by:
+                    <span class="fw-semibold text-dark">
+                        {{ item.sellerName || 'Unknown seller' }}
+                    </span>
+                </p>
+
+                <div class="small text-secondary">
+                    Qty: {{ item.quantity }}
                 </div>
 
-                <!-- Product info -->
-                <div class="order-item-info flex-grow-1">
-
-                    <div class="fw-semibold">
-                        {{ item.productName }}
-                    </div>
-                    <p class="small text-secondary mb-3">
-                        Sold by:
-                        <span class="fw-semibold text-dark">
-                            {{ item.sellerName || 'Unknown seller' }}
-                        </span>
-                    </p>
-
-                    <div class="small text-secondary">
-                        Qty: {{ item.quantity }}
-                    </div>
-
-                    <div class="small text-secondary">
-                        {{ item.price |
-                        currency:'IDR':'symbol':'1.0-0' }} each
-                    </div>
-
+                <div class="small text-secondary">
+                    {{ item.price |
+                    currency:'IDR':'symbol':'1.0-0' }} each
                 </div>
 
-                <p class="small text-secondary mb-0">
-                        Sold by:
-                        <span class="fw-semibold text-dark">
-                            {{ item.sellerName || 'Unknown seller' }}
-                        </span>
-                    </p>
+            </div>
 
-                <!-- Item subtotal -->
-                <div class="order-item-total fw-semibold text-end">
-                    {{ item.subTotal |
+            <p class="small text-secondary mb-0">
+                Sold by:
+                <span class="fw-semibold text-dark">
+                    {{ item.sellerName || 'Unknown seller' }}
+                </span>
+            </p>
+
+            <!-- Item subtotal -->
+            <div class="order-item-total fw-semibold text-end">
+                {{ item.subTotal |
+                currency:'IDR':'symbol':'1.0-0' }}
+            </div>
+
+        </div>
+
+        }
+
+        <hr>
+
+        <!-- Payment information -->
+        <div class="row g-3 small mb-3">
+
+            <div class="col-12 col-sm-6">
+                <span class="text-secondary">
+                    Payment method
+                </span>
+
+                <div class="fw-medium mt-1">
+                    {{ order.paymentMethod || 'Not available' }}
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6">
+                <span class="text-secondary">
+                    Payment status
+                </span>
+
+                <div class="fw-medium mt-1">
+                    {{ order.paymentStatus || 'Not available' }}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Totals -->
+        <div class="bg-light rounded-3 p-3">
+
+            <div class="d-flex justify-content-between mb-2">
+                <span class="small text-secondary">
+                    {{ mode === 'seller'
+                    ? 'Your items subtotal'
+                    : 'Subtotal' }}
+                </span>
+
+                <span class="small fw-medium">
+                    {{ order.subTotal |
                     currency:'IDR':'symbol':'1.0-0' }}
-                </div>
+                </span>
+            </div>
 
+            @if (mode === 'buyer' &&
+            order.discount !== null &&
+            order.discount > 0) {
+
+            <div class="d-flex justify-content-between mb-2">
+                <span class="small text-secondary">
+                    Discount
+                </span>
+
+                <span class="small text-success">
+                    -{{ order.discount |
+                    currency:'IDR':'symbol':'1.0-0' }}
+                </span>
             </div>
 
             }
 
-            <hr>
-
-            <!-- Payment information -->
-            <div class="row g-3 small mb-3">
-
-                <div class="col-12 col-sm-6">
-                    <span class="text-secondary">
-                        Payment method
-                    </span>
-
-                    <div class="fw-medium mt-1">
-                        {{ order.paymentMethod || 'Not available' }}
-                    </div>
-                </div>
-
-                <div class="col-12 col-sm-6">
-                    <span class="text-secondary">
-                        Payment status
-                    </span>
-
-                    <div class="fw-medium mt-1">
-                        {{ order.paymentStatus || 'Not available' }}
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Totals -->
-            <div class="bg-light rounded-3 p-3">
-
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="small text-secondary">
-                        {{ mode === 'seller'
-                        ? 'Your items subtotal'
-                        : 'Subtotal' }}
-                    </span>
-
-                    <span class="small fw-medium">
-                        {{ order.subTotal |
-                        currency:'IDR':'symbol':'1.0-0' }}
-                    </span>
-                </div>
-
-                @if (mode === 'buyer' &&
-                order.discount !== null &&
-                order.discount > 0) {
-
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="small text-secondary">
-                        Discount
-                    </span>
-
-                    <span class="small text-success">
-                        -{{ order.discount |
-                        currency:'IDR':'symbol':'1.0-0' }}
-                    </span>
-                </div>
-
-                }
-
-                <div class="d-flex justify-content-between
+            <div class="d-flex justify-content-between
                       align-items-center">
 
-                    <span class="fw-semibold">
-                        {{ mode === 'seller'
-                        ? 'Seller subtotal'
-                        : 'Total amount' }}
-                    </span>
+                <span class="fw-semibold">
+                    {{ mode === 'seller'
+                    ? 'Seller subtotal'
+                    : 'Total amount' }}
+                </span>
 
-                    <span class="fs-5 fw-bold text-cartly">
-                        {{ order.total |
-                        currency:'IDR':'symbol':'1.0-0' }}
-                    </span>
-
-                </div>
+                <span class="fs-5 fw-bold text-cartly">
+                    {{ order.total |
+                    currency:'IDR':'symbol':'1.0-0' }}
+                </span>
 
             </div>
 
-            @if (mode === 'seller') {
-            <p class="text-secondary small mt-3 mb-0">
-                This amount includes only products owned by you,
-                before any order-level discount allocation.
-            </p>
+        </div>
+
+        @if (mode === 'seller') {
+        <p class="text-secondary small mt-3 mb-0">
+            This amount includes only products owned by you,
+            before any order-level discount allocation.
+        </p>
+        }
+
+    </div>
+</div>
+
+} @empty {
+
+<!-- Empty state -->
+<div class="card border rounded-3">
+    <div class="card-body text-center py-5">
+
+        <div class="fs-1 mb-2">📦</div>
+
+        <h3 class="fs-5 fw-semibold">
+            No orders found
+        </h3>
+
+        <p class="text-secondary small mb-0">
+            @if (orders.length === 0) {
+            There are no orders to display yet.
+            } @else {
+            Try adjusting your search or filters.
             }
+        </p>
 
-        </div>
     </div>
+</div>
 
-    } @empty {
+}
 
-    <!-- Empty state -->
-    <div class="card border rounded-3">
-        <div class="card-body text-center py-5">
+<!-- Pagination -->
+@if (orders.length > 0) {
 
-            <div class="fs-1 mb-2">📦</div>
-
-            <h3 class="fs-5 fw-semibold">
-                No orders found
-            </h3>
-
-            <p class="text-secondary small mb-0">
-                @if (orders.length === 0) {
-                There are no orders to display yet.
-                } @else {
-                Try adjusting your search or filters.
-                }
-            </p>
-
-        </div>
-    </div>
-
-    }
-
-    <!-- Pagination -->
-    @if (orders.length > 0) {
-
-    <div class="d-flex flex-wrap justify-content-between
+<div class="d-flex flex-wrap justify-content-between
                 align-items-center gap-3 p-3">
 
-        <span class="small text-secondary">
-            Showing {{ displayStart }}–{{ displayEnd }}
-            of {{ orders.length }} orders
+    <span class="small text-secondary">
+        Showing {{ displayStart }}–{{ displayEnd }}
+        of {{ orders.length }} orders
+    </span>
+
+    <div class="d-flex gap-2">
+
+        <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="currentPage <= 1"
+            (click)="goToPage(currentPage - 1)">
+            Previous
+        </button>
+
+        <span class="small align-self-center px-2">
+            Page {{ currentPage }} of {{ totalPages }}
         </span>
 
-        <div class="d-flex gap-2">
-
-            <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="currentPage <= 1"
-                (click)="goToPage(currentPage - 1)">
-                Previous
-            </button>
-
-            <span class="small align-self-center px-2">
-                Page {{ currentPage }} of {{ totalPages }}
-            </span>
-
-            <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="currentPage >= totalPages"
-                (click)="goToPage(currentPage + 1)">
-                Next
-            </button>
-
-        </div>
+        <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="currentPage >= totalPages"
+            (click)="goToPage(currentPage + 1)">
+            Next
+        </button>
 
     </div>
 
-    }
+</div>
 
-    }
+}
+
+}

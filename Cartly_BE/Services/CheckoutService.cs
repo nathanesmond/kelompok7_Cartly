@@ -3,6 +3,7 @@ using Cartly_BE.DTOs;
 using Cartly_BE.Exceptions;
 using Cartly_BE.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Cartly_BE.Services
 {
@@ -34,7 +35,7 @@ namespace Cartly_BE.Services
                 throw new BadRequestException("Invalid payment method.");
             }
 
-            var hasPendingPayment = await _context.Payments
+            Boolean hasPendingPayment = await _context.Payments
                 .AnyAsync(p =>
                     p.Order != null && 
                     p.Order.userId == userId && 
@@ -45,14 +46,14 @@ namespace Cartly_BE.Services
             {
                 throw new ConflictException("You Still have an unpaid order. Please complete or cancel your previos payment.");
             }
-            var cart = await _context.Carts.Include(ci => ci.CartItems).ThenInclude(ci => ci.Product).FirstOrDefaultAsync(c => c.userId == userId);
+            Cart? cart = await _context.Carts.Include(ci => ci.CartItems).ThenInclude(ci => ci.Product).FirstOrDefaultAsync(c => c.userId == userId);
 
             if (cart == null || !cart.CartItems.Any())
             {
                 throw new BadRequestException("Cart is empty.");
             }
 
-            foreach (var item in cart.CartItems)
+            foreach (CartItem? item in cart.CartItems)
             {
                 if (item.Product == null || !item.Product.status)
                 {
@@ -65,20 +66,20 @@ namespace Cartly_BE.Services
                 }
             }
             decimal subTotal = cart.CartItems.Sum(item => item.Product!.price * item.quantity);
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.userId == userId);
+            User? user = await _context.Users.FirstOrDefaultAsync(u => u.userId == userId);
 
             if (user == null)
             {
                 throw new NotFoundException("User not found.");
             }
 
-            var membershipTier = user.MembershipTier;
+            MembershipTier membershipTier = user.MembershipTier;
             decimal discountRate = _membershipService.GetDiscount(membershipTier);
             decimal discount = _membershipService.CalculateDiscount(subTotal, membershipTier);
             decimal totalAmount = subTotal - discount;
             
 
-            var order = new Order
+            Order? order = new Order
             {
                 userId = userId,
                 orderDate = DateTime.Now,
@@ -87,7 +88,7 @@ namespace Cartly_BE.Services
                 totalAmount = totalAmount,
                 status = OrderStatus.AWAITING_PAYMENT,
             };
-            await using var transaction = await _context.Database.BeginTransactionAsync();
+            await using IDbContextTransaction transaction = await _context.Database.BeginTransactionAsync();
 
             try
             {
@@ -97,7 +98,7 @@ namespace Cartly_BE.Services
                 order.orderNumber = checked((int)(100000 + order.orderId));
                 await _context.SaveChangesAsync();
 
-                var orderItems = cart.CartItems.Select(item => new OrderItem
+                List<OrderItem> orderItems = cart.CartItems.Select(item => new OrderItem
                 {
                     orderId = order.orderId,
                     productId = item.productId,
@@ -111,7 +112,7 @@ namespace Cartly_BE.Services
                 _context.OrderItems.AddRange(orderItems);
                 await _context.SaveChangesAsync();
 
-                var payment = new Payment
+                Payment? payment = new Payment
                 {
                     orderId = order.orderId,
                     paymentMethod = request.paymentMethod.Trim().ToUpperInvariant(),
@@ -163,7 +164,7 @@ namespace Cartly_BE.Services
 
         public async Task<List<OrderHistoryResponse>> GetBuyerOrdersAsync(long userId, OrderSearchRequest request)
         {
-            var orders = await ApplyOrderFilters(_context.Orders.AsNoTracking()
+            List<Order> orders = await ApplyOrderFilters(_context.Orders.AsNoTracking()
                 .Where(o => o.userId == userId), request)
                 .OrderByDescending(o => o.orderDate)
                 .ThenByDescending(o => o.orderId)
@@ -175,14 +176,14 @@ namespace Cartly_BE.Services
 
         public async Task<List<OrderHistoryResponse>> GetSellerOrdersAsync(long sellerId, OrderSearchRequest request)
         {
-            var sellerOrderIds =
+            IQueryable<long> sellerOrderIds =
                 from item in _context.OrderItems.AsNoTracking()
                 join product in _context.Products.AsNoTracking()
                     on item.productId equals product.productId
                 where product.userId == sellerId
                 select item.orderId;
 
-            var orders = await ApplyOrderFilters(_context.Orders.AsNoTracking()
+            List<Order> orders = await ApplyOrderFilters(_context.Orders.AsNoTracking()
                 .Where(o => sellerOrderIds.Contains(o.orderId)), request, sellerId)
                 .OrderByDescending(o => o.orderDate)
                 .ThenByDescending(o => o.orderId)
@@ -194,20 +195,19 @@ namespace Cartly_BE.Services
 
         public async Task ConfirmShipmentAsync(long sellerId, long orderId)
         {
-            await using var transaction = await _context.Database.BeginTransactionAsync();
-            // Serialize updates for an order so concurrent sellers cannot miss the final shipment.
-            var order = await _context.Orders
+            await using IDbContextTransaction transaction = await _context.Database.BeginTransactionAsync();
+            Order? order = await _context.Orders
                 .FromSqlInterpolated($"SELECT * FROM \"Orders\" WHERE \"orderId\" = {orderId} FOR UPDATE")
                 .FirstOrDefaultAsync();
             if (order == null) throw new NotFoundException("Order not found.");
-            var items = await _context.OrderItems.Include(i => i.Product)
+            List<OrderItem> items = await _context.OrderItems.Include(i => i.Product)
                 .Where(i => i.orderId == orderId).ToListAsync();
-            var sellerItems = items.Where(i => i.Product?.userId == sellerId).ToList();
+            List<OrderItem> sellerItems = items.Where(i => i.Product?.userId == sellerId).ToList();
             if (sellerItems.Count == 0) throw new NotFoundException("Order not found.");
             if (order.status != OrderStatus.PACKAGED || sellerItems.All(i => i.isShipped))
                 throw new ConflictException("Only packaged items can be marked as shipped.");
 
-            foreach (var item in sellerItems) item.isShipped = true;
+            foreach (OrderItem? item in sellerItems) item.isShipped = true;
             if (items.All(i => i.isShipped)) order.status = OrderStatus.SHIPPED;
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
@@ -215,9 +215,9 @@ namespace Cartly_BE.Services
 
         public async Task ConfirmReceivedAsync(long userId, long orderId)
         {
-            var query = _context.Orders.Where(o => o.orderId == orderId && o.userId == userId);
+            IQueryable<Order> query = _context.Orders.Where(o => o.orderId == orderId && o.userId == userId);
             if (!await query.AnyAsync()) throw new NotFoundException("Order not found.");
-            var updated = await query.Where(o => o.status == OrderStatus.SHIPPED)
+            int updated = await query.Where(o => o.status == OrderStatus.SHIPPED)
                 .ExecuteUpdateAsync(setters => setters.SetProperty(o => o.status, OrderStatus.DELIVERED));
             if (updated == 0)
                 throw new ConflictException("Only shipped orders can be confirmed as received.");
@@ -233,7 +233,7 @@ namespace Cartly_BE.Services
                     throw new BadRequestException("Invalid order status.");
                 if (sellerId.HasValue && (request.status == OrderStatus.PACKAGED || request.status == OrderStatus.SHIPPED))
                 {
-                    var unshippedOrderIds = from item in _context.OrderItems
+                    IQueryable<long> unshippedOrderIds = from item in _context.OrderItems
                                             join product in _context.Products on item.productId equals product.productId
                                             where product.userId == sellerId.Value && !item.isShipped
                                             select item.orderId;
@@ -246,12 +246,12 @@ namespace Cartly_BE.Services
             }
             if (request.startDate.HasValue)
             {
-                var start = request.startDate.Value.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+                DateTime start = request.startDate.Value.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
                 query = query.Where(o => o.orderDate >= start);
             }
             if (request.endDate.HasValue)
             {
-                var end = request.endDate.Value.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
+                DateTime end = request.endDate.Value.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
                 query = query.Where(o => o.orderDate <= end);
             }
             var items = from item in _context.OrderItems
@@ -262,7 +262,7 @@ namespace Cartly_BE.Services
                 items = items.Where(x => x.product.categoryId == request.categoryId.Value);
             if (!string.IsNullOrWhiteSpace(request.keyword))
             {
-                var keyword = request.keyword.Trim().Replace("!", "!!").Replace("%", "!%").Replace("_", "!_");
+                string keyword = request.keyword.Trim().Replace("!", "!!").Replace("%", "!%").Replace("_", "!_");
                 query = query.Where(o => items.Any(x => x.item.orderId == o.orderId &&
                     (EF.Functions.ILike(x.item.productName, $"%{keyword}%", "!") ||
                      EF.Functions.ILike(o.orderNumber.ToString(), $"%{keyword}%", "!") ||
@@ -280,7 +280,7 @@ namespace Cartly_BE.Services
             if (orders.Count == 0)
                 return new List<OrderHistoryResponse>();
 
-            var orderIds = orders.Select(o => o.orderId).ToList();
+            List<long> orderIds = orders.Select(o => o.orderId).ToList();
 
 
             var itemsQuery =
@@ -305,7 +305,7 @@ namespace Cartly_BE.Services
                     x.product.userId == currentSellerId);
             }
 
-            var items = await itemsQuery
+            List<OrderHistoryItemResponse> items = await itemsQuery
                 .Select(x => new OrderHistoryItemResponse
                 {
                     isShipped = x.item.isShipped,
@@ -331,7 +331,7 @@ namespace Cartly_BE.Services
                 );
 
           
-            var payments = await _context.Payments
+            List<Payment> payments = await _context.Payments
                 .AsNoTracking()
                 .Where(p => orderIds.Contains(p.orderId))
                 .OrderByDescending(p => p.createdAt)
@@ -345,9 +345,9 @@ namespace Cartly_BE.Services
                     g => g.First()
                 );
 
-            var result = new List<OrderHistoryResponse>();
+            List<OrderHistoryResponse> result = new List<OrderHistoryResponse>();
 
-            foreach (var order in orders)
+            foreach (Order? order in orders)
             {
                 itemsByOrder.TryGetValue(
                     order.orderId,
@@ -361,7 +361,7 @@ namespace Cartly_BE.Services
 
                 paymentsByOrder.TryGetValue(
                     order.orderId,
-                    out var payment
+                    out Payment? payment
                 );
 
                 decimal sellerSubTotal = orderItems.Sum(

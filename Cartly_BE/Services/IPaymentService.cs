@@ -6,7 +6,6 @@ namespace Cartly_BE.Services
     {
         Task<PaymentDetailResponse> GetPaymentDetailAsync(long userId, long paymentId);
         Task<bool> ConfirmPaymentAsync(long userId, long paymentId);
-        Task<bool> CancelPaymentAsync(long userId, long paymentId);
 
     }
 }

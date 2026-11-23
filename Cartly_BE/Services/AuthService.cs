@@ -33,7 +33,7 @@ namespace Cartly_BE.Services
                 };
             }
 
-            var nameRegex = new Regex(@"^[\p{L}\s'.-]+$");
+            Regex? nameRegex = new Regex(@"^[\p{L}\s'.-]+$");
             if (!nameRegex.IsMatch(request.name))
             {
                 return new RegisterResponse
@@ -43,7 +43,7 @@ namespace Cartly_BE.Services
                 };
             }
 
-            var emailRegex = new Regex(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$");
+            Regex? emailRegex = new Regex(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$");
             if (!emailRegex.IsMatch(request.email))
             {
                 return new RegisterResponse
@@ -53,7 +53,7 @@ namespace Cartly_BE.Services
                 };
             }
 
-            var passwordRegex = new Regex(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$");
+            Regex? passwordRegex = new Regex(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$");
             if (!passwordRegex.IsMatch(request.password))
             {
                 return new RegisterResponse
@@ -63,7 +63,7 @@ namespace Cartly_BE.Services
                 };
             }
 
-            var phoneRegex = new Regex(@"^\+?[0-9]{10,15}$");
+            Regex? phoneRegex = new Regex(@"^\+?[0-9]{10,15}$");
             if (!phoneRegex.IsMatch(request.phone))
             {
                 return new RegisterResponse
@@ -82,7 +82,7 @@ namespace Cartly_BE.Services
                 };
             }
 
-            var addressRegex = new Regex(@"^(\S+\s+){2,}\S+$");
+            Regex? addressRegex = new Regex(@"^(\S+\s+){2,}\S+$");
             if (!addressRegex.IsMatch(request.address))
             {
                 return new RegisterResponse
@@ -110,7 +110,7 @@ namespace Cartly_BE.Services
                 };
             }
 
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
             int age = today.Year - request.birthDate.Year;
             if (request.birthDate > today.AddYears(-age))
             {
@@ -126,7 +126,7 @@ namespace Cartly_BE.Services
                 };
             }
 
-            var existingUser = await _userRepository.GetAsync(u => u.email == request.email);
+            User? existingUser = await _userRepository.GetAsync(u => u.email == request.email);
             if (existingUser != null)
             {
                 return new RegisterResponse
@@ -167,8 +167,7 @@ namespace Cartly_BE.Services
             if (string.IsNullOrWhiteSpace(request.email) || string.IsNullOrWhiteSpace(request.password))
                 return null;
 
-            // Memakai fungsi GetAsync dikarenkan GetAllAsync kurang efisien karena mengambil semua user
-            var user = await _userRepository.GetAsync(u => u.email == request.email);
+            User? user = await _userRepository.GetAsync(u => u.email == request.email);
             if (user == null)
                 return null;
 

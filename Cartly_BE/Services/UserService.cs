@@ -21,13 +21,13 @@ namespace Cartly_BE.Services
 
         public async Task<List<UserResponse>> GetAllAsync()
         {
-            var users = await _userRepository.GetAllAsync();
+            List<User> users = await _userRepository.GetAllAsync();
             return users.Select(toResponse).ToList();
         }
 
         public async Task<UserResponse?> GetByIdAsync(long id)
         {
-            var user = await _userRepository.GetByIdAsync(id);
+            User? user = await _userRepository.GetByIdAsync(id);
 
             if (user == null)
             {
@@ -41,7 +41,7 @@ namespace Cartly_BE.Services
 
         public async Task<UserUpdateRequest?> Update(long id, UserUpdateRequest request)
         {
-            var user = await _userRepository.GetByIdAsync(id);
+            User? user = await _userRepository.GetByIdAsync(id);
             if(user == null)
             {
                 throw new NotFoundException("User Not Found");
@@ -72,7 +72,7 @@ namespace Cartly_BE.Services
 
         public async Task Delete(long id)
         {
-            var user = await _userRepository.GetByIdAsync(id);
+            User? user = await _userRepository.GetByIdAsync(id);
             if (user == null)
             {
                 throw new NotFoundException("User Not Found");
