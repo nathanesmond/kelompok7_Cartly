@@ -1,4 +1,6 @@
-﻿namespace Cartly_BE.Models
+﻿// Named membership levels. Their numeric enum values identify tiers, not discount percentages.
+
+namespace Cartly_BE.Models
 {
     public enum MembershipTier
     {

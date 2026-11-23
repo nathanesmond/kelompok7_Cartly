@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Cartly_BE.Services
 {
+    // Create unpaid orders and provide buyer/seller order history plus shipment and receipt confirmations.
     public class CheckoutService : ICheckoutService
     {
         private readonly CartlyDbContext _context;
@@ -20,6 +21,8 @@ namespace Cartly_BE.Services
             _membershipService = membershipService;
         }
 
+        // Validate the payment method, cart, and stock, then create an order with a pending payment.
+        // This simulation accepts a method only; card numbers and CVC are not part of the request.
         public async Task<CheckoutResponse> CheckoutAsync(long userId, CheckoutRequest request)
         {
             var allowedPaymentsMethods = new[]
@@ -35,6 +38,7 @@ namespace Cartly_BE.Services
                 throw new BadRequestException("Invalid payment method.");
             }
 
+            // Require the buyer to finish or cancel an existing unpaid order before starting another checkout.
             Boolean hasPendingPayment = await _context.Payments
                 .AnyAsync(p =>
                     p.Order != null && 
@@ -98,6 +102,7 @@ namespace Cartly_BE.Services
                 order.orderNumber = checked((int)(100000 + order.orderId));
                 await _context.SaveChangesAsync();
 
+                // Snapshot names, prices, and quantities so later product edits do not rewrite purchase details.
                 List<OrderItem> orderItems = cart.CartItems.Select(item => new OrderItem
                 {
                     orderId = order.orderId,
@@ -162,6 +167,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Restrict history to the buyer before applying search, category, status, and date filters.
         public async Task<List<OrderHistoryResponse>> GetBuyerOrdersAsync(long userId, OrderSearchRequest request)
         {
             List<Order> orders = await ApplyOrderFilters(_context.Orders.AsNoTracking()
@@ -174,6 +180,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Find orders containing products owned by this seller and return only their items and subtotal.
         public async Task<List<OrderHistoryResponse>> GetSellerOrdersAsync(long sellerId, OrderSearchRequest request)
         {
             IQueryable<long> sellerOrderIds =
@@ -193,10 +200,12 @@ namespace Cartly_BE.Services
         }
 
 
+        // Mark items owned by this seller as shipped. A multi-seller order becomes SHIPPED only when every item is shipped.
         public async Task ConfirmShipmentAsync(long sellerId, long orderId)
         {
             await using IDbContextTransaction transaction = await _context.Database.BeginTransactionAsync();
             Order? order = await _context.Orders
+                // Lock the order row until commit so simultaneous sellers cannot overwrite the shared shipment state.
                 .FromSqlInterpolated($"SELECT * FROM \"Orders\" WHERE \"orderId\" = {orderId} FOR UPDATE")
                 .FirstOrDefaultAsync();
             if (order == null) throw new NotFoundException("Order not found.");
@@ -213,6 +222,7 @@ namespace Cartly_BE.Services
             await transaction.CommitAsync();
         }
 
+        // Only the owning buyer may advance SHIPPED to DELIVERED; the conditional update rejects repeat confirmations.
         public async Task ConfirmReceivedAsync(long userId, long orderId)
         {
             IQueryable<Order> query = _context.Orders.Where(o => o.orderId == orderId && o.userId == userId);
@@ -223,6 +233,7 @@ namespace Cartly_BE.Services
                 throw new ConflictException("Only shipped orders can be confirmed as received.");
         }
 
+        // Compose SQL filters before fetching orders. Seller item searches are limited to products owned by that seller.
         private IQueryable<Order> ApplyOrderFilters(IQueryable<Order> query, OrderSearchRequest request, long? sellerId = null)
         {
             if (request.startDate > request.endDate)
@@ -231,6 +242,7 @@ namespace Cartly_BE.Services
             {
                 if (!Enum.IsDefined(request.status.Value))
                     throw new BadRequestException("Invalid order status.");
+                // A seller who shipped all their items sees SHIPPED even while other sellers are still preparing the order.
                 if (sellerId.HasValue && (request.status == OrderStatus.PACKAGED || request.status == OrderStatus.SHIPPED))
                 {
                     IQueryable<long> unshippedOrderIds = from item in _context.OrderItems
@@ -273,6 +285,8 @@ namespace Cartly_BE.Services
             return query;
         }
 
+        // Fetch items and latest payments in batches, then assemble history DTOs.
+        // Buyer totals include membership discounts; seller totals cover only their own items and omit payment IDs.
         private async Task<List<OrderHistoryResponse>> toResponse(
             List<Order> orders,
             long? sellerId = null)

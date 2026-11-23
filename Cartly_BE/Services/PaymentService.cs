@@ -7,11 +7,13 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Cartly_BE.Services
 {
+    // Simulated payment processing: no external payment gateway or card validation is involved.
     public class PaymentService : IPaymentService
     {
         private readonly CartlyDbContext _context;
         private readonly MembershipService _membershipService;
 
+        // Use the order owner to prevent access to another buyer payment.
         private void ValidatePaymentOwnership(Payment payment, long userId)
         {
             if (payment.Order == null || payment.Order.userId != userId)
@@ -20,6 +22,7 @@ namespace Cartly_BE.Services
             }
         }
 
+        // Require both a pending payment and an awaiting-payment order before applying payment changes.
         private void ValidatePaymentStatus(Payment payment)
         {
             if (payment.status != PaymentStatus.PENDING)
@@ -33,6 +36,7 @@ namespace Cartly_BE.Services
             }
         }
 
+        // Recheck availability at payment time because checkout does not reserve product stock.
         private void ValidateStock(Order order)
         {
             foreach (OrderItem? item in order.OrderItems)
@@ -63,6 +67,7 @@ namespace Cartly_BE.Services
             _membershipService = membershipService;
         }
 
+        // Return the owning buyer payment receipt with stored order amounts and item snapshots.
         public async Task<PaymentDetailResponse> GetPaymentDetailAsync(
             long userId,
             long paymentId)
@@ -124,6 +129,7 @@ namespace Cartly_BE.Services
             };
         }
 
+        // In one database transaction, reduce stock, mark payment SUCCESS/order PACKAGED, and update membership spending.
         public async Task<bool> ConfirmPaymentAsync(long userId, long paymentId)
         {
             await using var transaction = await _context.Database.BeginTransactionAsync();
@@ -166,6 +172,7 @@ namespace Cartly_BE.Services
 
                 order.status = OrderStatus.PACKAGED;
 
+                // Count the amount actually paid after discount; a newly earned tier applies to later checkouts.
                 user.YearlySpending += order.totalAmount;
                 _membershipService.UpgradeTier(user);
 
@@ -175,6 +182,7 @@ namespace Cartly_BE.Services
                 {
                     foreach (CartItem? item in cart.CartItems)
                     {
+                        // Subtract only the purchased quantities, preserving other products or extra quantities added to the cart.
                         int purchasedQuantity = order.OrderItems
                             .Where(oi => oi.productId == item.productId).Sum(oi => oi.quantity);
                         if (purchasedQuantity == 0) continue;

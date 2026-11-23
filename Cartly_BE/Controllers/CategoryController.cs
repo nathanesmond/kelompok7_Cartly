@@ -1,4 +1,6 @@
-﻿using Cartly_BE.DTOs;
+﻿// Public endpoints supply category lists and individual category details.
+
+using Cartly_BE.DTOs;
 using Cartly_BE.Repositories;
 using Cartly_BE.Services;
 using Microsoft.AspNetCore.Mvc;

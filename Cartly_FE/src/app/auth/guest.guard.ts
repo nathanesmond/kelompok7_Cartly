@@ -1,3 +1,5 @@
+// Send already signed-in users home instead of showing login or registration again.
+
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';

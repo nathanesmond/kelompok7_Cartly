@@ -1,4 +1,6 @@
-﻿namespace Cartly_BE.Models
+﻿// Catalog grouping referenced by products and used by search filters.
+
+namespace Cartly_BE.Models
 {
     public class Category
     {

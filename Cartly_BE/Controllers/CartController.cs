@@ -1,4 +1,6 @@
-﻿using Cartly_BE.DTOs;
+﻿// Authenticated cart endpoints obtain userId from the JWT and delegate quantity, stock, and total rules to CartService.
+
+using Cartly_BE.DTOs;
 using Cartly_BE.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

@@ -1,4 +1,6 @@
-﻿using Cartly_BE.DTOs;
+﻿// Authenticated checkout endpoint passes the buyer identity and selected payment method to CheckoutService.
+
+using Cartly_BE.DTOs;
 using Cartly_BE.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

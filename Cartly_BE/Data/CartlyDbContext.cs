@@ -5,6 +5,7 @@ using System.ComponentModel;
 
 namespace Cartly_BE.Data
 {
+    // EF Core database session: DbSet properties represent tables, and OnModelCreating defines their relationships.
     public class CartlyDbContext :DbContext
     {
         public CartlyDbContext(
@@ -20,6 +21,7 @@ namespace Cartly_BE.Data
         public DbSet<Payment> Payments { get; set; }
 
 
+        // Foreign keys connect entities. Restrict prevents deletion of referenced records; cart items cascade with their cart.
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -107,6 +109,7 @@ namespace Cartly_BE.Data
                 .HasForeignKey(p => p.orderId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
+        // Store DateOnly fields such as birthDate as PostgreSQL date values without a time component.
         protected override void ConfigureConventions(ModelConfigurationBuilder builder)
         {
             builder.Properties<DateOnly>()

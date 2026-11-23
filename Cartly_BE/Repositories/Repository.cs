@@ -7,6 +7,7 @@ using System.Linq.Expressions;
 
 namespace Cartly_BE.Repositories
 {
+    // Reusable EF Core data access for entities such as Product and User; business rules live in services.
     public class Repository<T> : IRepository<T>
         where T : class
     {
@@ -32,6 +33,7 @@ namespace Cartly_BE.Repositories
             return await _dbSet.AsNoTracking().Where(predicate).ToListAsync();
         }
 
+        // FindAsync returns a tracked entity so later property changes can be persisted with SaveChangesAsync.
         public async Task<T?> GetByIdAsync(long id)
         {
             return await _dbSet.FindAsync(id);
@@ -58,6 +60,7 @@ namespace Cartly_BE.Repositories
             _dbSet.Remove(entity);
         }
 
+        // Persist pending tracked inserts, updates, and deletes to the database.
         public async Task<int> SaveChangesAsync()
         {
             return await _context.SaveChangesAsync();
@@ -89,6 +92,7 @@ namespace Cartly_BE.Repositories
             }
         }
 
+        // Study note: despite the name, the current implementation calls CommitAsync below; it does not roll back.
         public async Task RollbackTransactionAsync()
         {
             if (_transaction != null)
@@ -103,6 +107,7 @@ namespace Cartly_BE.Repositories
             return await _dbSet.AsNoTracking().FirstOrDefaultAsync(predicate);
         }
 
+        // Expose a composable query; Where/Select are translated to SQL when a service executes it.
         public IQueryable<T> GetQueryable()
         {
             return _dbSet.AsQueryable   ();

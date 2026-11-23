@@ -1,4 +1,6 @@
-﻿using Cartly_BE.DTOs;
+﻿// Profile routes call UserService; /me reads the current user ID from the JWT instead of request data.
+
+using Cartly_BE.DTOs;
 using Cartly_BE.Repositories;
 using Cartly_BE.Services;
 using Microsoft.AspNetCore.Authorization;

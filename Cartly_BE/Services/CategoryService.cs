@@ -4,6 +4,7 @@ using Cartly_BE.Repositories;
 
 namespace Cartly_BE.Services
 {
+    // Read catalog categories for product filters and seller forms, returning DTOs rather than database navigation properties.
     public class CategoryService : ICategoryService
     {
         private readonly IRepository<Category> _categoryRepository;

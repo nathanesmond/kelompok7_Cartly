@@ -1,3 +1,5 @@
+// Product response and seller request shapes. Seller ownership is assigned/checked by the backend.
+
 export interface Product {
     productId: number;
     categoryId: number;

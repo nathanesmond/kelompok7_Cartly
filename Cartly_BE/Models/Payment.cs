@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿// Simulated payment record for an order: selected method, amount, status, and optional completion date.
+
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Cartly_BE.Models
 {

@@ -28,6 +28,7 @@ export class LoginComponent {
   get email() { return this.form.controls.email; }
   get password() { return this.form.controls.password; }
 
+  // Validate required credentials, then let AuthService store the session before navigating home.
   submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();

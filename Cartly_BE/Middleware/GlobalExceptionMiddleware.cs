@@ -4,6 +4,7 @@ using Cartly_BE.Exceptions;
 
 namespace Cartly_BE.Middleware
 {
+    // Turn service exceptions into consistent JSON errors and HTTP codes; unexpected failures are logged with a generic client message.
     public class GlobalExceptionMiddleware
     {
         private readonly RequestDelegate _next;

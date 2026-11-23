@@ -1,4 +1,6 @@
-﻿namespace Cartly_BE.Models
+﻿// Membership definition model. Current runtime rates/thresholds live in MembershipService; this model is not a DbSet in CartlyDbContext.
+
+namespace Cartly_BE.Models
 {
     public class Membership
     {

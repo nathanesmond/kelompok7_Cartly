@@ -1,3 +1,6 @@
+// Map URLs to standalone components. Profile and seller child routes render inside their parent router outlets.
+// Auth guards protect account/cart/checkout/seller pages; the final wildcard handles unknown URLs.
+
 import { Routes } from '@angular/router';
 import { HomeComponent } from './pages/home/home.component';
 import { ProductsComponent } from './pages/products/products.component';

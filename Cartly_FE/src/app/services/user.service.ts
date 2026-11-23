@@ -1,3 +1,5 @@
+// Read or update the signed-in profile through /me; the auth interceptor supplies the identity token.
+
 
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';

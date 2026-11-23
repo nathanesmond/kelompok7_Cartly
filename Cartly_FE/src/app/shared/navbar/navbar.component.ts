@@ -18,6 +18,8 @@ export class NavbarComponent implements OnInit {
   cartService = inject(CartService);
   private destroyRef = inject(DestroyRef);
 
+  // Refresh the cart badge whenever the logged-in user changes; logout resets it to zero.
+  // The subscription ends automatically when this component is destroyed.
   ngOnInit(): void {
     this.auth.user$.pipe(
       switchMap(user => {

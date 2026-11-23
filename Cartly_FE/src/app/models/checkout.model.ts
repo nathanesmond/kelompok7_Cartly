@@ -1,3 +1,5 @@
+// Payment method values and checkout/payment response shapes. Monetary totals are supplied by the backend.
+
 export type PaymentMethod = 'CREDIT_CARD' | 'CASH' | 'TRANSFER' | 'E_WALLET';
 
 export interface CheckoutResponse {

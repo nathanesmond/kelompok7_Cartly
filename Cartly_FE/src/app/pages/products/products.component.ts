@@ -28,6 +28,7 @@ interface ViewModel {
   templateUrl: './products.component.html',
   styleUrl: './products.component.css'
 })
+// Coordinate catalog controls and display backend search results through a template view model.
 export class ProductsComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private maxLimit = 0;
@@ -46,16 +47,19 @@ export class ProductsComponent implements OnInit {
   });
 
   searchCtrl = new FormControl('', { nonNullable: true });
+  // Wait 300 ms after typing and ignore unchanged text to reduce repeated search requests.
   private search$ = this.searchCtrl.valueChanges.pipe(
     debounceTime(300),
     distinctUntilChanged(),
     startWith('')
   );
 
+  // Combine the latest results and selected filters for the async pipe; this does not filter products locally.
   vm$: Observable<ViewModel> = combineLatest([
     this.products$, this.filters$
   ]).pipe(map(([list, filters]) => ({ list, filters, maxLimit: this.maxLimit })));
 
+  // Load categories and the price ceiling first, then connect search, filter, and sort changes to the API.
   ngOnInit(): void {
     forkJoin({
       maxPrice: this.productService.getMaxPrice(),
@@ -66,6 +70,7 @@ export class ProductsComponent implements OnInit {
         this.maxLimit = Math.ceil(maxPrice / 1000) * 1000;
         this.resetFilters();
         combineLatest([this.filters$, this.search$, this.sort$]).pipe(
+          // Unsubscribe from an older search when controls change, so stale responses cannot replace newer results.
           switchMap(([filters, search, sort]) => {
             this.loading = true;
             this.error = '';
@@ -95,6 +100,7 @@ export class ProductsComponent implements OnInit {
     return this.categories.find((c) => c.categoryId === id)?.name ?? '';
   }
 
+  // Restore filter defaults using the catalog maximum price returned by the API.
   resetFilters(): void {
     this.filters$.next({ categoryIds: [], maxPrice: this.currentMax(), inStock: false, madeToOrder: false });
   }

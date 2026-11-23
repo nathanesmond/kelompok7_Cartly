@@ -18,6 +18,7 @@ import { ProductCardComponent } from '../../shared/product-card/product-card.com
   templateUrl: './product-details.component.html',
   styleUrl: './product-details.component.css'
 })
+// Show one product, related featured products, stock-based quantity controls, and the add-to-cart action.
 export class ProductDetailsComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -38,6 +39,7 @@ export class ProductDetailsComponent implements OnInit {
 
   qty = new FormControl(1, { nonNullable: true });
 
+  // React to route ID changes, fetch display data, and reset quantity validation to the loaded stock limit.
   ngOnInit(): void {
     this.route.paramMap
       .pipe(
@@ -85,12 +87,14 @@ export class ProductDetailsComponent implements OnInit {
     return image;
   }
 
+  // Identify seller-owned products so this UI can prevent adding their own listing to the cart.
   isOwnProduct(): boolean {
   const user = this.auth.getCurrentUser();
 
   return !!user && this.product?.userId === user.userId;
 }
 
+  // Validate the selection, redirect guests to login, and send the chosen quantity to the cart API.
   addToCart(): void {
     const p = this.product;
     if (!p || this.qty.invalid || this.isOwnProduct()) return;

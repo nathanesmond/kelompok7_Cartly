@@ -1,4 +1,6 @@
-﻿namespace Cartly_BE.DTOs
+﻿// Payment details with order amounts and purchased item snapshots for the owning buyer.
+
+namespace Cartly_BE.DTOs
 {
     public class PaymentDetailResponse
     {

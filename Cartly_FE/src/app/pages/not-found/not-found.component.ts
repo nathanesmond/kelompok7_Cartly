@@ -1,3 +1,5 @@
+// Fallback page rendered by the wildcard route when a URL does not match the application routes.
+
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 

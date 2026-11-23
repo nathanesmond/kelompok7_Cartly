@@ -1,3 +1,5 @@
+// Home hero with an optional signed-in greeting and a timer-driven typing effect for the rotating headline.
+
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../services/auth.service';

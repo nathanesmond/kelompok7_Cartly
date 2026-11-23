@@ -18,6 +18,7 @@ export class AppComponent {
   private router = inject(Router);
   private authRoutes = ['/login', '/register'];
 
+  // Hide the shared navbar on login/register, including the initial route before navigation events arrive.
   hideNavbar$ = this.router.events.pipe(
     filter((e): e is NavigationEnd => e instanceof NavigationEnd),
     map((e) => this.authRoutes.includes(e.urlAfterRedirects.split('?')[0])),

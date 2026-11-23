@@ -1,3 +1,5 @@
+// Query-string filters for public catalog search. Empty category IDs or a missing price ceiling leave those dimensions unrestricted.
+
 namespace Cartly_BE.DTOs
 {
     public class ProductSearchRequest

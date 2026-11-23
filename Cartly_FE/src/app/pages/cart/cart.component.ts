@@ -13,6 +13,7 @@ import { CartService } from '../../services/cart.service';
   templateUrl: './cart.component.html',
   styleUrl: './cart.component.css'
 })
+// Display the server cart and membership totals, with quantity controls, removal, and checkout eligibility.
 export class CartComponent implements OnInit {
   private cartService = inject(CartService);
   private destroyRef = inject(DestroyRef);
@@ -23,6 +24,7 @@ export class CartComponent implements OnInit {
 
   ngOnInit(): void { this.loadCart(); }
 
+  // Load authoritative cart values; finalize clears loading on success, failure, or unsubscription.
   loadCart(): void {
     this.isLoading = true;
     this.errorMessage = '';
@@ -35,6 +37,7 @@ export class CartComponent implements OnInit {
     });
   }
 
+  // Enable checkout only with valid server totals and available items; the backend validates these again.
   get canCheckout(): boolean {
     return !!this.cart?.membership && Number.isFinite(this.cart.totalAmount) && !!this.cart.items.length && this.cart.items.every(
       item => item.status && item.quantity <= item.stock
@@ -63,6 +66,7 @@ export class CartComponent implements OnInit {
     if (!this.isSaving) this.save(this.cartService.removeItem(item.cartItemId));
   }
 
+  // Share the saving/error flow across cart edits and replace the displayed cart with the API response.
   private save(request: Observable<Cart>, onError?: () => void): void {
     this.isSaving = true;
     this.errorMessage = '';
@@ -76,6 +80,7 @@ export class CartComponent implements OnInit {
       });
   }
 
+  // Resolve backend upload paths and provide a placeholder for products without an image.
   imageUrl(image: string | null | undefined): string {
     if (!image) return 'assets/images/product-placeholder.svg';
     return image.startsWith('/uploads/') ? 'https://localhost:7140' + image : image;

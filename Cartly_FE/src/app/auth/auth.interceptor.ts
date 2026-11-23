@@ -1,3 +1,5 @@
+// Attach the stored bearer token to HTTP requests. A 401 with a token clears the session and redirects to login.
+
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';

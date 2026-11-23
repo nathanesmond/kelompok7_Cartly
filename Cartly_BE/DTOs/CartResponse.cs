@@ -1,4 +1,6 @@
-﻿namespace Cartly_BE.DTOs
+﻿// Cart response combines item details with backend-calculated subtotal, capped discount, and final amount.
+
+namespace Cartly_BE.DTOs
 {
     public class CartResponse
     {

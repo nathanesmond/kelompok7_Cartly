@@ -1,4 +1,6 @@
-﻿
+﻿// History presentation DTO. CheckoutService maps totals/items differently for buyer and seller views.
+
+
 namespace Cartly_BE.DTOs
 {
     public class OrderHistoryResponse

@@ -21,6 +21,7 @@ import { UserService } from '../../services/user.service';
   templateUrl: './checkout.component.html',
   styleUrl: './checkout.component.css'
 })
+// Coordinate checkout, simulated payment, and recovery of an existing unpaid order.
 export class CheckoutComponent implements OnInit {
   private cartService = inject(CartService);
   private checkoutService = inject(CheckoutService);
@@ -39,6 +40,7 @@ export class CheckoutComponent implements OnInit {
 
   ngOnInit(): void { this.loadCheckout(); }
 
+  // Fetch cart, unpaid orders, and profile in parallel so a page reload can resume a pending payment.
   loadCheckout(): void {
     this.isLoading = true;
     this.errorMessage = '';
@@ -65,6 +67,7 @@ export class CheckoutComponent implements OnInit {
     );
   }
 
+  // Create a pending order without confirming payment; map its response into the order summary shape.
   placeOrder(): void {
     if (this.isSaving || this.order || !this.canCheckout) return;
     this.isSaving = true;
@@ -87,6 +90,8 @@ export class CheckoutComponent implements OnInit {
     });
   }
 
+  // Create an order, then confirm its simulated payment. Keep the created order so failed payment can be retried.
+  // Only paymentMethod is sent; card number, expiry, and CVC do not affect this simulation.
   pay(): void {
     if (this.isSaving || this.order || !this.canCheckout) return;
     this.isSaving = true;
@@ -123,6 +128,7 @@ export class CheckoutComponent implements OnInit {
   confirmPayment(): void { this.updatePayment('confirm'); }
   cancelPayment(): void { this.updatePayment('cancel'); }
 
+  // Confirm or cancel an existing pending payment, then reload cart and profile to reflect server changes.
   private updatePayment(action: 'confirm' | 'cancel'): void {
     const order = this.order;
     if (this.isSaving || !order?.paymentId || order.paymentStatus !== 'PENDING') return;

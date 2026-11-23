@@ -1,3 +1,5 @@
+// Seller layout combines the sidebar with the active products or orders child route.
+
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SellerSidebarComponent } from './components/seller-sidebar/seller-sidebar.component';

@@ -35,6 +35,7 @@ import { Category } from '../../../models/category.model';
   styleUrl: './edit-product.component.css'
 
 })
+// Edit an owned listing, with an optional replacement photo and a listed/unlisted status control.
 export class EditProductComponent implements OnInit, OnDestroy {
 
   private fb = inject(FormBuilder);
@@ -87,6 +88,7 @@ export class EditProductComponent implements OnInit, OnDestroy {
     this.loadProduct();
   }
 
+  // Validate the route ID and load the owner-scoped product plus categories before filling the form.
   loadProduct(): void {
     if (!Number.isSafeInteger(this.productId) || this.productId <= 0) {
       this.errorMessage = 'Invalid product ID.';
@@ -179,6 +181,7 @@ export class EditProductComponent implements OnInit, OnDestroy {
     this.errorMessage = '';
   }
 
+  // Save edited values after uploading a replacement photo if one was selected.
   onSubmit(): void {
     if (this.isSaving || this.isLoading || !this.product) return;
 
@@ -226,6 +229,7 @@ export class EditProductComponent implements OnInit, OnDestroy {
       });
   }
 
+  // Revoke only locally created blob previews; stored HTTP image URLs do not need cleanup.
   private releasePreview(): void {
     if (this.imagePreview?.startsWith('blob:')) {
       URL.revokeObjectURL(this.imagePreview);

@@ -1,3 +1,5 @@
+// Profile and membership response shapes. discountRate is a fraction (0.20 = 20%); progress is a percentage (0 to 100).
+
 
 export interface User {
     membership: Membership;

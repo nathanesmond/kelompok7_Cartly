@@ -9,6 +9,7 @@ import { Product, ProductCreateRequest, ProductUpdateRequest } from '../models/p
 @Injectable({
     providedIn: 'root'
 })
+// HTTP bridge for catalog browsing and seller listings. Filtering and sorting are performed by the backend.
 export class ProductService {
 
     private http = inject(HttpClient);
@@ -22,6 +23,7 @@ export class ProductService {
         return this.http.get<number>(this.apiUrl + '/max-price');
     }
 
+    // Serialize filter selections as query parameters. One category uses /category/:id; other searches use /search.
     searchProducts(keyword: string, filters: ProductFilters, sort: string): Observable<Product[]> {
         let params = new HttpParams()
             .set('keyword', keyword.trim())
@@ -39,12 +41,14 @@ export class ProductService {
         return this.http.get<Product[]>(`${this.apiUrl}/featured`);
     }
 
+    // Load the authenticated seller listings, including unlisted products for management.
     getMyProducts(): Observable<Product[]> {
         return this.http.get<Product[]>(
             `${this.apiUrl}/mine`
         );
     }
 
+    // Upload a multipart file first; the returned image path is included in create/update requests.
     uploadProductImage(file: File): Observable<{ image: string }> {
         const formData = new FormData();
         formData.append('file', file);
@@ -81,12 +85,14 @@ export class ProductService {
         );
     }
 
+    // Use the owner-scoped endpoint when opening a seller edit form.
     getMyProductById(id: number): Observable<Product> {
         return this.http.get<Product>(
             `${this.apiUrl}/mine/${id}`
         );
     }
 
+    // Request soft removal from public listings; the backend keeps the product record for order history.
     unlistProduct(productId: number): Observable<void> {
         return this.http.delete<void>(
             `${this.apiUrl}/${productId}`

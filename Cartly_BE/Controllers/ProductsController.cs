@@ -1,4 +1,6 @@
-﻿using Cartly_BE.DTOs;
+﻿// Public catalog/search routes and authenticated seller management routes. ProductService enforces listing ownership.
+
+using Cartly_BE.DTOs;
 using Cartly_BE.Exceptions;
 using Cartly_BE.Models;
 using Cartly_BE.Services;

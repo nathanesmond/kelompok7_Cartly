@@ -1,3 +1,5 @@
+// Seller navigation links and active-route styling are defined in the sidebar template.
+
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 

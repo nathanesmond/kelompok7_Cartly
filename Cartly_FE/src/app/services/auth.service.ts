@@ -34,6 +34,7 @@ export interface RegisterResponse {
 }
 
 @Injectable({ providedIn: 'root' })
+// Own the browser login session. user$ broadcasts login/logout changes to the navbar and other subscribers.
 export class AuthService {
   private http = inject(HttpClient);
 
@@ -48,6 +49,7 @@ export class AuthService {
     this.userSubject.next(this.isLoggedIn() ? this.loadUser() : null);
   }
 
+  // Store the API token and user summary after successful login, then notify subscribers.
   login(data: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, data).pipe(
       tap((res) => {
@@ -62,6 +64,7 @@ export class AuthService {
     return this.http.post<RegisterResponse>(`${this.apiUrl}/register`, data);
   }
 
+  // Clear local session data and emit null so dependent UI resets immediately.
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);
@@ -76,6 +79,7 @@ export class AuthService {
     return localStorage.getItem(this.TOKEN_KEY);
   }
 
+  // Check token structure and expiry for navigation. Signature validation and API authorization happen in the backend.
   isLoggedIn(): boolean {
     const token = this.getToken();
     if (!token) return false;

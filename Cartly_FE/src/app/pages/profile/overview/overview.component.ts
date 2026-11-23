@@ -11,6 +11,7 @@ import { User } from '../../../models/user.model';
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.css'
 })
+// Show profile details, initials, and membership progress returned by the backend.
 export class OverviewComponent {
   private userService = inject(UserService)
 
@@ -61,6 +62,7 @@ export class OverviewComponent {
 
 
 
+  // Use the server membership summary rather than duplicating tier thresholds or discount formulas in Angular.
   get membership() {
     return this.user!.membership;
   }

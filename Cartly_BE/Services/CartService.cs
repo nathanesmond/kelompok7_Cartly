@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Cartly_BE.Services
 {
+    // Manage the signed-in buyer cart. Cart prices and discounts are calculated by the backend.
     public class CartService : ICartService
     {
         private readonly IRepository<Cart> _cartRepository;
@@ -29,6 +30,7 @@ namespace Cartly_BE.Services
             _membershipService = membershipService;
         }
 
+        // Load current product details and quantities, then calculate subtotal, membership discount, and payable total.
         public async Task<CartResponse> GetCartAsync(long userId)
         {
             Cart? cart = await _context.Carts
@@ -71,6 +73,7 @@ namespace Cartly_BE.Services
             };
         }
 
+        // Create a cart when needed and merge repeat additions into one product row, checking the combined stock limit.
         public async Task<CartResponse> AddItemAsync(long userId, AddCartItemRequest request)
         {
             if (request.quantity <= 0)
@@ -127,6 +130,7 @@ namespace Cartly_BE.Services
             return await GetCartAsync(userId);
         }
 
+        // Verify cart ownership and availability before replacing a quantity and returning refreshed totals.
         public async Task<CartResponse> UpdateQuantityAsync(long userId, long cartItemId, UpdateCartItemRequest request)
         {
             if (request.quantity <= 0)
@@ -159,6 +163,7 @@ namespace Cartly_BE.Services
             return await GetCartAsync(userId);
         }
 
+        // Remove only an item belonging to this buyer; the frontend reloads the cart afterward.
         public async Task<bool> RemoveItemAsync(long userId, long cartItemId)
         {
             CartItem? cartItem = await _context.CartItems
