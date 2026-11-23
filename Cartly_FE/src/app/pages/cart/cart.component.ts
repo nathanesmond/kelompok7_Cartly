@@ -13,6 +13,7 @@ import { CartService } from '../../services/cart.service';
   templateUrl: './cart.component.html',
   styleUrl: './cart.component.css'
 })
+// Menampilkan keranjang dan total membership dari server, serta mengatur jumlah barang, penghapusan, dan kelayakan checkout.
 export class CartComponent implements OnInit {
   private cartService = inject(CartService);
   private destroyRef = inject(DestroyRef);
@@ -23,6 +24,7 @@ export class CartComponent implements OnInit {
 
   ngOnInit(): void { this.loadCart(); }
 
+  // Memuat data keranjang dari server; finalize menghentikan loading saat berhasil, gagal, atau subscription dihentikan.
   loadCart(): void {
     this.isLoading = true;
     this.errorMessage = '';
@@ -35,6 +37,7 @@ export class CartComponent implements OnInit {
     });
   }
 
+  // Mengaktifkan checkout jika total server valid dan barang tersedia; backend tetap memeriksa ulang kondisi ini.
   get canCheckout(): boolean {
     return !!this.cart?.membership && Number.isFinite(this.cart.totalAmount) && !!this.cart.items.length && this.cart.items.every(
       item => item.status && item.quantity <= item.stock
@@ -63,6 +66,7 @@ export class CartComponent implements OnInit {
     if (!this.isSaving) this.save(this.cartService.removeItem(item.cartItemId));
   }
 
+  // Menangani status penyimpanan/error untuk semua perubahan keranjang dan mengganti data tampilan dengan response API.
   private save(request: Observable<Cart>, onError?: () => void): void {
     this.isSaving = true;
     this.errorMessage = '';
@@ -76,6 +80,7 @@ export class CartComponent implements OnInit {
       });
   }
 
+  // Melengkapi URL gambar unggahan backend dan menyediakan gambar pengganti jika produk belum memiliki gambar.
   imageUrl(image: string | null | undefined): string {
     if (!image) return 'assets/images/product-placeholder.svg';
     return image.startsWith('/uploads/') ? 'https://localhost:7140' + image : image;

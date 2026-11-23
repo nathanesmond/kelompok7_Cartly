@@ -1,3 +1,5 @@
+// Navigasi penjual dan penanda route aktif ditentukan pada template sidebar.
+
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 

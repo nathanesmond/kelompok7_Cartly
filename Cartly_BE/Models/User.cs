@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿// Data akun dan kontak untuk fitur pembelian/penjualan; tier dan total belanja membership disimpan pada entity ini.
+
+using System.ComponentModel.DataAnnotations;
 
 namespace Cartly_BE.Models
 {

@@ -1,3 +1,6 @@
+// Memetakan URL ke komponen; route anak profil dan penjual tampil melalui router outlet induknya.
+// Auth guard melindungi halaman akun, keranjang, checkout, dan penjual; wildcard terakhir menangani URL yang tidak dikenal.
+
 import { Routes } from '@angular/router';
 import { HomeComponent } from './pages/home/home.component';
 import { ProductsComponent } from './pages/products/products.component';

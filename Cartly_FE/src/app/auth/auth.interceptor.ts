@@ -1,3 +1,5 @@
+// Menyertakan bearer token pada request HTTP; response 401 dengan token akan menghapus sesi dan mengarahkan ke login.
+
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';

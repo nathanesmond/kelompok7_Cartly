@@ -12,6 +12,7 @@ import { ProductService } from '../../../services/product.service';
   imports: [CurrencyPipe, RouterLink],
   templateUrl: './seller-products.component.html'
 })
+// Daftar produk penjual dengan tautan edit dan tindakan menonaktifkan produk setelah konfirmasi.
 export class SellerProductsComponent implements OnInit {
 
   private productService = inject(ProductService);
@@ -47,21 +48,22 @@ export class SellerProductsComponent implements OnInit {
   imageUrl(image: string): string {
     if (!image) return '';
 
-    // Already a full URL
+    // URL sudah lengkap dan dapat langsung digunakan.
     if (image.startsWith('http://') ||
       image.startsWith('https://')) {
       return image;
     }
 
-    // Images uploaded to ASP.NET Core
+    // Gambar yang diunggah melalui backend ASP.NET Core.
     if (image.startsWith('/uploads/')) {
       return `${this.backendUrl}${image}`;
     }
 
-    // Images inside Angular public/images
+    // Gambar di folder public/images Angular.
     return image;
   }
 
+  // Meminta konfirmasi, mencegah request ganda, dan memperbarui daftar setelah backend menonaktifkan produk.
   unlistProduct(product: Product): void {
     if (this.processingId !== null || !product.status) return;
 

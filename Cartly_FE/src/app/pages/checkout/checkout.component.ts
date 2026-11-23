@@ -21,6 +21,7 @@ import { UserService } from '../../services/user.service';
   templateUrl: './checkout.component.html',
   styleUrl: './checkout.component.css'
 })
+// Mengatur checkout, simulasi pembayaran, dan kelanjutan pesanan yang belum dibayar.
 export class CheckoutComponent implements OnInit {
   private cartService = inject(CartService);
   private checkoutService = inject(CheckoutService);
@@ -39,6 +40,7 @@ export class CheckoutComponent implements OnInit {
 
   ngOnInit(): void { this.loadCheckout(); }
 
+  // Memuat keranjang, pesanan belum dibayar, dan profil secara paralel agar pembayaran tertunda dapat dilanjutkan setelah reload.
   loadCheckout(): void {
     this.isLoading = true;
     this.errorMessage = '';
@@ -65,6 +67,7 @@ export class CheckoutComponent implements OnInit {
     );
   }
 
+  // Membuat pesanan PENDING tanpa konfirmasi pembayaran, lalu mengubah response menjadi bentuk ringkasan pesanan.
   placeOrder(): void {
     if (this.isSaving || this.order || !this.canCheckout) return;
     this.isSaving = true;
@@ -87,6 +90,8 @@ export class CheckoutComponent implements OnInit {
     });
   }
 
+  // Membuat pesanan lalu mengonfirmasi simulasi pembayaran; pesanan disimpan agar pembayaran gagal bisa dicoba ulang.
+  // Hanya paymentMethod yang dikirim; nomor kartu, masa berlaku, dan CVC tidak memengaruhi simulasi.
   pay(): void {
     if (this.isSaving || this.order || !this.canCheckout) return;
     this.isSaving = true;
@@ -123,6 +128,7 @@ export class CheckoutComponent implements OnInit {
   confirmPayment(): void { this.updatePayment('confirm'); }
   cancelPayment(): void { this.updatePayment('cancel'); }
 
+  // Mengonfirmasi atau membatalkan pembayaran PENDING, lalu memuat ulang keranjang dan profil sesuai perubahan server.
   private updatePayment(action: 'confirm' | 'cancel'): void {
     const order = this.order;
     if (this.isSaving || !order?.paymentId || order.paymentStatus !== 'PENDING') return;

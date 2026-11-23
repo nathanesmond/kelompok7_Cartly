@@ -1,3 +1,5 @@
+// Navigasi profil berpindah antara route ringkasan, pesanan, dan edit.
+
 import { Component } from '@angular/core';
 import { RouterLink, RouterOutlet, RouterLinkActive } from '@angular/router';
 

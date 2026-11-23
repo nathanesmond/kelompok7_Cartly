@@ -1,4 +1,6 @@
-﻿using Cartly_BE.DTOs;
+﻿// Endpoint login/pendaftaran publik yang mengubah hasil AuthService menjadi response HTTP.
+
+using Cartly_BE.DTOs;
 using Cartly_BE.Services;
 using Microsoft.AspNetCore.Mvc;
 

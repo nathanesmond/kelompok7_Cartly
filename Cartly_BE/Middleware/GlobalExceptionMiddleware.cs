@@ -4,6 +4,7 @@ using Cartly_BE.Exceptions;
 
 namespace Cartly_BE.Middleware
 {
+    // Mengubah exception menjadi JSON dan kode HTTP yang konsisten; error tak terduga dicatat dengan pesan umum untuk pengguna.
     public class GlobalExceptionMiddleware
     {
         private readonly RequestDelegate _next;

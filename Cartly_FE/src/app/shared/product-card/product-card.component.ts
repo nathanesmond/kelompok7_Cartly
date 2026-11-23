@@ -1,3 +1,5 @@
+// Kartu katalog yang menerima data produk dari komponen induk dan melengkapi URL gambar untuk ditampilkan.
+
 import { CurrencyPipe } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -22,17 +24,17 @@ export class ProductCardComponent {
       return 'assets/images/placeholder.png';
     }
 
-    // Already an absolute URL
+    // URL sudah lengkap dan dapat langsung digunakan.
     if (image.startsWith('http://') || image.startsWith('https://')) {
       return image;
     }
 
-    // Uploaded image from ASP.NET Core
+    // Gambar yang diunggah melalui backend ASP.NET Core.
     if (image.startsWith('/uploads/')) {
       return `${this.apiUrl}${image}`;
     }
 
-    // Local Angular image
+    // Gambar lokal pada aplikasi Angular.
     return image;
   }
 }

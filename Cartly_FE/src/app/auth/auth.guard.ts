@@ -1,3 +1,5 @@
+// Mengarahkan tamu ke login saat membuka halaman terlindungi; guard tampilan ini tetap memerlukan otorisasi backend.
+
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';

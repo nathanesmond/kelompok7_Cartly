@@ -1,3 +1,5 @@
+// Bentuk response produk dan request penjual; kepemilikan produk ditentukan serta diperiksa backend.
+
 export interface Product {
     productId: number;
     categoryId: number;

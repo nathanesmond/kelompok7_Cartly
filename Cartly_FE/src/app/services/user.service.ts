@@ -1,3 +1,5 @@
+// Membaca atau mengubah profil melalui /me; auth interceptor menyertakan token identitas pengguna.
+
 
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';

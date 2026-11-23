@@ -18,6 +18,7 @@ export class AppComponent {
   private router = inject(Router);
   private authRoutes = ['/login', '/register'];
 
+  // Menyembunyikan navbar pada login/pendaftaran, termasuk saat halaman pertama kali dibuka sebelum event navigasi.
   hideNavbar$ = this.router.events.pipe(
     filter((e): e is NavigationEnd => e instanceof NavigationEnd),
     map((e) => this.authRoutes.includes(e.urlAfterRedirects.split('?')[0])),

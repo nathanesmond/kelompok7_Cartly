@@ -1,5 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
+// Memeriksa pola kekuatan password; input kosong ditangani terpisah oleh validator required.
 export const strongPassword: ValidatorFn = (c: AbstractControl): ValidationErrors | null => {
   const v: string = c.value ?? '';
   if (!v) return null;
@@ -7,6 +8,7 @@ export const strongPassword: ValidatorFn = (c: AbstractControl): ValidationError
   return ok ? null : { strongPassword: true };
 };
 
+// Menghitung usia berdasarkan tanggal ulang tahun lengkap, bukan hanya selisih tahun.
 export const minAge = (min: number): ValidatorFn => (c: AbstractControl): ValidationErrors | null => {
   if (!c.value) return null;
   const birth = new Date(c.value);
@@ -17,6 +19,7 @@ export const minAge = (min: number): ValidatorFn => (c: AbstractControl): Valida
   return age >= min ? null : { minAge: { required: min, actual: age } };
 };
 
+// Validator tingkat grup membandingkan password dan konfirmasi tanpa mengirim konfirmasi ke API.
 export const passwordsMatch: ValidatorFn = (g: AbstractControl): ValidationErrors | null => {
   const p = g.get('password')?.value;
   const c = g.get('confirmPassword')?.value;

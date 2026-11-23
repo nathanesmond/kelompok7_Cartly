@@ -4,6 +4,7 @@ using Cartly_BE.Models;
 using Cartly_BE.Exceptions;
 namespace Cartly_BE.Services
 {
+    // Membaca dan mengubah profil; response menyertakan progres membership tanpa mengirim password.
     public class UserService : IUserService
     {
         private readonly MembershipService _membershipService;
@@ -39,6 +40,7 @@ namespace Cartly_BE.Services
 
         }
 
+        // Menolak email yang sudah digunakan dan menyimpan perubahan profil; controller memberikan ID pengguna yang berwenang.
         public async Task<UserUpdateRequest?> Update(long id, UserUpdateRequest request)
         {
             User? user = await _userRepository.GetByIdAsync(id);
@@ -93,6 +95,7 @@ namespace Cartly_BE.Services
             await _userRepository.SaveChangesAsync();
         }
 
+        // Menggabungkan data profil dengan ringkasan MembershipService untuk kartu membership di frontend.
         public UserResponse toResponse(User user)
         {
             return new UserResponse

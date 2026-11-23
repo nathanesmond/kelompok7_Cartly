@@ -1,4 +1,6 @@
-﻿using Cartly_BE.DTOs;
+﻿// Endpoint katalog/pencarian publik dan pengelolaan produk untuk pengguna yang login; ProductService memeriksa kepemilikan.
+
+using Cartly_BE.DTOs;
 using Cartly_BE.Exceptions;
 using Cartly_BE.Models;
 using Cartly_BE.Services;
@@ -150,7 +152,7 @@ namespace Cartly_BE.Controllers
             );
         }
 
-        // UPDATE
+        // MENGUBAH DATA PRODUK
         [Authorize]
         [HttpPut("{id:long}")]
         public async Task<IActionResult> UpdateProduct(

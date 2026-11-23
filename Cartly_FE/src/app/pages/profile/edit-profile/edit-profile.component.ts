@@ -24,6 +24,7 @@ import { UserService } from '../../../services/user.service';
   ],
   templateUrl: './edit-profile.component.html'
 })
+// Memuat profil ke reactive form, memvalidasi input, dan menyimpan perubahan melalui /users/me.
 export class EditProfileComponent implements OnInit {
 
   private fb = inject(FormBuilder);
@@ -76,6 +77,7 @@ export class EditProfileComponent implements OnInit {
     });
   }
 
+  // Menandai field tidak valid agar pesan muncul; mengirim data valid sekali lalu kembali ke profil jika berhasil.
   onSubmit(): void {
     if (this.isSaving || this.isLoading) return;
 

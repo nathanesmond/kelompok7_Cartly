@@ -11,6 +11,7 @@ using System.Text.RegularExpressions;
 
 namespace Cartly_BE.Services
 {
+    // Menangani pendaftaran dan login. Password disimpan sebagai hash; login berhasil menghasilkan JWT bertanda tangan.
     public class AuthService : IAuthService
     {
         private readonly IRepository<User> _userRepository;
@@ -22,6 +23,7 @@ namespace Cartly_BE.Services
             _config = config;
         }
 
+        // Memeriksa data akun, usia minimal 13 tahun, dan email unik sebelum membuat pengguna dengan tier Bronze.
         public async Task<RegisterResponse> RegisterAsync(RegisterRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.name))
@@ -162,6 +164,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Mencocokkan password dengan hash, lalu membuat token berisi claim userId dan email untuk akses API.
         public async Task<LoginResponse?> LoginAsync(LoginRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.email) || string.IsNullOrWhiteSpace(request.password))

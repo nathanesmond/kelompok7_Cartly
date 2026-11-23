@@ -1,3 +1,5 @@
+// Layout profil menampung route ringkasan, pesanan, dan edit, serta dialog konfirmasi sebelum logout.
+
 import { Component, inject, Inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { ProfileSidebarComponent } from './components/profile-sidebar/profile-sidebar.component';

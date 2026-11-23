@@ -1,3 +1,5 @@
+// Bagian utama beranda dengan sapaan pengguna yang login dan efek mengetik judul menggunakan timer.
+
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../services/auth.service';

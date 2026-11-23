@@ -8,6 +8,7 @@ import { OrderHistory, OrderFilters } from '../models/order.model';
 @Injectable({
   providedIn: 'root'
 })
+// Mengambil riwayat yang sudah difilter server dan mengirim konfirmasi pengiriman atau penerimaan.
 export class OrderService {
 
   private http = inject(HttpClient);
@@ -15,6 +16,7 @@ export class OrderService {
   private readonly apiUrl =
     'https://localhost:7140/api/orders';
 
+  // Melewatkan filter kosong agar API dapat menggunakan perilaku default.
   private getParams(filters: OrderFilters): HttpParams {
     let params = new HttpParams();
     for (const [key, value] of Object.entries(filters)) {
@@ -23,10 +25,12 @@ export class OrderService {
     return params;
   }
 
+  // Aksi penjual untuk menandai barangnya terkirim; backend menentukan kapan seluruh pesanan sudah dikirim.
   confirmShipment(orderId: number): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(this.apiUrl + '/' + orderId + '/ship', {});
   }
 
+  // Aksi pembeli untuk mengubah SHIPPED menjadi DELIVERED setelah paket diterima.
   confirmReceived(orderId: number): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(this.apiUrl + '/' + orderId + '/receive', {});
   }

@@ -28,6 +28,7 @@ interface ViewModel {
   templateUrl: './products.component.html',
   styleUrl: './products.component.css'
 })
+// Menghubungkan kontrol katalog dengan pencarian backend dan menyiapkan view model untuk template.
 export class ProductsComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private maxLimit = 0;
@@ -46,16 +47,19 @@ export class ProductsComponent implements OnInit {
   });
 
   searchCtrl = new FormControl('', { nonNullable: true });
+  // Menunggu 300 ms setelah mengetik dan mengabaikan teks yang sama untuk mengurangi request berulang.
   private search$ = this.searchCtrl.valueChanges.pipe(
     debounceTime(300),
     distinctUntilChanged(),
     startWith('')
   );
 
+  // Menggabungkan hasil terbaru dan pilihan filter untuk async pipe; tidak melakukan pencarian produk secara lokal.
   vm$: Observable<ViewModel> = combineLatest([
     this.products$, this.filters$
   ]).pipe(map(([list, filters]) => ({ list, filters, maxLimit: this.maxLimit })));
 
+  // Memuat kategori dan batas harga, lalu menghubungkan perubahan kata kunci, filter, dan urutan ke API.
   ngOnInit(): void {
     forkJoin({
       maxPrice: this.productService.getMaxPrice(),
@@ -66,6 +70,7 @@ export class ProductsComponent implements OnInit {
         this.maxLimit = Math.ceil(maxPrice / 1000) * 1000;
         this.resetFilters();
         combineLatest([this.filters$, this.search$, this.sort$]).pipe(
+          // Berhenti berlangganan pencarian lama saat pilihan berubah agar response lama tidak menimpa hasil terbaru.
           switchMap(([filters, search, sort]) => {
             this.loading = true;
             this.error = '';
@@ -95,6 +100,7 @@ export class ProductsComponent implements OnInit {
     return this.categories.find((c) => c.categoryId === id)?.name ?? '';
   }
 
+  // Mengembalikan filter ke nilai awal menggunakan harga maksimum katalog dari API.
   resetFilters(): void {
     this.filters$.next({ categoryIds: [], maxPrice: this.currentMax(), inStock: false, madeToOrder: false });
   }

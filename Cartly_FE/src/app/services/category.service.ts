@@ -1,3 +1,5 @@
+// Mengambil kategori dari backend untuk filter katalog dan formulir produk penjual.
+
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';

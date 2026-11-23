@@ -1,3 +1,5 @@
+// Halaman pengganti dari wildcard route jika URL tidak cocok dengan route aplikasi.
+
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 

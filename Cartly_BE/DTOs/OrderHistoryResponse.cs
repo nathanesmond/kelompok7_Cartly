@@ -1,4 +1,6 @@
-﻿
+﻿// DTO tampilan riwayat; CheckoutService menyusun barang dan nominal berbeda untuk pembeli dan penjual.
+
+
 namespace Cartly_BE.DTOs
 {
     public class OrderHistoryResponse

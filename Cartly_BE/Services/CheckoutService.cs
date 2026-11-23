@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Cartly_BE.Services
 {
+    // Membuat pesanan belum dibayar, menyediakan riwayat pembeli/penjual, serta menangani konfirmasi kirim dan terima.
     public class CheckoutService : ICheckoutService
     {
         private readonly CartlyDbContext _context;
@@ -20,6 +21,8 @@ namespace Cartly_BE.Services
             _membershipService = membershipService;
         }
 
+        // Memeriksa metode pembayaran, keranjang, dan stok sebelum membuat pesanan dengan pembayaran PENDING.
+        // Simulasi hanya menerima metode pembayaran; nomor kartu dan CVC tidak dikirim dalam request.
         public async Task<CheckoutResponse> CheckoutAsync(long userId, CheckoutRequest request)
         {
             var allowedPaymentsMethods = new[]
@@ -35,6 +38,7 @@ namespace Cartly_BE.Services
                 throw new BadRequestException("Invalid payment method.");
             }
 
+            // Pembeli harus menyelesaikan atau membatalkan pesanan yang belum dibayar sebelum checkout baru.
             Boolean hasPendingPayment = await _context.Payments
                 .AnyAsync(p =>
                     p.Order != null && 
@@ -98,6 +102,7 @@ namespace Cartly_BE.Services
                 order.orderNumber = checked((int)(100000 + order.orderId));
                 await _context.SaveChangesAsync();
 
+                // Menyimpan salinan nama, harga, dan jumlah barang agar perubahan produk tidak mengubah detail pembelian sebelumnya.
                 List<OrderItem> orderItems = cart.CartItems.Select(item => new OrderItem
                 {
                     orderId = order.orderId,
@@ -162,6 +167,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Membatasi riwayat pada pesanan milik pembeli sebelum menerapkan filter kata kunci, kategori, status, dan tanggal.
         public async Task<List<OrderHistoryResponse>> GetBuyerOrdersAsync(long userId, OrderSearchRequest request)
         {
             List<Order> orders = await ApplyOrderFilters(_context.Orders.AsNoTracking()
@@ -174,6 +180,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Mencari pesanan yang berisi produk penjual ini; hasil hanya menampilkan barang dan subtotal miliknya.
         public async Task<List<OrderHistoryResponse>> GetSellerOrdersAsync(long sellerId, OrderSearchRequest request)
         {
             IQueryable<long> sellerOrderIds =
@@ -193,10 +200,12 @@ namespace Cartly_BE.Services
         }
 
 
+        // Menandai barang milik penjual ini sebagai terkirim. Status seluruh pesanan menjadi SHIPPED setelah semua barang dikirim.
         public async Task ConfirmShipmentAsync(long sellerId, long orderId)
         {
             await using IDbContextTransaction transaction = await _context.Database.BeginTransactionAsync();
             Order? order = await _context.Orders
+                // Mengunci baris pesanan sampai transaksi selesai agar konfirmasi beberapa penjual tidak saling menimpa.
                 .FromSqlInterpolated($"SELECT * FROM \"Orders\" WHERE \"orderId\" = {orderId} FOR UPDATE")
                 .FirstOrDefaultAsync();
             if (order == null) throw new NotFoundException("Order not found.");
@@ -213,6 +222,7 @@ namespace Cartly_BE.Services
             await transaction.CommitAsync();
         }
 
+        // Hanya pembeli pemilik pesanan yang boleh mengubah SHIPPED menjadi DELIVERED; update bersyarat menolak konfirmasi ulang.
         public async Task ConfirmReceivedAsync(long userId, long orderId)
         {
             IQueryable<Order> query = _context.Orders.Where(o => o.orderId == orderId && o.userId == userId);
@@ -223,6 +233,7 @@ namespace Cartly_BE.Services
                 throw new ConflictException("Only shipped orders can be confirmed as received.");
         }
 
+        // Menyusun filter SQL sebelum data diambil. Pencarian barang oleh penjual dibatasi pada produk miliknya.
         private IQueryable<Order> ApplyOrderFilters(IQueryable<Order> query, OrderSearchRequest request, long? sellerId = null)
         {
             if (request.startDate > request.endDate)
@@ -231,6 +242,7 @@ namespace Cartly_BE.Services
             {
                 if (!Enum.IsDefined(request.status.Value))
                     throw new BadRequestException("Invalid order status.");
+                // Penjual yang sudah mengirim semua barangnya melihat SHIPPED, meskipun penjual lain masih menyiapkan barang.
                 if (sellerId.HasValue && (request.status == OrderStatus.PACKAGED || request.status == OrderStatus.SHIPPED))
                 {
                     IQueryable<long> unshippedOrderIds = from item in _context.OrderItems
@@ -273,6 +285,8 @@ namespace Cartly_BE.Services
             return query;
         }
 
+        // Mengambil barang dan pembayaran terbaru secara berkelompok, lalu menyusun DTO riwayat.
+        // Total pembeli memperhitungkan diskon; total penjual hanya mencakup barangnya sendiri dan tidak menyertakan ID pembayaran.
         private async Task<List<OrderHistoryResponse>> toResponse(
             List<Order> orders,
             long? sellerId = null)

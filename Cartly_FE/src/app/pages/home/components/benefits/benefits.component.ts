@@ -1,3 +1,5 @@
+// Bagian manfaat belanja statis; teks dan ikon ditentukan pada template.
+
 import { Component } from '@angular/core';
 
 @Component({

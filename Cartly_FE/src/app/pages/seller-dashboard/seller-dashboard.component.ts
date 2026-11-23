@@ -1,3 +1,5 @@
+// Layout penjual menggabungkan sidebar dengan route anak produk atau pesanan yang sedang aktif.
+
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SellerSidebarComponent } from './components/seller-sidebar/seller-sidebar.component';

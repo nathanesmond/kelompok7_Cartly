@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿// Produk dan jumlahnya di keranjang; perhitungan harga menggunakan harga produk terkini.
+
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Cartly_BE.Models
 {

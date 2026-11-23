@@ -3,12 +3,15 @@ using Cartly_BE.DTOs;
 
 namespace Cartly_BE.Services
 {
+    // Aturan membership bersama untuk profil, keranjang, checkout, dan pembaruan setelah pembayaran berhasil.
     public class MembershipService
     {
+        // Batas maksimal diskon per checkout dalam rupiah, terlepas dari persentase diskon tier.
         public const decimal DiscountLimit = 150000m;
 
        
 
+        // Menyusun informasi diskon dan progres ke tier berikutnya dari tier serta total belanja yang tersimpan.
         public MembershipResponse GetSummary(User user)
         {
             var (start, next, minimum) = user.MembershipTier switch
@@ -33,6 +36,7 @@ namespace Cartly_BE.Services
             };
         }
 
+        // Batas belanja: Bronze di bawah Rp10 juta, Silver mulai Rp10 juta, Gold Rp50 juta, dan Platinum Rp100 juta.
         public MembershipTier EvaluateTier(decimal yearlySpending)
         {
             if (yearlySpending >= 100_000_000)
@@ -47,6 +51,7 @@ namespace Cartly_BE.Services
             return MembershipTier.BRONZE;
         }
 
+        // Menentukan ulang tier setelah total belanja berubah; dipanggil PaymentService setelah pembayaran berhasil.
         public void UpgradeTier(User user)
         {
             MembershipTier newTier = EvaluateTier(user.YearlySpending);
@@ -57,6 +62,7 @@ namespace Cartly_BE.Services
             }
         }
 
+        // Persentase disimpan sebagai pecahan: Bronze 0%, Silver 5%, Gold 15%, dan Platinum 20%.
         public decimal GetDiscount(MembershipTier tier)
         {
             return tier switch
@@ -68,11 +74,13 @@ namespace Cartly_BE.Services
             };
         }
 
+        // Menghitung diskon persentase lalu menerapkan batas maksimal. Platinum untuk Rp1 juta mendapat Rp150.000, bukan Rp200.000.
         public decimal CalculateDiscount(decimal subTotal, MembershipTier tier)
         {
             return Math.Min(subTotal * GetDiscount(tier), DiscountLimit);
         }
 
+        // Mereset total belanja dan tier saat dipanggil; fungsi ini tidak menjadwalkan reset tahunan secara otomatis.
         public void ResetYearlySpending(User user)
         {
             user.YearlySpending = 0;

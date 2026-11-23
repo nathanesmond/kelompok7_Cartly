@@ -15,9 +15,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 
+// Menghubungkan EF Core ke PostgreSQL menggunakan connection string Cartly dari konfigurasi.
 var connStr = builder.Configuration.GetConnectionString("Cartly");
 builder.Services.AddDbContext<CartlyDbContext>(opt => opt.UseNpgsql(connStr));
 
+// Mendaftarkan repository dan service pada dependency injection agar tersedia selama satu request.
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
 builder.Services.AddScoped<ICategoryService, CategoryService>();
@@ -29,13 +31,14 @@ builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<MembershipService>();
 
-// Add services to the container.
+// Mendaftarkan layanan pada container dependency injection.
 builder.Services.AddControllers();
 
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+// Referensi konfigurasi Swagger/OpenAPI: https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer(); 
 builder.Services.AddSwaggerGen();
 
+// Memvalidasi tanda tangan, penerbit, penerima, dan masa berlaku JWT sebelum endpoint terlindungi dijalankan.
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -55,6 +58,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
+// Mengizinkan aplikasi Angular lokal mengakses API melalui browser.
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
@@ -93,6 +97,7 @@ app.Use(async (context, next) =>
     }
 });
 
+// Menyajikan gambar produk dari wwwroot agar URL /uploads/products dapat ditampilkan di Angular.
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(webRoot),
@@ -136,7 +141,7 @@ if (Directory.Exists(uploadsFolder))
 
 app.UseMiddleware<GlobalExceptionMiddleware>();  
 
-// Configure the HTTP request pipeline.
+// Mengatur urutan pemrosesan request HTTP.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -145,6 +150,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("AllowAngular");
+// Membaca token terlebih dahulu; authorization kemudian memeriksa izin akses ke endpoint.
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

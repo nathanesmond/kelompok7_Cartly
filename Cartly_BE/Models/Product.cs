@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿// Produk milik penjual. status mengatur tampilan di katalog; stok berkurang setelah pembayaran berhasil.
+
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Cartly_BE.Models

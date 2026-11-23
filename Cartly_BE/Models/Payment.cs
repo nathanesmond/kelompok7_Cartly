@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿// Record simulasi pembayaran berisi metode, nominal, status, serta tanggal pembayaran jika sudah selesai.
+
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Cartly_BE.Models
 {

@@ -11,6 +11,7 @@ import { User } from '../../../models/user.model';
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.css'
 })
+// Menampilkan profil, inisial pengguna, dan progres membership dari backend.
 export class OverviewComponent {
   private userService = inject(UserService)
 
@@ -61,6 +62,7 @@ export class OverviewComponent {
 
 
 
+  // Menggunakan ringkasan server agar batas tier dan rumus diskon tidak perlu ditulis ulang di Angular.
   get membership() {
     return this.user!.membership;
   }

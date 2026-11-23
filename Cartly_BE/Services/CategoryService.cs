@@ -4,6 +4,7 @@ using Cartly_BE.Repositories;
 
 namespace Cartly_BE.Services
 {
+    // Mengambil kategori untuk filter produk dan formulir penjual, lalu mengubahnya menjadi DTO.
     public class CategoryService : ICategoryService
     {
         private readonly IRepository<Category> _categoryRepository;

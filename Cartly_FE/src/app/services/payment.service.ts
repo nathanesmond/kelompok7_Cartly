@@ -1,3 +1,6 @@
+// Mengirim konfirmasi atau pembatalan berdasarkan ID pembayaran tanpa payment gateway sungguhan.
+// Route cancel saat ini masih membutuhkan implementasi service backend yang belum tersedia.
+
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';

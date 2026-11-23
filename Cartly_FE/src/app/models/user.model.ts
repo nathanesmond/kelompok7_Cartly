@@ -1,3 +1,5 @@
+// Bentuk data profil dan membership. discountRate berupa pecahan (0.20 = 20%), sedangkan progress bernilai 0 sampai 100.
+
 
 export interface User {
     membership: Membership;

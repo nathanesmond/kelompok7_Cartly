@@ -1,3 +1,5 @@
+// Data riwayat bersama untuk pembeli/penjual; response penjual dapat tidak menyertakan diskon pembeli dan ID pembayaran.
+
 
 export interface OrderHistoryItem {
     orderItemId: number;

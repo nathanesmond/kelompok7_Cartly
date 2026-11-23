@@ -1,4 +1,6 @@
-﻿namespace Cartly_BE.Models
+﻿// Model definisi membership. Aturan aktif berada di MembershipService; model ini tidak didaftarkan sebagai DbSet di CartlyDbContext.
+
+namespace Cartly_BE.Models
 {
     public class Membership
     {

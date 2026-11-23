@@ -1,3 +1,5 @@
+// Filter riwayat opsional; rentang mencakup seluruh hari awal/akhir, sedangkan service memeriksa rentang dan kepemilikan.
+
 using Cartly_BE.Models;
 namespace Cartly_BE.DTOs
 {

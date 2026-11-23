@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿// Salinan nama, harga, dan jumlah produk yang dibeli; isShipped mencatat pengiriman per barang untuk pesanan beberapa penjual.
+
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Cartly_BE.Models
 {

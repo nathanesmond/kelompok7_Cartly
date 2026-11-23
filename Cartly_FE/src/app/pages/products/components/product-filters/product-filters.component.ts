@@ -1,3 +1,5 @@
+// Menampilkan pilihan kategori, harga, dan ketersediaan; perubahan dikirim ke ProductsComponent untuk pencarian backend.
+
 import { CurrencyPipe, NgFor } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Category, ProductFilters } from '../../../../models/category.model';

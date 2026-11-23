@@ -1,3 +1,5 @@
+// Memuat produk unggulan dari backend dan menampilkannya melalui kartu produk yang dapat digunakan ulang.
+
 import { Component, inject, OnInit } from '@angular/core';
 import { Product } from '../../../../models/product.model';
 import { ProductCardComponent } from '../../../../shared/product-card/product-card.component';

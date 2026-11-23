@@ -1,3 +1,5 @@
+// Footer bersama; tautan dan informasi proyek ditentukan pada template.
+
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 

@@ -1,4 +1,6 @@
-﻿using Cartly_BE.DTOs;
+﻿// Endpoint checkout meneruskan identitas pembeli yang login dan metode pembayaran ke CheckoutService.
+
+using Cartly_BE.DTOs;
 using Cartly_BE.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

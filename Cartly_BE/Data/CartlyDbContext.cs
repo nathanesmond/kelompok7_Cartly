@@ -5,6 +5,7 @@ using System.ComponentModel;
 
 namespace Cartly_BE.Data
 {
+    // Sesi database EF Core: DbSet mewakili tabel dan OnModelCreating mengatur relasi antar-entity.
     public class CartlyDbContext :DbContext
     {
         public CartlyDbContext(
@@ -20,29 +21,30 @@ namespace Cartly_BE.Data
         public DbSet<Payment> Payments { get; set; }
 
 
+        // Foreign key menghubungkan entity. Restrict melindungi data yang masih dirujuk; penghapusan keranjang menghapus itemnya melalui Cascade.
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
             // ========================
-            // USER RELATIONSHIPS
+            // RELASI PENGGUNA
             // ========================
 
-            // User (1) -> (Many) Carts
+            // Satu User dapat memiliki banyak Cart.
             modelBuilder.Entity<Cart>()
                 .HasOne(c => c.User)
                 .WithMany(u => u.Carts)
                 .HasForeignKey(c => c.userId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // User (1) -> (Many) Orders
+            // Satu User dapat memiliki banyak Order.
             modelBuilder.Entity<Order>()
                 .HasOne(o => o.User)
                 .WithMany(u => u.Orders)
                 .HasForeignKey(o => o.userId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            //User(1) -> (Many) Products
+            // Satu User dapat memiliki banyak Product.
             modelBuilder.Entity<Product>()
             .HasOne(p => p.User)
             .WithMany(u => u.Products)
@@ -50,10 +52,10 @@ namespace Cartly_BE.Data
             .OnDelete(DeleteBehavior.Restrict);
 
             // ========================
-            // CATEGORY RELATIONSHIPS
+            // RELASI KATEGORI
             // ========================
 
-            // Category (1) -> (Many) Products
+            // Satu Category dapat memiliki banyak Product.
             modelBuilder.Entity<Product>()
                 .HasOne(p => p.Category)
                 .WithMany(c => c.Products)
@@ -61,17 +63,17 @@ namespace Cartly_BE.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             // ========================
-            // CART RELATIONSHIPS
+            // RELASI KERANJANG
             // ========================
 
-            // Cart (1) -> (Many) CartItems
+            // Satu Cart dapat memiliki banyak CartItem.
             modelBuilder.Entity<CartItem>()
                 .HasOne(ci => ci.Cart)
                 .WithMany(c => c.CartItems)
                 .HasForeignKey(ci => ci.cartId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Product (1) -> (Many) CartItems
+            // Satu Product dapat dirujuk banyak CartItem.
             modelBuilder.Entity<CartItem>()
                 .HasOne(ci => ci.Product)
                 .WithMany(p => p.CartItems)
@@ -79,17 +81,17 @@ namespace Cartly_BE.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             // ========================
-            // ORDER RELATIONSHIPS
+            // RELASI PESANAN
             // ========================
 
-            // Order (1) -> (Many) OrderItems
+            // Satu Order dapat memiliki banyak OrderItem.
             modelBuilder.Entity<OrderItem>()
                 .HasOne(oi => oi.Order)
                 .WithMany(o => o.OrderItems)
                 .HasForeignKey(oi => oi.orderId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Product (1) -> (Many) OrderItems
+            // Satu Product dapat dirujuk banyak OrderItem.
             modelBuilder.Entity<OrderItem>()
                 .HasOne(oi => oi.Product)
                 .WithMany(p => p.OrderItems)
@@ -97,16 +99,17 @@ namespace Cartly_BE.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             // ========================
-            // PAYMENT RELATIONSHIPS
+            // RELASI PEMBAYARAN
             // ========================
 
-            // Order (1) -> (Many) Payments
+            // Satu Order dapat memiliki banyak Payment.
             modelBuilder.Entity<Payment>()
                 .HasOne(p => p.Order)
                 .WithMany(o => o.Payments)
                 .HasForeignKey(p => p.orderId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
+        // Menyimpan DateOnly seperti birthDate sebagai tipe date PostgreSQL tanpa komponen jam.
         protected override void ConfigureConventions(ModelConfigurationBuilder builder)
         {
             builder.Properties<DateOnly>()

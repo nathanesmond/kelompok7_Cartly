@@ -1,4 +1,6 @@
-﻿using Cartly_BE.DTOs;
+﻿// Endpoint profil memanggil UserService; /me mengambil ID pengguna dari JWT, bukan dari input pengguna.
+
+using Cartly_BE.DTOs;
 using Cartly_BE.Repositories;
 using Cartly_BE.Services;
 using Microsoft.AspNetCore.Authorization;

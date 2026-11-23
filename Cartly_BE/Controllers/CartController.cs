@@ -1,4 +1,6 @@
-﻿using Cartly_BE.DTOs;
+﻿// Endpoint keranjang mengambil userId dari JWT; aturan jumlah, stok, dan total diterapkan CartService.
+
+using Cartly_BE.DTOs;
 using Cartly_BE.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

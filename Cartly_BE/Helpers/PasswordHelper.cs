@@ -1,4 +1,6 @@
-﻿using BCrypt.Net;
+﻿// Mengubah password menjadi hash BCrypt dan memverifikasi input login terhadap hash; password asli tidak disimpan.
+
+using BCrypt.Net;
 
 namespace Cartly_BE.Helpers
 {

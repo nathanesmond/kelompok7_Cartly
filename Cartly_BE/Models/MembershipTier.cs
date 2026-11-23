@@ -1,4 +1,6 @@
-﻿namespace Cartly_BE.Models
+﻿// Nama tingkatan membership; nilai angka enum merupakan identitas tier, bukan persentase diskon.
+
+namespace Cartly_BE.Models
 {
     public enum MembershipTier
     {

@@ -1,4 +1,7 @@
-﻿using Cartly_BE.Services;
+﻿// Endpoint detail, konfirmasi, dan pembatalan pembayaran menggunakan identitas pembeli dari JWT.
+// Saat ini aksi cancel merujuk ke fungsi yang belum ada di IPaymentService/PaymentService.
+
+using Cartly_BE.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

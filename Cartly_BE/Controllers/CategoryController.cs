@@ -1,4 +1,6 @@
-﻿using Cartly_BE.DTOs;
+﻿// Endpoint publik untuk daftar kategori dan detail satu kategori.
+
+using Cartly_BE.DTOs;
 using Cartly_BE.Repositories;
 using Cartly_BE.Services;
 using Microsoft.AspNetCore.Mvc;

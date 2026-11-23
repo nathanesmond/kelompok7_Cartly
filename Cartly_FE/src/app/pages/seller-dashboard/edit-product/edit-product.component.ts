@@ -35,6 +35,7 @@ import { Category } from '../../../models/category.model';
   styleUrl: './edit-product.component.css'
 
 })
+// Mengedit produk milik penjual, termasuk foto pengganti opsional dan status aktif/nonaktif.
 export class EditProductComponent implements OnInit, OnDestroy {
 
   private fb = inject(FormBuilder);
@@ -87,6 +88,7 @@ export class EditProductComponent implements OnInit, OnDestroy {
     this.loadProduct();
   }
 
+  // Memeriksa ID dari URL dan mengambil produk milik pengguna beserta kategori sebelum mengisi formulir.
   loadProduct(): void {
     if (!Number.isSafeInteger(this.productId) || this.productId <= 0) {
       this.errorMessage = 'Invalid product ID.';
@@ -179,6 +181,7 @@ export class EditProductComponent implements OnInit, OnDestroy {
     this.errorMessage = '';
   }
 
+  // Menyimpan perubahan setelah mengunggah foto pengganti jika pengguna memilih foto baru.
   onSubmit(): void {
     if (this.isSaving || this.isLoading || !this.product) return;
 
@@ -192,7 +195,7 @@ export class EditProductComponent implements OnInit, OnDestroy {
 
     const values = this.productForm.getRawValue();
 
-    // Keep the old image when no replacement is selected.
+    // Mempertahankan gambar lama jika tidak ada gambar pengganti.
     const imageRequest$ = this.selectedFile
       ? this.productService.uploadProductImage(this.selectedFile)
       : of({ image: this.product.image });
@@ -226,6 +229,7 @@ export class EditProductComponent implements OnInit, OnDestroy {
       });
   }
 
+  // Melepaskan hanya pratinjau blob lokal; URL HTTP gambar tersimpan tidak perlu dibersihkan.
   private releasePreview(): void {
     if (this.imagePreview?.startsWith('blob:')) {
       URL.revokeObjectURL(this.imagePreview);

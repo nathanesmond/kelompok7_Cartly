@@ -1,4 +1,6 @@
-﻿namespace Cartly_BE.DTOs
+﻿// Detail pembayaran pemilik pesanan beserta nominal dan salinan barang yang dibeli.
+
+namespace Cartly_BE.DTOs
 {
     public class PaymentDetailResponse
     {

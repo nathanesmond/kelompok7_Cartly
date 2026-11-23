@@ -1,3 +1,5 @@
+// Menyusun beranda dari bagian hero, kategori, produk unggulan, dan manfaat belanja.
+
 import { Component } from '@angular/core';
 import { HeroComponent } from './components/hero/hero.component';
 import { FeaturedProductsComponent } from './components/featured-products/featured-products.component';

@@ -1,3 +1,5 @@
+// Pilihan metode pembayaran dan bentuk response checkout/pembayaran; nominal dihitung oleh backend.
+
 export type PaymentMethod = 'CREDIT_CARD' | 'CASH' | 'TRANSFER' | 'E_WALLET';
 
 export interface CheckoutResponse {

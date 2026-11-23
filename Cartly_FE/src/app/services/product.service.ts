@@ -9,6 +9,7 @@ import { Product, ProductCreateRequest, ProductUpdateRequest } from '../models/p
 @Injectable({
     providedIn: 'root'
 })
+// Penghubung HTTP untuk katalog dan produk penjual; pencarian, filter, serta pengurutan dikerjakan backend.
 export class ProductService {
 
     private http = inject(HttpClient);
@@ -22,6 +23,7 @@ export class ProductService {
         return this.http.get<number>(this.apiUrl + '/max-price');
     }
 
+    // Mengubah pilihan filter menjadi query parameter. Satu kategori memakai /category/:id, selain itu memakai /search.
     searchProducts(keyword: string, filters: ProductFilters, sort: string): Observable<Product[]> {
         let params = new HttpParams()
             .set('keyword', keyword.trim())
@@ -39,12 +41,14 @@ export class ProductService {
         return this.http.get<Product[]>(`${this.apiUrl}/featured`);
     }
 
+    // Mengambil produk milik penjual yang login, termasuk produk nonaktif untuk keperluan pengelolaan.
     getMyProducts(): Observable<Product[]> {
         return this.http.get<Product[]>(
             `${this.apiUrl}/mine`
         );
     }
 
+    // Mengunggah file sebagai multipart; path gambar dari response digunakan pada request buat/edit produk.
     uploadProductImage(file: File): Observable<{ image: string }> {
         const formData = new FormData();
         formData.append('file', file);
@@ -81,12 +85,14 @@ export class ProductService {
         );
     }
 
+    // Menggunakan endpoint khusus pemilik saat membuka formulir edit produk.
     getMyProductById(id: number): Observable<Product> {
         return this.http.get<Product>(
             `${this.apiUrl}/mine/${id}`
         );
     }
 
+    // Meminta produk disembunyikan dari katalog; record tetap disimpan untuk referensi riwayat pesanan.
     unlistProduct(productId: number): Observable<void> {
         return this.http.delete<void>(
             `${this.apiUrl}/${productId}`

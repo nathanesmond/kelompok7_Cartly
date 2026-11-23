@@ -34,6 +34,7 @@ export interface RegisterResponse {
 }
 
 @Injectable({ providedIn: 'root' })
+// Mengelola sesi login browser. user$ memberi tahu navbar dan komponen lain saat pengguna login atau logout.
 export class AuthService {
   private http = inject(HttpClient);
 
@@ -48,6 +49,7 @@ export class AuthService {
     this.userSubject.next(this.isLoggedIn() ? this.loadUser() : null);
   }
 
+  // Menyimpan token dan ringkasan pengguna setelah login berhasil, lalu memberi tahu semua subscriber.
   login(data: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, data).pipe(
       tap((res) => {
@@ -62,6 +64,7 @@ export class AuthService {
     return this.http.post<RegisterResponse>(`${this.apiUrl}/register`, data);
   }
 
+  // Menghapus data sesi lokal dan mengirim null agar tampilan yang bergantung pada login ikut diperbarui.
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);
@@ -76,6 +79,7 @@ export class AuthService {
     return localStorage.getItem(this.TOKEN_KEY);
   }
 
+  // Memeriksa bentuk dan masa berlaku token untuk navigasi. Validasi tanda tangan serta izin API dilakukan backend.
   isLoggedIn(): boolean {
     const token = this.getToken();
     if (!token) return false;

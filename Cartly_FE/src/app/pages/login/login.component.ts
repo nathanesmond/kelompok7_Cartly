@@ -28,6 +28,7 @@ export class LoginComponent {
   get email() { return this.form.controls.email; }
   get password() { return this.form.controls.password; }
 
+  // Memvalidasi email/password, lalu AuthService menyimpan sesi sebelum pengguna diarahkan ke beranda.
   submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();

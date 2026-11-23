@@ -1,3 +1,5 @@
+// Data kategori dan pilihan filter katalog yang dikirim oleh ProductService.
+
 export interface Category {
     categoryId: number;
     name: string;

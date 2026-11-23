@@ -1,3 +1,5 @@
+// Ilustrasi kategori statis beranda mengarah ke katalog; kategori filter sebenarnya diambil dari API.
+
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 interface CategoryTile {

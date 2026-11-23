@@ -23,6 +23,7 @@ export class RegisterComponent {
   showPassword = false;
   showConfirm = false;
 
+  // Memberikan validasi langsung pada formulir; backend tetap memeriksa aturan pendaftaran secara mandiri.
   form = this.fb.nonNullable.group(
     {
       name: ['', [Validators.required, Validators.pattern(/^[\p{L}\s'.-]+$/u)]],
@@ -47,6 +48,7 @@ export class RegisterComponent {
     this.loading = true;
     this.errorMsg = '';
 
+    // Konfirmasi password hanya digunakan untuk validasi tampilan dan tidak dikirim ke API pendaftaran.
     const { confirmPassword, ...payload } = this.form.getRawValue();
 
     this.auth.register(payload).subscribe({

@@ -29,6 +29,7 @@ import {
   templateUrl: './orders-list.component.html',
   styleUrl: './orders-list.component.css'
 })
+// Komponen pesanan bersama untuk pembeli/penjual: filter, pembagian halaman, progres status, dan konfirmasi tindakan.
 export class OrdersListComponent {
 
   @Input() categories: Category[] = [];
@@ -41,10 +42,12 @@ export class OrdersListComponent {
   actionError = '';
   actionMessage = '';
 
+  // Penjual dapat mengonfirmasi pesanan PACKAGED; pembeli dapat mengonfirmasi penerimaan pesanan SHIPPED.
   canConfirm(order: OrderHistory): boolean {
     return this.mode === 'seller' ? order.status === 'PACKAGED' : order.status === 'SHIPPED';
   }
 
+  // Menampilkan pertanyaan konfirmasi sebelum mengirim request perubahan ke server.
   requestConfirmation(order: OrderHistory): void {
     if (this.updatingOrderId !== null || !this.canConfirm(order)) return;
     this.pendingConfirmation = order;
@@ -52,6 +55,7 @@ export class OrdersListComponent {
     this.actionMessage = '';
   }
 
+  // Memanggil endpoint sesuai peran dan memberi tahu komponen induk untuk memuat ulang riwayat jika berhasil.
   confirmOrder(): void {
     const order = this.pendingConfirmation;
     if (!order || this.updatingOrderId !== null || !this.canConfirm(order)) return;
@@ -124,6 +128,7 @@ export class OrdersListComponent {
     );
   }
 
+  // Hanya membagi hasil filter backend menjadi beberapa halaman; tidak mencari atau memfilter pesanan secara lokal.
   get paginatedOrders(): OrderHistory[] {
     const safePage = Math.min(this.currentPage, this.totalPages);
     const start = (safePage - 1) * this.pageSize;
@@ -153,6 +158,7 @@ export class OrdersListComponent {
     this.resetPage();
   }
 
+  // Kembali ke halaman pertama dan mengirim kata kunci, kategori, status, serta tanggal ke induk untuk pencarian API.
   resetPage(): void {
     this.currentPage = 1;
     this.filtersChange.emit({
@@ -220,6 +226,7 @@ export class OrdersListComponent {
     return classes[status] ?? 'bg-light text-dark border';
   }
 
+  // Membandingkan urutan status untuk indikator progres; pesanan CANCELLED tidak menandai tahapan sebagai selesai.
   isStepReached(orderStatus: string, step: string): boolean {
     if (orderStatus === 'CANCELLED') return false;
 

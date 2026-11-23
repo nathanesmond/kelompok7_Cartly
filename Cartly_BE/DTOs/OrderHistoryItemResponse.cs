@@ -1,4 +1,6 @@
-﻿
+﻿// Detail barang yang dibeli untuk riwayat, termasuk status pengiriman tiap barang.
+
+
 namespace Cartly_BE.DTOs
 {
     public class OrderHistoryItemResponse

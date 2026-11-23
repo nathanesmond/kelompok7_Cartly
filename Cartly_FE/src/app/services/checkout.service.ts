@@ -1,3 +1,6 @@
+// Membuat pesanan belum dibayar hanya dengan metode pembayaran pilihan pengguna; total dan diskon dihitung backend.
+// Nomor kartu/CVC hanya input visual simulasi dan tidak dikirim ke API ini.
+
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';

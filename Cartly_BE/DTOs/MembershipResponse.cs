@@ -1,3 +1,5 @@
+// Ringkasan membership untuk profil/keranjang: manfaat tier, batas diskon, dan progres menuju batas belanja berikutnya.
+
 namespace Cartly_BE.DTOs
 {
     public class MembershipResponse

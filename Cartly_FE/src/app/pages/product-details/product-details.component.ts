@@ -18,6 +18,7 @@ import { ProductCardComponent } from '../../shared/product-card/product-card.com
   templateUrl: './product-details.component.html',
   styleUrl: './product-details.component.css'
 })
+// Menampilkan detail produk, produk unggulan lain, batas jumlah berdasarkan stok, dan tombol tambah ke keranjang.
 export class ProductDetailsComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -38,6 +39,7 @@ export class ProductDetailsComponent implements OnInit {
 
   qty = new FormControl(1, { nonNullable: true });
 
+  // Merespons perubahan ID pada URL, memuat data, lalu menyesuaikan validasi jumlah dengan stok produk.
   ngOnInit(): void {
     this.route.paramMap
       .pipe(
@@ -85,12 +87,14 @@ export class ProductDetailsComponent implements OnInit {
     return image;
   }
 
+  // Mengenali produk milik pengguna agar tampilan mencegah penjual memasukkan produknya sendiri ke keranjang.
   isOwnProduct(): boolean {
   const user = this.auth.getCurrentUser();
 
   return !!user && this.product?.userId === user.userId;
 }
 
+  // Memvalidasi pilihan, mengarahkan tamu ke login, lalu mengirim jumlah yang dipilih ke API keranjang.
   addToCart(): void {
     const p = this.product;
     if (!p || this.qty.invalid || this.isOwnProduct()) return;

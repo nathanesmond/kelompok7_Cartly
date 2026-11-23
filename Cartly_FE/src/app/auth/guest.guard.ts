@@ -1,3 +1,5 @@
+// Mengarahkan pengguna yang sudah login ke beranda agar tidak membuka formulir login/pendaftaran lagi.
+
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';

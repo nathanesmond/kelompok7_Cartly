@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Cartly_BE.Services
 {
+    // Mengatur aturan bisnis produk. Controller meneruskan permintaan ke sini, lalu repository mengakses database melalui EF Core.
     public class ProductService : IProductService
     {
         private readonly IRepository<Product> _productRepository;
@@ -28,6 +29,8 @@ namespace Cartly_BE.Services
         }
 
 
+        // Menerima JPG/PNG maksimal 5 MB, memeriksa penanda format pada isi file, lalu menyimpan dengan nama unik.
+        // URL relatif yang dikembalikan disimpan pada produk dan digunakan frontend untuk menampilkan gambar.
         public async Task<string> UploadProductImageAsync(IFormFile file)
         {
             if (file == null || file.Length == 0)
@@ -96,6 +99,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Mengambil produk aktif untuk pembeli. AsNoTracking digunakan karena data hanya dibaca, bukan diubah.
         public async Task<List<ProductResponse>> getAllAsync()
         {
 
@@ -123,6 +127,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Mengambil empat produk aktif terbaru untuk beranda; ID menjadi pembanding jika tanggalnya sama.
         public async Task<List<ProductResponse>> GetFeaturedAsync()
         {
             return await _productRepository.GetQueryable()
@@ -147,6 +152,7 @@ namespace Cartly_BE.Services
                 })
                 .ToListAsync();
         }
+        // Menggunakan alur pencarian yang sama dengan membatasi hasil pada satu kategori.
         public Task<List<ProductResponse>> GetByCategoryAsync(long categoryId, ProductSearchRequest? request = null)
         {
             request ??= new ProductSearchRequest();
@@ -154,17 +160,21 @@ namespace Cartly_BE.Services
             return SearchAsync(request);
         }
 
+        // Mengambil harga tertinggi produk aktif untuk batas slider harga; mengembalikan nol jika katalog kosong.
         public async Task<decimal> GetMaxPriceAsync()
         {
             return await _productRepository.GetQueryable().Where(p => p.status)
                 .MaxAsync(p => (decimal?)p.price) ?? 0;
         }
 
+        // Menyusun filter melalui IQueryable agar pencarian dan pengurutan dijalankan PostgreSQL sebelum data dikirim ke Angular.
         public async Task<List<ProductResponse>> SearchAsync(ProductSearchRequest request)
         {
             IQueryable<Product> query = _productRepository.GetQueryable().AsNoTracking().Where(p => p.status);
             if (!string.IsNullOrWhiteSpace(request.keyword))
             {
+                // Meloloskan karakter khusus LIKE agar tanda persen dan garis bawah dicari sebagai teks biasa.
+                // ILike melakukan pencocokan nama dan deskripsi tanpa membedakan huruf besar dan kecil.
                 string keyword = request.keyword.Trim().Replace("!", "!!").Replace("%", "!%").Replace("_", "!_");
                 query = query.Where(p => EF.Functions.ILike(p.name, $"%{keyword}%", "!") ||
                     EF.Functions.ILike(p.description, $"%{keyword}%", "!"));
@@ -173,6 +183,7 @@ namespace Cartly_BE.Services
                 query = query.Where(p => request.categoryIds.Contains(p.categoryId));
             if (request.maxPrice.HasValue)
                 query = query.Where(p => p.price <= request.maxPrice.Value);
+            // Filter stok berlaku jika hanya satu pilihan aktif; memilih keduanya atau tidak memilih apa pun menampilkan kedua kelompok.
             if (request.inStock != request.madeToOrder)
                 query = request.inStock ? query.Where(p => p.stock > 0) : query.Where(p => p.stock <= 0);
             query = request.sort switch
@@ -199,6 +210,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Mengambil detail produk beserta penjualnya; produk yang tidak aktif ditolak pada halaman pembelian.
         public async Task<ProductResponse> GetByIdAsync(long id)
         {
             Product? product = await _productRepository
@@ -221,6 +233,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Mengambil semua produk milik penjual, termasuk yang sudah tidak ditampilkan di katalog.
         public async Task<List<ProductResponse>> GetMyProductsAsync(long userId)
         {
             return await _productRepository
@@ -248,6 +261,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Membatasi pengambilan data edit hanya pada produk milik pengguna yang sedang login.
         public async Task<ProductResponse> GetMyProductByIdAsync(
             long productId,
             long userId)
@@ -271,6 +285,7 @@ namespace Cartly_BE.Services
         }
 
 
+        // Memeriksa kategori, membuat produk atas nama pengguna yang login, lalu mengembalikan data untuk ditampilkan.
         public async Task<ProductResponse> CreateAsync(ProductCreateRequest request, long userId)
             {
                 if (string.IsNullOrWhiteSpace(request.name))
@@ -343,6 +358,7 @@ namespace Cartly_BE.Services
             }
 
 
+            // Hanya pemilik produk yang boleh mengubah data; status=false menyembunyikan produk dari pencarian publik.
             public async Task<ProductUpdateRequest> Update (long id, ProductUpdateRequest request, long userId)
             {
                 Product? product = await _productRepository.GetByIdAsync(id);
@@ -369,6 +385,7 @@ namespace Cartly_BE.Services
                 return toUpdateResponse(product);
             }
 
+            // Menonaktifkan produk tanpa menghapus record agar referensi pada keranjang dan riwayat pesanan tetap ada.
             public async Task Unlist(long id, long userId)
             {
                 Product? product = await _productRepository.GetByIdAsync(id);
@@ -409,6 +426,7 @@ namespace Cartly_BE.Services
             };
         }
 
+        // Mengubah entity database menjadi DTO untuk frontend, termasuk nama penjual.
         public ProductResponse toResponse(Product product)
         {
             return new ProductResponse

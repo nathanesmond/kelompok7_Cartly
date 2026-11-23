@@ -7,11 +7,13 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Cartly_BE.Services
 {
+    // Memproses simulasi pembayaran tanpa menghubungi payment gateway atau memvalidasi detail kartu.
     public class PaymentService : IPaymentService
     {
         private readonly CartlyDbContext _context;
         private readonly MembershipService _membershipService;
 
+        // Memeriksa pemilik pesanan agar pembayaran pembeli lain tidak dapat diakses.
         private void ValidatePaymentOwnership(Payment payment, long userId)
         {
             if (payment.Order == null || payment.Order.userId != userId)
@@ -20,6 +22,7 @@ namespace Cartly_BE.Services
             }
         }
 
+        // Memastikan pembayaran masih PENDING dan pesanan masih AWAITING_PAYMENT sebelum diproses.
         private void ValidatePaymentStatus(Payment payment)
         {
             if (payment.status != PaymentStatus.PENDING)
@@ -33,6 +36,7 @@ namespace Cartly_BE.Services
             }
         }
 
+        // Memeriksa ulang stok saat pembayaran karena checkout belum mencadangkan stok produk.
         private void ValidateStock(Order order)
         {
             foreach (OrderItem? item in order.OrderItems)
@@ -63,6 +67,7 @@ namespace Cartly_BE.Services
             _membershipService = membershipService;
         }
 
+        // Mengambil detail pembayaran milik pembeli beserta nominal pesanan dan salinan barang yang dibeli.
         public async Task<PaymentDetailResponse> GetPaymentDetailAsync(
             long userId,
             long paymentId)
@@ -124,6 +129,7 @@ namespace Cartly_BE.Services
             };
         }
 
+        // Dalam satu transaksi database, mengurangi stok, mengubah pembayaran menjadi SUCCESS dan pesanan menjadi PACKAGED, serta memperbarui membership.
         public async Task<bool> ConfirmPaymentAsync(long userId, long paymentId)
         {
             await using var transaction = await _context.Database.BeginTransactionAsync();
@@ -166,6 +172,7 @@ namespace Cartly_BE.Services
 
                 order.status = OrderStatus.PACKAGED;
 
+                // Menghitung belanja dari nominal setelah diskon; tier baru akan digunakan pada checkout berikutnya.
                 user.YearlySpending += order.totalAmount;
                 _membershipService.UpgradeTier(user);
 
@@ -175,6 +182,7 @@ namespace Cartly_BE.Services
                 {
                     foreach (CartItem? item in cart.CartItems)
                     {
+                        // Mengurangi hanya jumlah yang dibeli sehingga produk lain atau tambahan jumlah di keranjang tetap tersimpan.
                         int purchasedQuantity = order.OrderItems
                             .Where(oi => oi.productId == item.productId).Sum(oi => oi.quantity);
                         if (purchasedQuantity == 0) continue;

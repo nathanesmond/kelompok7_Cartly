@@ -31,6 +31,7 @@ import { Category } from '../../../models/category.model';
   ],
   templateUrl: './add-product.component.html'
 })
+// Formulir tambah produk dengan pilihan kategori, validasi angka, dan pratinjau gambar lokal.
 export class AddProductComponent implements OnInit {
 
   private fb = inject(FormBuilder);
@@ -98,6 +99,7 @@ export class AddProductComponent implements OnInit {
   }
 
 
+  // Memeriksa format/ukuran gambar dan melepaskan URL blob lama untuk menghemat memori browser.
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -112,7 +114,7 @@ export class AddProductComponent implements OnInit {
     const validTypes = ['image/jpeg', 'image/png'];
     const maxSize = 5 * 1024 * 1024;
 
-    // Check file type and size
+    // Memeriksa format dan ukuran file.
     if (!validTypes.includes(file.type) || file.size > maxSize) {
       this.errorMessage = 'Choose a JPG or PNG under 5 MB.';
 
@@ -127,7 +129,7 @@ export class AddProductComponent implements OnInit {
       return;
     }
 
-    // Clear previous preview
+    // Membersihkan pratinjau sebelumnya.
     if (this.imagePreview) {
       URL.revokeObjectURL(this.imagePreview);
     }
@@ -143,6 +145,7 @@ export class AddProductComponent implements OnInit {
   }
 
 
+  // Memvalidasi formulir, mengunggah gambar, lalu membuat produk menggunakan path gambar dari response.
   onSubmit(): void {
     if (this.isSaving) return;
 
@@ -184,6 +187,7 @@ export class AddProductComponent implements OnInit {
       });
   }
 
+  // Melepaskan URL pratinjau sementara saat pengguna meninggalkan halaman.
   ngOnDestroy(): void {
     if (this.imagePreview) {
       URL.revokeObjectURL(this.imagePreview);

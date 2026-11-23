@@ -1,3 +1,5 @@
+// Bentuk data keranjang dan total dari API; totalItems menghitung jumlah seluruh barang, bukan banyaknya jenis produk.
+
 import { Membership } from './user.model';
 
 export interface CartItem {

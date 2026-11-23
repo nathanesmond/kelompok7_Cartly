@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Cartly_BE.Services
 {
+    // Mengelola keranjang pengguna yang login. Harga, subtotal, dan diskon dihitung oleh backend.
     public class CartService : ICartService
     {
         private readonly IRepository<Cart> _cartRepository;
@@ -29,6 +30,7 @@ namespace Cartly_BE.Services
             _membershipService = membershipService;
         }
 
+        // Mengambil detail produk terkini dan jumlah barang, lalu menghitung subtotal, diskon membership, dan total pembayaran.
         public async Task<CartResponse> GetCartAsync(long userId)
         {
             Cart? cart = await _context.Carts
@@ -71,6 +73,7 @@ namespace Cartly_BE.Services
             };
         }
 
+        // Membuat keranjang jika belum ada dan menggabungkan penambahan produk yang sama setelah memeriksa batas stok.
         public async Task<CartResponse> AddItemAsync(long userId, AddCartItemRequest request)
         {
             if (request.quantity <= 0)
@@ -127,6 +130,7 @@ namespace Cartly_BE.Services
             return await GetCartAsync(userId);
         }
 
+        // Memeriksa kepemilikan keranjang dan ketersediaan produk sebelum mengubah jumlah serta menghitung ulang total.
         public async Task<CartResponse> UpdateQuantityAsync(long userId, long cartItemId, UpdateCartItemRequest request)
         {
             if (request.quantity <= 0)
@@ -159,6 +163,7 @@ namespace Cartly_BE.Services
             return await GetCartAsync(userId);
         }
 
+        // Menghapus hanya barang milik pembeli ini; frontend mengambil ulang keranjang setelah penghapusan.
         public async Task<bool> RemoveItemAsync(long userId, long cartItemId)
         {
             CartItem? cartItem = await _context.CartItems

@@ -1,4 +1,6 @@
-﻿namespace Cartly_BE.DTOs
+﻿// Response keranjang menggabungkan detail barang dengan subtotal, diskon terbatas, dan total hasil perhitungan backend.
+
+namespace Cartly_BE.DTOs
 {
     public class CartResponse
     {

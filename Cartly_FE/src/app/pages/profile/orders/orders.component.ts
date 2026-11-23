@@ -35,6 +35,7 @@ export class OrdersComponent implements OnInit {
   isLoading = true;
   errorMessage = '';
 
+  // Memuat kategori dan mendengarkan perubahan filter; debounce mengurangi request dan switchMap mempertahankan hasil terbaru.
   ngOnInit(): void {
     this.categoryService.getAllCategories()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -62,10 +63,12 @@ export class OrdersComponent implements OnInit {
     });
   }
 
+  // Memuat ulang riwayat setelah konfirmasi kirim/terima dengan mempertahankan filter yang sedang dipilih.
   refreshOrders(): void {
     this.filters$.next(this.filters$.value);
   }
 
+  // Menerima pilihan filter dari OrdersListComponent dan memicu pencarian backend.
   loadOrders(filters: OrderFilters = {}): void {
     this.filters$.next(filters);
   }

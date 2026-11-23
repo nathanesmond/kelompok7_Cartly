@@ -1,11 +1,13 @@
-﻿
+﻿// Endpoint riwayat pembeli/penjual serta konfirmasi kirim/terima; CheckoutService memeriksa kepemilikan dan status pesanan.
+
+
 using Cartly_BE.Services;
 using Cartly_BE.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-// Add the namespace containing your checkout service interface.
+// Interface checkout diambil dari namespace Cartly_BE.Services.
 
 namespace Cartly_BE.Controllers
 {

@@ -1,3 +1,5 @@
+// Filter query string katalog publik; kategori kosong atau batas harga yang tidak diisi tidak membatasi bagian tersebut.
+
 namespace Cartly_BE.DTOs
 {
     public class ProductSearchRequest

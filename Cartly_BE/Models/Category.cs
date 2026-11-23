@@ -1,4 +1,6 @@
-﻿namespace Cartly_BE.Models
+﻿// Kelompok katalog yang dirujuk produk dan digunakan dalam filter pencarian.
+
+namespace Cartly_BE.Models
 {
     public class Category
     {
