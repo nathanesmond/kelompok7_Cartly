@@ -14,6 +14,7 @@ namespace Cartly_BE.Services
         Task<ProductResponse> GetMyProductByIdAsync(  long productId, long userId);
         Task<ProductResponse> CreateAsync (ProductCreateRequest request, long userId);
         Task<ProductUpdateRequest> Update(long id, ProductUpdateRequest requst, long userId);
+        Task<string> UploadProductImageAsync(IFormFile file);
         Task Unlist(long id, long userId);
 
     }

@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Cartly_BE.Models
 {
@@ -14,12 +15,24 @@ namespace Cartly_BE.Models
         public long userId { get; set; }
         public User? User { get; set; }
 
+        [Required]
+        [MaxLength(255)]
         public string name { get; set; } = string.Empty;
+
+        [Required]
         public decimal price { get; set; }
+        [Required]
         public decimal weight { get; set; }
+
+        [Required]
         public string description { get; set; } = string.Empty;
+
+        [Required]
         public int stock { get; set; }
+
         public bool status { get; set; }
+
+        [Required]
         public string image { get; set; } = string.Empty;
         public DateTime createdAt { get; set; } = DateTime.Now;     
 

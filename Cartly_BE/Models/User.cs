@@ -1,13 +1,18 @@
-﻿namespace Cartly_BE.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Cartly_BE.Models
 {
     public class User
     {
         public long userId {  get; set; }
 
+        [Required]
         public string name {  get; set; } = string.Empty;
-            
+
+        [Required]
         public string email { get; set; } = string.Empty;
 
+        [Required]
         public string password { get; set; } = string.Empty;
 
         public string phone { get; set; } = string.Empty;

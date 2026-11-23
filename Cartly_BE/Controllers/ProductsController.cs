@@ -32,72 +32,16 @@ namespace Cartly_BE.Controllers
 
         [Authorize]
         [HttpPost("upload-image")]
-        [Consumes("multipart/form-data")]
-        [RequestSizeLimit(5*1024*1024)]
         public async Task<IActionResult> UploadProductImage(IFormFile file)
         {
-            if(file == null || file.Length == 0)
-            {
-                throw new  BadRequestException("Please select an image");
-            }
-
-            if(file.Length > 5 * 1024 * 1024)
-            {
-                throw new BadRequestException("Maximum image size is 5 MB");
-            }
-
-            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-
-            var allowedExtension = new[] { ".jpg", ".jpeg", ".png" };
-            if (!allowedExtension.Contains(extension)){
-                throw new BadRequestException("Only Jpg and Png images are allowed");
-            }
-
-            byte[] header = new byte[8];
-
-            using (var stream = file.OpenReadStream())
-            {
-                int read = await stream.ReadAsync(header.AsMemory(0, 8));
-
-                bool isJpeg = read >= 3 &&
-                    header[0] == 0xFF &&
-                    header[1] == 0xD8 &&
-                    header[2] == 0xFF;
-
-                bool isPng = read == 8 &&
-                    header.SequenceEqual(new byte[]
-                    {
-                        137, 80, 78, 71, 13, 10, 26, 10
-                    });
-
-                if((extension == ".png" && !isPng) || ((extension == ".jpg" || extension == ".jpeg") && !isJpeg))
-                {
-                    throw new BadRequestException("Invalid image file");
-                }
-            }
-            string webRoot = _environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwroot");
-
-            string uploadsFolder = Path.Combine(webRoot, "uploads", "products");
-            Console.WriteLine($"UPLOAD DIRECTORY: {uploadsFolder}");
-            Directory.CreateDirectory(uploadsFolder);
-
-            string fileName = $"{Guid.NewGuid():N}{extension}";
-            string filePath = Path.Combine(uploadsFolder, fileName);
-
-            await using (var stream = new FileStream(
-                filePath,
-                FileMode.CreateNew))
-            {
-                await file.CopyToAsync(stream);
-            }
-
-       
+            var imagePath = await _productService.UploadProductImageAsync(file);
 
             return Ok(new
             {
-                image = $"/uploads/products/{fileName}"
+                image = imagePath
             });
         }
+
 
         [HttpGet]
         public async Task<IActionResult> GetAllProducts()
