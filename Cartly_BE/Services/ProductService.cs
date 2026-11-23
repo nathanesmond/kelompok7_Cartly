@@ -25,6 +25,8 @@ namespace Cartly_BE.Services
 
         public async Task<List<ProductResponse>> getAllAsync()
         {
+
+
             return await _productRepository
                 .GetQueryable()
                 .AsNoTracking()
@@ -35,6 +37,7 @@ namespace Cartly_BE.Services
                     categoryId = p.categoryId,
                     userId = p.userId,
                     name = p.name,
+                    sellerName = p.User != null? p.User.name : "Unknown seller",
                     price = p.price,
                     weight = p.weight,
                     description = p.description,
@@ -60,6 +63,7 @@ namespace Cartly_BE.Services
                     categoryId = p.categoryId,
                     userId = p.userId,
                     name = p.name,
+                    sellerName = p.User != null ? p.User.name : "Unknown seller",
                     price = p.price,
                     weight = p.weight,
                     description = p.description,
@@ -107,39 +111,40 @@ namespace Cartly_BE.Services
             };
             return await query.Select(p => new ProductResponse
             {
-                productId = p.productId, categoryId = p.categoryId, userId = p.userId,
-                name = p.name, price = p.price, weight = p.weight, description = p.description,
-                stock = p.stock, status = p.status, image = p.image, createdAt = p.createdAt
+                productId = p.productId, 
+                categoryId = p.categoryId, 
+                userId = p.userId,
+                sellerName = p.User != null ? p.User.name : "Unknown seller",
+                name = p.name, 
+                price = p.price, weight = p.weight, 
+                description = p.description,
+                stock = p.stock, 
+                status = p.status, 
+                image = p.image, 
+                createdAt = p.createdAt
             }).ToListAsync();
         }
 
+
         public async Task<ProductResponse> GetByIdAsync(long id)
         {
-            var products = await _productRepository.GetByIdAsync(id);
+            var product = await _productRepository
+                .GetQueryable()
+                .AsNoTracking()
+                .Include(p => p.User)
+                .FirstOrDefaultAsync(p => p.productId == id);
 
-            if (products == null ) {
+            if (product == null)
+            {
                 throw new NotFoundException("Product Not Found");
             }
 
-            if (!products.status)
+            if (!product.status)
             {
                 throw new ConflictException("Product is Unavailable");
             }
 
-            return new ProductResponse
-            {
-                productId = products.productId,
-                categoryId = products.categoryId,
-                userId = products.userId,
-                name = products.name,
-                price = products.price,
-                weight = products.weight,
-                description = products.description,
-                stock = products.stock,
-                status = products.status,
-                image = products.image,
-                createdAt = products.createdAt,
-            };
+            return toResponse(product);
         }
 
 
@@ -157,6 +162,7 @@ namespace Cartly_BE.Services
                     userId = p.userId,
                     categoryId = p.categoryId,
                     name = p.name,
+                    sellerName = p.User != null ? p.User.name : "Unknown seller",
                     description = p.description,
                     price = p.price,
                     weight = p.weight,
@@ -241,7 +247,13 @@ namespace Cartly_BE.Services
                         product.productId
                     );
 
-                    return toResponse(product);
+                var createdProduct = await _productRepository
+                .GetQueryable()
+                .AsNoTracking()
+                .Include(p => p.User)
+                .FirstAsync(p => p.productId == product.productId);
+
+                return toResponse(createdProduct);
                 }
                 catch (Exception ex)
                 {
@@ -332,6 +344,7 @@ namespace Cartly_BE.Services
                 categoryId = product.categoryId,
                 userId = product.userId,
                 name = product.name,
+                sellerName = product.User?.name ?? "Unknown seller",
                 description = product.description,
                 weight = product.weight,
                 price = product.price,

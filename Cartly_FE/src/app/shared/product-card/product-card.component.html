@@ -1,4 +1,5 @@
 <div class="card border-0 bg-transparent h-100 product-card-hover">
+
     <!-- Product Image -->
     <a [routerLink]="['/products', product.productId]">
 
@@ -13,20 +14,34 @@
     <!-- Product Details -->
     <div class="card-body px-0 pt-3 pb-0 d-flex flex-column">
 
+        <!-- Product Name -->
         <h5 class="fs-6 fw-semibold mb-2">
             {{ product.name }}
         </h5>
 
-        <p class="small text-secondary mb-2">
+        <!-- Category -->
+        <p class="small text-secondary mb-1">
             {{ categoryName }}
         </p>
 
+        <!-- Seller Name -->
+        <p class="small text-secondary mb-3">
+            Sold by:
+            <span class="fw-semibold text-dark">
+                {{ product.sellerName || 'Unknown seller' }}
+            </span>
+        </p>
+
+        <!-- Price -->
         <p class="fw-semibold mt-auto mb-3">
             {{ product.price | currency:'IDR':'symbol':'1.0-0' }}
         </p>
 
+        <!-- View Product -->
         <a [routerLink]="['/products', product.productId]" class="btn btn-outline-primary w-100 rounded-3">
+
             View Product
+
         </a>
 
     </div>

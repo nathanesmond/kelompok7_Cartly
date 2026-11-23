@@ -20,7 +20,7 @@ namespace Cartly_BE.Controllers
         {
             LoginResponse? result = await _authService.LoginAsync(request);
             if (result == null)
-                return Unauthorized(new { status = "error", message = "Email atau password salah." });
+                return Unauthorized(new { status = "error", message = "Incorrect Email or Password" });
 
             return Ok(result);
         }
@@ -33,7 +33,7 @@ namespace Cartly_BE.Controllers
             if (!result.Success)
                 return BadRequest(new { status = "error", message = result.Message });
 
-            return Ok(new { status = "success", message = "Registrasi berhasil." });
+            return Ok(new { status = "success", message = "Registration Successfull" });
         }
     }
 }
